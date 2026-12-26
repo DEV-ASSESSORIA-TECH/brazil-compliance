@@ -45,6 +45,12 @@ class TestSimplesTables(UnitTestCase):
 					self.assertTrue(get_table(annex, f"{year}-12-31"))
 		self.assertIsNone(get_table("III", "2017-12-31"))
 
+	def test_tables_of_cgsn_resolution_199(self):
+		for day, nominal in (("2028-12-31", 18.9), ("2029-01-01", 19), ("2033-01-01", 19)):
+			with self.subTest(day=day):
+				self.assertEqual(get_table("I", day)["brackets"][5]["rate"], nominal)
+		self.assertTrue(get_table("V", "2034-01-01"))
+
 	def test_brackets_are_continuous(self):
 		"""An error in a rate or in an amount to deduct would make a jump between two brackets."""
 		for table in read_snapshot()["tables"]:
