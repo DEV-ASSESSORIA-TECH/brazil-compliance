@@ -5,7 +5,7 @@ O que o app aplica, conforme a Resolução CGSN 140/2018 com as alterações at�
 <div class="admonition warning" markdown>
 <p class="admonition-title">Janeiro e fevereiro de 2027</p>
 
-A cobrança da CBS e das novas alíquotas do IBS foi adiada para 01/03/2027, por acordo homologado no STF em 21/12/2026 e sujeito a referendo do Plenário. O PIS e a Cofins continuam até 28/02/2027. As resoluções do CGSN lidas até 26/12/2026 mantêm as tabelas e a RBT12 novas desde 01/01/2027, e é isso que o app aplica. Confira esses dois meses com o contador e com o PGDAS-D.
+A cobrança da CBS e das alíquotas do IBS de 2027 começa em 01/03/2027, por acordo homologado no STF e sujeito a referendo do Plenário. O PIS e a Cofins valem até 28/02/2027. Pelas resoluções do CGSN, as tabelas e a RBT12 de 2027 valem desde 01/01/2027, e é isso que o app aplica. Confira esses dois meses com o contador e com o PGDAS-D.
 
 - **Da 1ª à 5ª faixa:** a alíquota e a parte do ISS são iguais nas tabelas de 2026 e de 2027; muda a divisão entre os tributos federais e o IBS.
 - **6ª faixa:** a alíquota nominal é 0,1 ponto menor na tabela de 2027.

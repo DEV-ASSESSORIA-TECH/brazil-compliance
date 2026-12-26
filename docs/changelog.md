@@ -4,10 +4,12 @@ O que muda para quem usa o app em cada versão. A lista técnica, gerada a parti
 
 ## 0.13.1 - em preparação
 
+As tabelas do Simples Nacional seguem a Resolução CGSN 199/2026.
+
 ### 🐛 Correções
 
-- **Tabelas do Simples Nacional:** seguem a Resolução CGSN 199/2026. A 6ª faixa do Anexo I volta a 19% a partir de 2029, e a tabela de 2033 do Anexo V vale também nos anos seguintes. [Ver as tabelas](simples-nacional-rules.md#tabelas)
-- **Janeiro e fevereiro de 2027:** a documentação explica o que o adiamento da CBS e do IBS muda no Simples Nacional. [Ver as regras](simples-nacional-rules.md)
+- **Tabelas do Simples Nacional:** a 6ª faixa do Anexo I volta a 19% a partir de 2029, e a tabela de 2033 do Anexo V vale também nos anos seguintes. [Ver as tabelas](simples-nacional-rules.md#tabelas)
+- **Janeiro e fevereiro de 2027:** a documentação explica o que muda no Simples Nacional com o adiamento da CBS e do IBS, homologado no STF em 21/12/2026. [Ver as regras](simples-nacional-rules.md)
 
 ### ⚠️ Ao atualizar
 
