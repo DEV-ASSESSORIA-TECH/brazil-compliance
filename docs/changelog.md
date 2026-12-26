@@ -2,6 +2,17 @@
 
 O que muda para quem usa o app em cada versão. A lista técnica, gerada a partir dos commits, fica no [CHANGELOG.md](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/blob/main/CHANGELOG.md).
 
+## 0.13.1 - em preparação
+
+### 🐛 Correções
+
+- **Tabelas do Simples Nacional:** seguem a Resolução CGSN 199/2026. A 6ª faixa do Anexo I volta a 19% a partir de 2029, e a tabela de 2033 do Anexo V vale também nos anos seguintes. [Ver as tabelas](simples-nacional-rules.md#tabelas)
+- **Janeiro e fevereiro de 2027:** a documentação explica o que o adiamento da CBS e do IBS muda no Simples Nacional. [Ver as regras](simples-nacional-rules.md)
+
+### ⚠️ Ao atualizar
+
+- Rode `bench --site <site> migrate` para atualizar as tabelas.
+
 ## 0.13.0 - 26/12/2026
 
 ### ✨ Novidades

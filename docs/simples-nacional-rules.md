@@ -1,6 +1,18 @@
 # Regras do Simples Nacional
 
-O que o app aplica, conforme a Resolução CGSN 140/2018 com as alterações até a Resolução CGSN 198/2026. A redação que vale a partir de 01/01/2027 muda a RBT12 e as tabelas; o app usa a regra da data de cada mês. A aplicação a cada empresa é decisão do contador.
+O que o app aplica, conforme a Resolução CGSN 140/2018 com as alterações até a Resolução CGSN 199/2026. A redação que vale a partir de 01/01/2027 muda a RBT12 e as tabelas; o app usa a regra da data de cada mês. A aplicação a cada empresa é decisão do contador.
+
+<div class="admonition warning" markdown>
+<p class="admonition-title">Janeiro e fevereiro de 2027</p>
+
+A cobrança da CBS e das novas alíquotas do IBS foi adiada para 01/03/2027, por acordo homologado no STF em 21/12/2026 e sujeito a referendo do Plenário. O PIS e a Cofins continuam até 28/02/2027. As resoluções do CGSN lidas até 26/12/2026 mantêm as tabelas e a RBT12 novas desde 01/01/2027, e é isso que o app aplica. Confira esses dois meses com o contador e com o PGDAS-D.
+
+- **Da 1ª à 5ª faixa:** a alíquota e a parte do ISS são iguais nas tabelas de 2026 e de 2027; muda a divisão entre os tributos federais e o IBS.
+- **6ª faixa:** a alíquota nominal é 0,1 ponto menor na tabela de 2027.
+- **RBT12 e Fator R:** a mudança dos meses somados pode alterar a alíquota do mês.
+- **ISS retido:** muda só no segundo mês de atividade, em que a alíquota passa a ser 2%.
+
+</div>
 
 ## O que conta como receita { #o-que-conta-como-receita }
 
@@ -103,5 +115,7 @@ Elas são somente leitura. A instalação e todo `bench migrate` as igualam ao a
 - [Resolução CGSN 140/2018](https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/92278)
 - [Resolução CGSN 190/2026](https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/152832), RBT12 e Fator R a partir de 2027
 - [Resolução CGSN 196/2026](https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/154694), tabelas a partir de 2027
+- [Resolução CGSN 199/2026](https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/155314), Anexo I a partir de 2029 e Anexo V a partir de 2027
+- [Comunicado da Receita Federal e do CGIBS](https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/comunicado-conjunto-receita-federal-do-brasil-2013-rfb-e-comite-gestor-do-ibs-2013-cgibs), adiamento da CBS e do IBS para 01/03/2027
 - [Resolução CGSN 198/2026](https://www.in.gov.br/web/dou/-/resolucao-cgsn-n-198-de-16-de-novembro-de-2026-746245817), limite do MEI a partir de 2027
 - [Lei Complementar 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm)
