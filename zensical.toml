@@ -60,7 +60,7 @@ nav = [
 
 [project.theme]
 logo = "assets/brand/symbol.svg"
-favicon = "assets/brand/symbol.svg"
+favicon = "assets/brand/favicon.svg"
 language = "pt-BR"
 features = ["navigation.expand", "navigation.path", "navigation.top", "content.code.copy", "content.action.edit", "search.highlight"]
 
