@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.13.1](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/compare/v0.13.0...v0.13.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* update the Simples Nacional tables to CGSN Resolution 199/2026 ([9e1593e](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/9e1593e2f4422186c2e7236e0a3a29a416fb1417))
+* update the Simples Nacional tables to CGSN Resolution 199/2026 ([3a96214](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/3a96214fa084f0fd9bb1cbc76e96f74cd3429fd3))
+
+
+### Documentation
+
+* follow the changelog and documentation rules in the 0.13.1 notes ([06eb90d](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/06eb90da874882d736d406c9373a773dbe02467a))
+
 ## [0.13.0](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/compare/v0.12.0...v0.13.0) (2026-12-26)
 
 
