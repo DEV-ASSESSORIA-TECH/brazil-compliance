@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.13.0](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/compare/v0.12.0...v0.13.0) (2026-12-26)
+
+
+### Features
+
+* change the license to GPL-3.0 ([899643b](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/899643b240262c7e2aae3eb3d009f3888d1b3ba3))
+* change the license to GPL-3.0 and adopt the new visual identity ([a83670d](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/a83670de60fb959366ca01a2bbc8e8230c1e5322))
+* let other apps add items to the BR menu ([4d9f4c9](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/4d9f4c92a123894f8ab1b963c5bb818f2f6a7c5d))
+* let other apps add items to the BR menu ([8c5a991](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/8c5a991c7d6a1499b5ccc42593be4a2c881915b1))
+* list the fiscal documents of Brazil Compliance DF-e in the BR menu ([bd88fba](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/bd88fba3000a7a0db2a9666dd41c3f621d8315d5))
+* list the fiscal documents of Brazil Compliance DF-e in the BR menu ([ea6dec6](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/ea6dec64499a532356d5999322c23f0e9c4780b2))
+
+
+### Documentation
+
+* adopt the new visual identity ([99a1801](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/99a1801504a911fc039347701a2105e5083bd8de))
+
 ## [0.12.0](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/compare/v0.11.0...v0.12.0) (2026-12-26)
 
 
