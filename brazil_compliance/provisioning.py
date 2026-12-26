@@ -15,6 +15,7 @@ from brazil_compliance.cnae import sync_cnae
 from brazil_compliance.municipalities import sync_municipalities
 from brazil_compliance.services import sync_services
 from brazil_compliance.simples_tables import sync_simples_tables
+from brazil_compliance.tax_classification import sync_tax_classification
 
 APP = "brazil_compliance"
 
@@ -48,6 +49,7 @@ def apply():
 			sync_cnae()
 			sync_services()
 			sync_simples_tables()
+			sync_tax_classification()
 			frappe.db.commit()
 		except BaseException:
 			frappe.db.rollback()

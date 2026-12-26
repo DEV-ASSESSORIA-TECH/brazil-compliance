@@ -15,13 +15,13 @@ A coluna Dependências cita outras funcionalidades deste roadmap ou de outro pro
 
 Ordem prevista das entregas. O release-please define o número da versão pelos commits; veja [automação](automation.md). As versões publicadas estão no [changelog](changelog.md).
 
-| Versão  | Funcionalidades                                                                                         |
-| ------- | ------------------------------------------------------------------------------------------------------- |
-| v0.12.0 | Nome novo do projeto e do app: Brazil Compliance                                                        |
-| v0.13.0 | IBS e CBS: tabela de classificação tributária, campos no Item e na fatura. Total aproximado de tributos |
-| v0.14.0 | Retenções federais em serviços e contas dos tributos retidos                                            |
-| v0.15.0 | Contas do Simples Nacional, contas e lançamentos do IBS e da CBS                                        |
-| v0.16.0 | Tomador estrangeiro e tabela de países                                                                  |
+| Versão  | Funcionalidades                                                           |
+| ------- | ------------------------------------------------------------------------- |
+| v0.14.0 | IBS e CBS: tabela de classificação tributária, campos no Item e na fatura |
+| v0.15.0 | Contas do Simples Nacional, contas e lançamentos do IBS e da CBS          |
+| v0.16.0 | Retenções federais em serviços e contas dos tributos retidos              |
+| v0.17.0 | Total aproximado de tributos                                              |
+| v0.18.0 | Tomador estrangeiro e tabela de países                                    |
 
 ## Cadastro
 
@@ -62,17 +62,17 @@ Ordem prevista das entregas. O release-please define o número da versão pelos 
 
 ## Tabelas de referência
 
-| Funcionalidade                           | Estado   | Dependências                | Aceite                                                                                                                                                                                                                                            |
-| ---------------------------------------- | -------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Municípios IBGE                          | Completo | —                           | Os 5.571 municípios do snapshot versionado têm código IBGE, nome e UF, são carregados e sincronizados na instalação e em `bench migrate`. Veja [Municípios IBGE](municipalities.md).                                                              |
-| Lista de serviços da LC 116              | Completo | —                           | Todos os itens da lista estão em `BR National Service`, com a indicação do local em que o ISS é devido (art. 3º). Veja [tabelas de serviços](service-tables.md#tabelas).                                                                          |
-| Lista nacional de serviços da NFS-e      | Completo | Lista de serviços da LC 116 | Os 338 códigos de tributação nacional, ligados ao item da LC 116, são carregados e sincronizados na instalação e em `bench migrate`. Veja [tabelas de serviços](service-tables.md#tabelas).                                                       |
-| NBS                                      | Completo | —                           | Os códigos da NBS 2.0 aceitos pela NFS-e são carregados e sincronizados na instalação e em `bench migrate`. Veja [tabelas de serviços](service-tables.md#tabelas).                                                                                |
-| Países                                   | Pendente | —                           | Países com os códigos usados nos documentos fiscais, ligados ao Country nativo.                                                                                                                                                                   |
-| CNAE                                     | Completo | —                           | As 1.332 subclasses da CNAE 2.3 têm código, descrição e versão, são carregadas e sincronizadas na instalação e em `bench migrate`. Veja [CNAE](cnae.md#tabela-br-cnae).                                                                           |
-| Tabelas do Simples Nacional              | Completo | —                           | Os cinco anexos, com faixas, alíquotas nominais, parcelas a deduzir e repartição dos tributos, por vigência de 2018 a 2033, são carregados e sincronizados na instalação e em `bench migrate`. Veja [tabelas](simples-nacional-rules.md#tabelas). |
-| Classificação tributária do IBS e da CBS | Pendente | —                           | Códigos de classificação tributária, CST e indicador da operação do IBS e da CBS, com vigência.                                                                                                                                                   |
-| Tabelas de NCM e CEST                    | Pendente | —                           | Todos os códigos NCM e CEST vigentes, com o vínculo entre eles.                                                                                                                                                                                   |
+| Funcionalidade                           | Estado     | Dependências                | Aceite                                                                                                                                                                                                                                            |
+| ---------------------------------------- | ---------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Municípios IBGE                          | Completo   | —                           | Os 5.571 municípios do snapshot versionado têm código IBGE, nome e UF, são carregados e sincronizados na instalação e em `bench migrate`. Veja [Municípios IBGE](municipalities.md).                                                              |
+| Lista de serviços da LC 116              | Completo   | —                           | Todos os itens da lista estão em `BR National Service`, com a indicação do local em que o ISS é devido (art. 3º). Veja [tabelas de serviços](service-tables.md#tabelas).                                                                          |
+| Lista nacional de serviços da NFS-e      | Completo   | Lista de serviços da LC 116 | Os 338 códigos de tributação nacional, ligados ao item da LC 116, são carregados e sincronizados na instalação e em `bench migrate`. Veja [tabelas de serviços](service-tables.md#tabelas).                                                       |
+| NBS                                      | Completo   | —                           | Os códigos da NBS 2.0 aceitos pela NFS-e são carregados e sincronizados na instalação e em `bench migrate`. Veja [tabelas de serviços](service-tables.md#tabelas).                                                                                |
+| Países                                   | Pendente   | —                           | Países com os códigos usados nos documentos fiscais, ligados ao Country nativo.                                                                                                                                                                   |
+| CNAE                                     | Completo   | —                           | As 1.332 subclasses da CNAE 2.3 têm código, descrição e versão, são carregadas e sincronizadas na instalação e em `bench migrate`. Veja [CNAE](cnae.md#tabela-br-cnae).                                                                           |
+| Tabelas do Simples Nacional              | Completo   | —                           | Os cinco anexos, com faixas, alíquotas nominais, parcelas a deduzir e repartição dos tributos, por vigência de 2018 a 2033, são carregados e sincronizados na instalação e em `bench migrate`. Veja [tabelas](simples-nacional-rules.md#tabelas). |
+| Classificação tributária do IBS e da CBS | Em revisão | —                           | Os 173 códigos de classificação tributária, com CST, redução e vigência, e os 40 indicadores da operação são carregados e sincronizados na instalação e em `bench migrate`. Veja [classificação do IBS e da CBS](tax-classification.md).          |
+| Tabelas de NCM e CEST                    | Pendente   | —                           | Todos os códigos NCM e CEST vigentes, com o vínculo entre eles.                                                                                                                                                                                   |
 
 ## Simples Nacional
 
