@@ -8,6 +8,10 @@ O que muda para quem usa o app em cada versão. A lista técnica, gerada a parti
 
 - **Menu BR aberto a outros apps:** um app instalado no mesmo site pode colocar as suas telas no menu, ao lado dos cadastros e impostos. [Ver como](integrations.md#itens-no-menu-br)
 
+### ⚠️ Ao atualizar
+
+- **Licença GPL-3.0:** o app passa da Apache 2.0 para a GPL-3.0, a mesma do ERPNext. O uso não muda; quem distribui uma versão modificada precisa oferecer o código com a mesma licença. As versões até a 0.12.0 continuam na Apache 2.0. [Ler a licença](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/blob/main/LICENSE)
+
 ## 0.12.0 - 26/12/2026
 
 O ERPNext Brazil agora se chama **Brazil Compliance**. As funcionalidades são as mesmas da 0.11.0.
