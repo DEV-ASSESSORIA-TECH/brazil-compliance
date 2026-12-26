@@ -6,18 +6,20 @@ Dados, serviços, normas, bibliotecas e projetos de terceiros que o app usa ou q
 
 Usados pelo app:
 
-| Fonte                                                                                               | Uso                                                                               |
-| --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| [API de Localidades do IBGE](https://servicodados.ibge.gov.br/api/docs/localidades)                 | Tabela de [municípios](municipalities.md)                                         |
-| [API CNAE do IBGE](https://servicodados.ibge.gov.br/api/docs/CNAE)                                  | Tabela de [CNAE](cnae.md#tabela-br-cnae)                                          |
-| [Anexos da NFS-e](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual) | Lista nacional de [serviços](service-tables.md), NBS e local do ISS               |
-| [Alíquotas dos municípios na NFS-e](https://www.gov.br/nfse/pt-br/biblioteca/aliquotas)             | [Alíquotas de ISS](iss-rates.md), importadas pelo usuário; o app não as distribui |
-| [OpenCEP](https://github.com/SeuAliado/OpenCEP)                                                     | Provedor principal da [consulta de CEP](lookups.md#provedores)                    |
-| [BrasilAPI](https://brasilapi.com.br/docs)                                                          | Provedor reserva da consulta de CEP                                               |
-| [Minha Receita](https://github.com/cuducos/minha-receita)                                           | Provedor principal da [consulta de CNPJ](lookups.md#buscar-os-dados-de-um-cnpj)   |
-| [OpenCNPJ](https://github.com/Hitmasu/OpenCNPJ)                                                     | Provedor reserva da consulta de CNPJ                                              |
-| [CNPJ.ws](https://www.cnpj.ws)                                                                      | [Inscrição Estadual da Company](lookups.md#buscar-os-dados-de-um-cnpj)            |
-| [holidays](https://github.com/vacanza/holidays)                                                     | [Feriados nacionais](company-defaults.md#feriados-nacionais)                      |
+| Fonte                                                                                               | Uso                                                                                  |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [API de Localidades do IBGE](https://servicodados.ibge.gov.br/api/docs/localidades)                 | Tabela de [municípios](municipalities.md)                                            |
+| [API CNAE do IBGE](https://servicodados.ibge.gov.br/api/docs/CNAE)                                  | Tabela de [CNAE](cnae.md#tabela-br-cnae)                                             |
+| [Anexos da NFS-e](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual) | Lista nacional de [serviços](service-tables.md), NBS e local do ISS                  |
+| [Portal da Conformidade Fácil](https://dfe-portal.svrs.rs.gov.br/CFF/ClassificacaoTributaria)       | [Classificação tributária do IBS e da CBS](tax-classification.md)                    |
+| [Anexo VII da NFS-e](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc)             | [Indicador da operação](tax-classification.md#indicador-da-operacao) do IBS e da CBS |
+| [Alíquotas dos municípios na NFS-e](https://www.gov.br/nfse/pt-br/biblioteca/aliquotas)             | [Alíquotas de ISS](iss-rates.md), importadas pelo usuário; o app não as distribui    |
+| [OpenCEP](https://github.com/SeuAliado/OpenCEP)                                                     | Provedor principal da [consulta de CEP](lookups.md#provedores)                       |
+| [BrasilAPI](https://brasilapi.com.br/docs)                                                          | Provedor reserva da consulta de CEP                                                  |
+| [Minha Receita](https://github.com/cuducos/minha-receita)                                           | Provedor principal da [consulta de CNPJ](lookups.md#buscar-os-dados-de-um-cnpj)      |
+| [OpenCNPJ](https://github.com/Hitmasu/OpenCNPJ)                                                     | Provedor reserva da consulta de CNPJ                                                 |
+| [CNPJ.ws](https://www.cnpj.ws)                                                                      | [Inscrição Estadual da Company](lookups.md#buscar-os-dados-de-um-cnpj)               |
+| [holidays](https://github.com/vacanza/holidays)                                                     | [Feriados nacionais](company-defaults.md#feriados-nacionais)                         |
 
 A Minha Receita e o OpenCNPJ publicam os [dados abertos do CNPJ](https://www.gov.br/receitafederal/pt-br/assuntos/orientacao-tributaria/cadastros/consultas/dados-publicos-cnpj) da Receita Federal.
 

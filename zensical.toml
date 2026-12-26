@@ -39,6 +39,7 @@ nav = [
     { "Cálculo do ISS na fatura" = "iss-calculation.md" },
     { "Regras do Simples Nacional" = "simples-nacional-rules.md" },
     { "Tabelas de serviços" = "service-tables.md" },
+    { "Classificação do IBS e da CBS" = "tax-classification.md" },
   ] },
   { "Administrar" = [
     { "Provisionamento" = "provisioning.md" },

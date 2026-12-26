@@ -1380,3 +1380,107 @@ msgstr "receita acima do limite do Simples Nacional"
 
 msgid "1 month saved"
 msgstr "1 mês salvo"
+
+#: brazil_compliance/brazil/doctype/br_tax_classification/br_tax_classification.json
+msgid "BR Tax Classification"
+msgstr "Classificação Tributária do IBS e da CBS"
+
+#: brazil_compliance/brazil/doctype/br_tax_classification/br_tax_classification.json
+msgid "Tax Classification Code"
+msgstr "Código de Classificação Tributária"
+
+#: brazil_compliance/brazil/doctype/br_tax_classification/br_tax_classification.json
+msgid "Full Description"
+msgstr "Descrição Completa"
+
+#: brazil_compliance/brazil/doctype/br_tax_classification/br_tax_classification.json
+msgid "IBS and CBS CST"
+msgstr "CST do IBS e da CBS"
+
+#: brazil_compliance/brazil/doctype/br_tax_classification/br_tax_classification.json
+msgid "CST Description"
+msgstr "Descrição do CST"
+
+#: brazil_compliance/brazil/doctype/br_tax_classification/br_tax_classification.json
+msgid "Requires IBS and CBS Amounts"
+msgstr "Exige Valores de IBS e CBS"
+
+#: brazil_compliance/brazil/doctype/br_tax_classification/br_tax_classification.json
+msgid "Requires Regular Taxation Data"
+msgstr "Exige Dados da Tributação Regular"
+
+#: brazil_compliance/brazil/doctype/br_tax_classification/br_tax_classification.json
+msgid "Rate Type"
+msgstr "Tipo de Alíquota"
+
+#: brazil_compliance/brazil/doctype/br_tax_classification/br_tax_classification.json
+msgid "Fixed Rate"
+msgstr "Fixa"
+
+#: brazil_compliance/brazil/doctype/br_tax_classification/br_tax_classification.json
+msgid "Standard Rate"
+msgstr "Padrão"
+
+#: brazil_compliance/brazil/doctype/br_tax_classification/br_tax_classification.json
+msgid "No Rate"
+msgstr "Sem Alíquota"
+
+#: brazil_compliance/brazil/doctype/br_tax_classification/br_tax_classification.json
+msgid "National Uniform"
+msgstr "Uniforme Nacional"
+
+#: brazil_compliance/brazil/doctype/br_tax_classification/br_tax_classification.json
+msgid "Sector Uniform"
+msgstr "Uniforme Setorial"
+
+#: brazil_compliance/brazil/doctype/br_tax_classification/br_tax_classification.json
+msgid "IBS Rate Reduction"
+msgstr "Redução da Alíquota do IBS"
+
+#: brazil_compliance/brazil/doctype/br_tax_classification/br_tax_classification.json
+msgid "CBS Rate Reduction"
+msgstr "Redução da Alíquota da CBS"
+
+#: brazil_compliance/brazil/doctype/br_tax_classification/br_tax_classification.json
+msgid "Used in NF-e"
+msgstr "Usado na NF-e"
+
+#: brazil_compliance/brazil/doctype/br_tax_classification/br_tax_classification.json
+msgid "Used in NFS-e"
+msgstr "Usado na NFS-e"
+
+#: brazil_compliance/brazil/doctype/br_tax_classification/br_tax_classification.json
+msgid "Legislation"
+msgstr "Legislação"
+
+#: brazil_compliance/brazil/doctype/br_operation_indicator/br_operation_indicator.json
+msgid "BR Operation Indicator"
+msgstr "Indicador da Operação"
+
+#: brazil_compliance/brazil/doctype/br_operation_indicator/br_operation_indicator.json
+msgid "Operation Indicator Code"
+msgstr "Código do Indicador da Operação"
+
+#: brazil_compliance/brazil/doctype/br_operation_indicator/br_operation_indicator.json
+msgid "Operation Type"
+msgstr "Tipo de Operação"
+
+#: brazil_compliance/brazil/doctype/br_operation_indicator/br_operation_indicator.json
+msgid "Supply"
+msgstr "Fornecimento"
+
+#: brazil_compliance/brazil/doctype/br_operation_indicator/br_operation_indicator.json
+msgid "Place of Supply"
+msgstr "Local do Fornecimento"
+
+#: brazil_compliance/brazil/doctype/br_operation_indicator/br_operation_indicator.json
+msgid "IBS Due At in the NFS-e"
+msgstr "IBS Devido em, na NFS-e"
+
+#: brazil_compliance/brazil/doctype/br_operation_indicator/br_operation_indicator.json
+msgid "Legal Basis (LC 214)"
+msgstr "Base Legal (LC 214)"
+
+#: brazil_compliance/brazil/doctype/br_operation_indicator/br_operation_indicator.json
+msgid "Used in NFS-e Via"
+msgstr "Usado na NFS-e Via"

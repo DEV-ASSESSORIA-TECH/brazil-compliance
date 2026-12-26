@@ -29,15 +29,15 @@ def format_nbs(code: str) -> str:
 	return f"{code[0]}.{code[1:5]}.{code[5:7]}.{code[7:]}"
 
 
-def read_snapshot(file: str, records: str, pattern: re.Pattern) -> dict:
-	"""Read a packaged snapshot and check its metadata and codes."""
+def read_snapshot(file: str, records: str, pattern: re.Pattern, text: str = "description") -> dict:
+	"""Read a packaged snapshot and check its metadata, codes and the field `text`, which is required."""
 	snapshot = json.loads((DATA / file).read_text(encoding="utf-8"))
 	for key in ("snapshot_version", "reference_date", "source", "source_url", records):
 		if not snapshot.get(key):
 			raise ValueError(f"{file} is missing {key!r}")
 	codes = set()
 	for record in snapshot[records]:
-		if not pattern.fullmatch(record["code"]) or not record["description"]:
+		if not pattern.fullmatch(record["code"]) or not record[text]:
 			raise ValueError(f"Invalid record in {file}: {record!r}")
 		if record["code"] in codes:
 			raise ValueError(f"Duplicate code in {file}: {record['code']}")

@@ -1,0 +1,138 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:indicator_code",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "indicator_code",
+  "operation_type",
+  "supply",
+  "title",
+  "place",
+  "nfse_ibs_location",
+  "legal_basis",
+  "note",
+  "nfe",
+  "nfse",
+  "nfse_via",
+  "snapshot_version",
+  "reference_date"
+ ],
+ "fields": [
+  {
+   "fieldname": "indicator_code",
+   "fieldtype": "Data",
+   "label": "Operation Indicator Code",
+   "read_only": 1,
+   "reqd": 1,
+   "length": 6,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "operation_type",
+   "fieldtype": "Small Text",
+   "label": "Operation Type",
+   "read_only": 1,
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "supply",
+   "fieldtype": "Small Text",
+   "label": "Supply",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "read_only": 1,
+   "length": 600,
+   "hidden": 1
+  },
+  {
+   "fieldname": "place",
+   "fieldtype": "Small Text",
+   "label": "Place of Supply",
+   "read_only": 1,
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "nfse_ibs_location",
+   "fieldtype": "Data",
+   "label": "IBS Due At in the NFS-e",
+   "read_only": 1
+  },
+  {
+   "fieldname": "legal_basis",
+   "fieldtype": "Data",
+   "label": "Legal Basis (LC 214)",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "label": "Remarks",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nfe",
+   "fieldtype": "Check",
+   "label": "Used in NF-e",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "nfse",
+   "fieldtype": "Check",
+   "label": "Used in NFS-e",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "nfse_via",
+   "fieldtype": "Check",
+   "label": "Used in NFS-e Via",
+   "read_only": 1
+  },
+  {
+   "fieldname": "snapshot_version",
+   "fieldtype": "Data",
+   "label": "Snapshot Version",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "reference_date",
+   "fieldtype": "Date",
+   "label": "Snapshot Reference Date",
+   "read_only": 1,
+   "reqd": 1
+  }
+ ],
+ "in_create": 1,
+ "hide_toolbar": 1,
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "module": "Brazil",
+ "name": "BR Operation Indicator",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "role": "All"
+  }
+ ],
+ "search_fields": "title",
+ "show_title_field_in_link": 1,
+ "sort_field": "indicator_code",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "title"
+}

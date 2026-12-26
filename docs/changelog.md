@@ -2,6 +2,19 @@
 
 O que muda para quem usa o app em cada versão. A lista técnica, gerada a partir dos commits, fica no [CHANGELOG.md](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/blob/main/CHANGELOG.md).
 
+## 0.14.0 - em preparação
+
+As tabelas oficiais do IBS e da CBS estão no menu BR.
+
+### ✨ Novidades
+
+- **Classificação tributária do IBS e da CBS:** consulte os códigos oficiais (cClassTrib), com o CST, a redução das alíquotas e a vigência. [Ver a tabela](tax-classification.md#classificacao-tributaria)
+- **Indicador da operação:** veja, para cada tipo de operação, onde o IBS é devido. [Ver a tabela](tax-classification.md#indicador-da-operacao)
+
+### ⚠️ Ao atualizar
+
+- Rode `bench --site <site> migrate` para carregar as tabelas.
+
 ## 0.13.1 - 26/12/2026
 
 As tabelas do Simples Nacional seguem a Resolução CGSN 199/2026.
