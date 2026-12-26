@@ -7,7 +7,7 @@
   <a href="https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/actions/workflows/ci.yml"><img src="https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI da branch main"></a>
   <a href="https://codecov.io/gh/DEV-ASSESSORIA-TECH/brazil-compliance"><img src="https://codecov.io/gh/DEV-ASSESSORIA-TECH/brazil-compliance/graph/badge.svg?branch=main" alt="Cobertura de testes da branch main"></a>
   <img src="https://img.shields.io/badge/ERPNext-v16-1D4ED8" alt="ERPNext v16">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-1D4ED8" alt="Licença Apache 2.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-1D4ED8" alt="Licença GPL-3.0"></a>
 </p>
 
 O **Brazil Compliance** é a localização brasileira para o ERPNext: cadastros a partir do CNPJ, endereços, serviços, ISS e Simples Nacional.
@@ -59,4 +59,4 @@ Em relatos de erro, inclua as versões, os passos para reproduzir e a mensagem c
 
 [Organização](https://github.com/DEV-ASSESSORIA-TECH) · [Contribuidores](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/graphs/contributors)
 
-[Política de segurança](SECURITY.md) · [Código de conduta](CODE_OF_CONDUCT.md) · [Licença Apache 2.0](LICENSE)
+[Política de segurança](SECURITY.md) · [Código de conduta](CODE_OF_CONDUCT.md) · [Licença GPL-3.0](LICENSE)

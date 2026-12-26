@@ -3,7 +3,7 @@ app_title = "Brazil Compliance"
 app_publisher = "ASSESSORIA TECNOLOGIA E GESTÃO"
 app_description = "Brazilian localization for ERPNext"
 app_email = "contato@assessoriatech.com"
-app_license = "apache-2.0"
+app_license = "gpl-3.0"
 
 required_apps = ["frappe/erpnext"]
 
