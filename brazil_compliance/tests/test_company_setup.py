@@ -8,10 +8,23 @@ from brazil_compliance.company_setup import (
 	DEFAULT_ACCOUNTS,
 	PURCHASE_TEMPLATE,
 	SALES_TEMPLATE,
+	get_account,
 	get_holiday_list,
 	set_defaults,
 )
 from brazil_compliance.patches.v0_10.name_taxpayer_indicators import execute as name_taxpayer_indicators
+
+# Account created for the taxes: root type, type, group.
+LIABILITIES = ("Liability", "Tax", "OBRIGAÇÕES DE CURTO PRAZO")
+CREDITS = ("Asset", "Tax", "CRÉDITOS")
+TAX_ACCOUNTS = {
+	"Simples Nacional a Recolher": LIABILITIES,
+	"(-) Simples Nacional": ("Income", "Tax", "DEDUÇÕES DA RECEITA BRUTA 2"),
+	"IBS a Recolher": LIABILITIES,
+	"CBS a Recolher": LIABILITIES,
+	"IBS a Recuperar": CREDITS,
+	"CBS a Recuperar": CREDITS,
+}
 
 
 def new_company(name: str, abbr: str, **values):
@@ -66,6 +79,36 @@ class TestCompanySetup(IntegrationTestCase):
 			existing_company=company.name,
 		).insert()
 		self.assert_brazilian_accounts(copy.reload())
+
+	def get_tax_accounts(self, company):
+		return {
+			row.account_name: (row.root_type, row.account_type, row.parent_name)
+			for row in frappe.get_all(
+				"Account",
+				{"company": company, "account_name": ["in", list(TAX_ACCOUNTS)]},
+				["account_name", "root_type", "account_type", "parent_account.account_name as parent_name"],
+			)
+		}
+
+	def test_tax_accounts(self):
+		company = new_company("Brazil Accounts Group", "BAG", is_group=1).insert().name
+		self.assertEqual(self.get_tax_accounts(company), TAX_ACCOUNTS)
+
+		# A chart from before the app had these accounts is completed in the subsidiary, not in the parent.
+		for account_name in TAX_ACCOUNTS:
+			frappe.delete_doc("Account", get_account(company, account_name))
+		subsidiary = new_company("Brazil Accounts Subsidiary", "BAS", parent_company=company).insert().name
+		self.assertEqual(self.get_tax_accounts(subsidiary), TAX_ACCOUNTS)
+		self.assertFalse(self.get_tax_accounts(company))
+
+		# Without the account that tells the group of the credits, only the credits are not created.
+		frappe.delete_doc("Account", get_account(company, "Tributos Municipais a Recuperar"))
+		subsidiary = new_company("Brazil Accounts Branch", "BAB", parent_company=company).insert()
+		self.assert_brazilian_accounts(subsidiary.reload())
+		self.assertEqual(
+			self.get_tax_accounts(subsidiary.name),
+			{name: values for name, values in TAX_ACCOUNTS.items() if values != CREDITS},
+		)
 
 	def get_templates(self, company):
 		return {

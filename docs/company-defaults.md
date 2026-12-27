@@ -23,9 +23,23 @@ Uma empresa criada com base em outra, ou com empresa controladora, copia o plano
 
 As contas de baixa e de variação cambial ficam vazias: o ERPNext exige uma conta de despesa para a baixa, e as despesas operacionais do plano brasileiro ficam no grupo de resultado. Defina-as quando precisar.
 
+### Contas de tributos { #contas-de-tributos }
+
+O app também cria estas contas, todas do tipo Tax, para os tributos que o plano brasileiro não tem:
+
+| Conta                                | Grupo                         | Uso                                     |
+| ------------------------------------ | ----------------------------- | --------------------------------------- |
+| `ISS Retido de Terceiros a Recolher` | `OBRIGAÇÕES DE CURTO PRAZO`   | ISS retido nas compras                  |
+| `Simples Nacional a Recolher`        | `OBRIGAÇÕES DE CURTO PRAZO`   | DAS do mês, até o pagamento             |
+| `(-) Simples Nacional`               | `DEDUÇÕES DA RECEITA BRUTA 2` | DAS do mês, que reduz a receita         |
+| `IBS a Recolher`, `CBS a Recolher`   | `OBRIGAÇÕES DE CURTO PRAZO`   | IBS e CBS das vendas, no regime regular |
+| `IBS a Recuperar`, `CBS a Recuperar` | `CRÉDITOS`                    | Créditos das compras, no regime regular |
+
+Toda empresa nova com o plano brasileiro recebe as mesmas contas, qualquer que seja o CRT, porque o regime pode mudar. O app não lança nada nelas. Veja como [lançar o DAS](simples-nacional.md#lancar-o-das).
+
 ### Empresas já cadastradas
 
-O app não altera as contas das empresas existentes. Na aba **Contas**, confira as contas padrão: o ERPNext pode ter escolhido `Contas Bancárias – Doações`, `Clientes 1`, `Fornecedores 1` (longo prazo) e `Receita de Locação de Bens Móveis e Imóveis`. Troque-as pelas da tabela. `Arredondamentos`, `ISS a Recolher` e `ISS Retido de Terceiros a Recolher` precisam ser criadas no plano de contas. Confira também o [modelo de impostos padrão](iss-taxes.md#empresas-ja-cadastradas).
+O app não altera as contas das empresas existentes. Na aba **Contas**, confira as contas padrão: o ERPNext pode ter escolhido `Contas Bancárias – Doações`, `Clientes 1`, `Fornecedores 1` (longo prazo) e `Receita de Locação de Bens Móveis e Imóveis`. Troque-as pelas da tabela. `Arredondamentos`, `ISS a Recolher` e as [contas de tributos](#contas-de-tributos) que a empresa usar precisam ser criadas no plano de contas. Confira também o [modelo de impostos padrão](iss-taxes.md#empresas-ja-cadastradas).
 
 ## Arredondamento
 

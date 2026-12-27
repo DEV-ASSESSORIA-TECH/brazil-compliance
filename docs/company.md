@@ -29,6 +29,7 @@ Só na criação, e sem trocar a moeda, o plano de contas ou a lista de feriados
 | Moeda               | `BRL`                                                                        |
 | Plano de contas     | `Brasileira - Planilha de Contas`                                            |
 | Contas padrão       | [Contas do plano brasileiro](company-defaults.md#contas-padrao)              |
+| Contas de tributos  | [Simples Nacional, IBS e CBS](company-defaults.md#contas-de-tributos)        |
 | Modelos de impostos | [ISS retido, a recolher e retido de terceiros](iss-taxes.md#modelos-prontos) |
 | Lista de feriados   | [Feriados nacionais](company-defaults.md#feriados-nacionais) de cinco anos   |
 

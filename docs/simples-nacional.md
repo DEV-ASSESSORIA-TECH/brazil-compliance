@@ -46,6 +46,17 @@ Em **Meses**, clique em **Adicionar** e informe a **Folha Paga**: salários, pr�
 
 O relatório **Receita e Alíquotas** traz 12 meses de uma vez e diz que receita e que folha faltam. Para a declaração, use o [relatório para o PGDAS-D](pgdas-d.md).
 
+### Lançar o DAS { #lancar-o-das }
+
+Depois de calcular o DAS no PGDAS-D, registre-o com um **Lançamento no Livro Diário**, no último dia do mês da receita:
+
+| Conta                         | Débito       | Crédito      |
+| ----------------------------- | ------------ | ------------ |
+| `(-) Simples Nacional`        | Valor do DAS |              |
+| `Simples Nacional a Recolher` |              | Valor do DAS |
+
+No pagamento, debite `Simples Nacional a Recolher` e credite o banco. As duas contas já vêm na [empresa nova](company-defaults.md#contas-de-tributos). Confirme o lançamento com a contabilidade, sobretudo quando houver encargos por atraso.
+
 ## ISS retido na fatura
 
 Com o CRT 1, quando você marca **ISS Retido pelo Cliente**, o app preenche a alíquota com o [ISS efetivo](simples-nacional-rules.md#iss-retido) do anexo e corrige a linha do [modelo de impostos](iss-taxes.md#ajustar-a-taxa).

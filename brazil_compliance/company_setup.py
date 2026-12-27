@@ -26,11 +26,19 @@ DEFAULT_ACCOUNTS = {
 }
 # Type the chart leaves empty or, for the cash account, sets as Bank.
 ACCOUNT_TYPES = {"Caixa": "Cash", "(-) ISS 1": "Tax"}
-# Account missing from the chart: account in the same group, type.
+# Accounts that tell a copy of the Brazilian chart from other charts.
+CHART_ACCOUNTS = ("(-) Outras Despesas Financeiras 1", "Tributos Municipais a Recolher")
+# Account missing from the chart: account in the same group, type. Not created without the former.
 NEW_ACCOUNTS = {
 	"Arredondamentos": ("(-) Outras Despesas Financeiras 1", "Round Off"),
 	"ISS a Recolher": ("Tributos Municipais a Recolher", "Tax"),
 	"ISS Retido de Terceiros a Recolher": ("Tributos Municipais a Recolher", "Tax"),
+	"Simples Nacional a Recolher": ("Tributos Municipais a Recolher", "Tax"),
+	"(-) Simples Nacional": ("(-) ISS 1", "Tax"),
+	"IBS a Recolher": ("Tributos Municipais a Recolher", "Tax"),
+	"CBS a Recolher": ("Tributos Municipais a Recolher", "Tax"),
+	"IBS a Recuperar": ("Tributos Municipais a Recuperar", "Tax"),
+	"CBS a Recuperar": ("Tributos Municipais a Recuperar", "Tax"),
 }
 
 SALES_TEMPLATE = "Sales Taxes and Charges Template"
@@ -77,11 +85,11 @@ def set_default_accounts(doc) -> None:
 	"""Choose the default accounts of a company with the Brazilian chart, or with a copy of it."""
 	if doc.chart_of_accounts != CHART and not doc.existing_company:
 		return
-	if not all(get_account(doc.name, sibling) for sibling, _type in NEW_ACCOUNTS.values()):
+	if not all(get_account(doc.name, account_name) for account_name in CHART_ACCOUNTS):
 		return
 
 	for account_name, (sibling, account_type) in NEW_ACCOUNTS.items():
-		if not get_account(doc.name, account_name):
+		if get_account(doc.name, sibling) and not get_account(doc.name, account_name):
 			create_account(doc.name, account_name, sibling, account_type)
 	for account_name, account_type in ACCOUNT_TYPES.items():
 		if name := get_account(doc.name, account_name):

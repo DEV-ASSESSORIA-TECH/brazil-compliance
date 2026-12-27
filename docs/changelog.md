@@ -9,11 +9,13 @@ A fatura de serviço do Simples Nacional mostra o IBS e a CBS pagos dentro do DA
 ### ✨ Novidades
 
 - **IBS e CBS do Simples Nacional na fatura:** a partir de 01/03/2027, o app calcula as alíquotas e os valores que dão crédito ao cliente. [Como funciona](ibs-cbs.md#simples-nacional)
+- **Contas de tributos na empresa nova:** o plano de contas já vem com as contas do Simples Nacional, do IBS e da CBS. [Ver as contas](company-defaults.md#contas-de-tributos)
 - **Receita no Simples Nacional:** cada classificação tributária diz se a operação conta como receita bruta. [Ver a tabela](tax-classification.md#classificacao-tributaria)
 
 ### ⚠️ Ao atualizar
 
 - Rode `bench --site <site> migrate` para criar os campos e atualizar a tabela.
+- As empresas já cadastradas não recebem as contas novas: crie no plano de contas as que usar.
 - No Simples Nacional, informe a receita dos meses anteriores e a classificação, o indicador e o anexo dos serviços: sem eles, as faturas a partir de 01/03/2027 mostram um aviso.
 
 ## 0.14.0 - 27/12/2026
