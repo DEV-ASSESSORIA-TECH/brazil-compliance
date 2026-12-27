@@ -347,7 +347,9 @@ class TestIbsCbsInTheLedger(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
+		# The setup wizard creates them.
 		cls.record("Warehouse Type", {"name": "Transit"})
+		cls.record("Party Type", {"party_type": "Customer", "account_type": "Receivable"})
 		cls.company = (
 			frappe.get_doc(
 				{
