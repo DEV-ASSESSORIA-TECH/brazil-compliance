@@ -101,6 +101,15 @@ class TestCompanySetup(IntegrationTestCase):
 		self.assertEqual(self.get_tax_accounts(subsidiary), TAX_ACCOUNTS)
 		self.assertFalse(self.get_tax_accounts(company))
 
+		# Without the account that tells the group of the credits, only the credits are not created.
+		frappe.delete_doc("Account", get_account(company, "Tributos Municipais a Recuperar"))
+		subsidiary = new_company("Brazil Accounts Branch", "BAB", parent_company=company).insert()
+		self.assert_brazilian_accounts(subsidiary.reload())
+		self.assertEqual(
+			self.get_tax_accounts(subsidiary.name),
+			{name: values for name, values in TAX_ACCOUNTS.items() if values != CREDITS},
+		)
+
 	def get_templates(self, company):
 		return {
 			(doctype, title): is_default
