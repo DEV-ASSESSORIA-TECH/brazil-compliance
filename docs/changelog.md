@@ -16,7 +16,7 @@ A fatura de serviço do Simples Nacional mostra o IBS e a CBS pagos dentro do DA
 - Rode `bench --site <site> migrate` para criar os campos e atualizar a tabela.
 - No Simples Nacional, informe a receita dos meses anteriores e a classificação, o indicador e o anexo dos serviços: sem eles, as faturas a partir de 01/03/2027 mostram um aviso.
 
-## 0.14.0 - em preparação
+## 0.14.0 - 27/12/2026
 
 A fatura de serviço calcula o IBS e a CBS no regime regular, com as tabelas oficiais no menu BR. Os valores são informativos.
 
