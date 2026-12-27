@@ -55,6 +55,10 @@ Com o CRT 1, quando você marca **ISS Retido pelo Cliente**, o app preenche a al
 - Serviços de anexos diferentes não têm uma alíquota única: separe as faturas.
 - Ao desmarcar a retenção, a linha de imposto volta a zero se ainda tiver a alíquota calculada. Uma taxa alterada à mão continua: retire o modelo de impostos.
 
+## IBS e CBS na fatura
+
+A partir de 01/03/2027, a fatura de serviço mostra o IBS e a CBS pagos dentro do DAS, calculados com a receita e o anexo informados. Veja [IBS e CBS na fatura](ibs-cbs.md#simples-nacional).
+
 ## Avisos de limite
 
 O app avisa quando a receita do ano passa de 80% do sublimite, do sublimite, do limite e de mais de 20% de cada um deles. O aviso aparece no mês e chega uma vez por nível, no sino do ERPNext.

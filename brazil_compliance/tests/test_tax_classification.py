@@ -22,6 +22,15 @@ class TestTaxClassificationSnapshots(UnitTestCase):
 			with self.subTest(code=code):
 				self.assertEqual((records[code]["ibs_reduction"], records[code]["cbs_reduction"]), (ibs, cbs))
 		self.assertEqual(records["220001"]["valid_to"], "2026-01-01")
+		self.assertEqual(
+			[records[code]["simples_revenue"] for code in (FULL, "410004", "410999", "010001")],
+			[
+				"Domestic Gross Revenue",
+				"Direct Export Gross Revenue",
+				"Not Gross Revenue",
+				"Not Allowed in Simples Nacional",
+			],
+		)
 
 	def test_indicators(self):
 		records = {record["code"]: record for record in read_indicators()["indicators"]}

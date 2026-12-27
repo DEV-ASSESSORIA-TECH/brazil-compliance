@@ -413,23 +413,47 @@ def get_withholding_rate(company: str, annexes: Iterable[str | None], on_date) -
 		age = count_months(history.start, month)
 		if age == 1 or (age == 2 and month >= NEW_RULES):
 			return START_RATE, None
-	calculation = history.calculate(month, lag=2)
+	rate, reason = find_rate(history, annexes, month, lag=2)
+	return flt(rate.iss, 2) if rate else 0, reason
+
+
+def get_document_rates(
+	company: str, annexes: Iterable[str | None], on_date
+) -> tuple[dict[str, float], str | None]:
+	"""`CBS` and `IBS` that the document informs when they are paid in the Simples Nacional, and why they
+	are not known.
+
+	LC 123/2006, art. 23, § 2º: the effective rates of the annex in the month of the operation. The NFS-e
+	has them with 2 decimals, and calculates the amounts over the rounded rates.
+	"""
+	month = to_month(on_date)
+	if message := get_currency_message(get_establishments(company)):
+		return {}, message
+	rate, reason = find_rate(SimplesHistory(company, month, month), annexes, month)
+	return {tax: flt(rate.taxes.get(tax), 2) for tax in ("CBS", "IBS")} if rate else {}, reason
+
+
+def find_rate(
+	history: SimplesHistory, annexes: Iterable[str | None], month: datetime.date, lag: int | None = None
+) -> tuple[EffectiveRate | None, str | None]:
+	"""Effective rate of the services of an invoice, or why it is not known."""
+	calculation = history.calculate(month, lag)
 	if not calculation:
-		return 0, _("the invoice is before the Date of Establishment of the company")
+		return None, _("the invoice is before the Date of Establishment of the company")
 	options = set(annexes)
 	if None in options or "" in options:
-		return 0, _("a service has no Simples Nacional annex in its item")
+		return None, _("a service has no Simples Nacional annex in its item")
 	if calculation.missing_revenue:
-		return 0, _("the revenue of {0} is not informed").format(join_months(calculation.missing_revenue))
+		return None, _("the revenue of {0} is not informed").format(join_months(calculation.missing_revenue))
 	if ANNEX_BY_FACTOR in options and calculation.missing_payroll:
-		return 0, _("the payroll of {0} is not informed").format(join_months(calculation.missing_payroll))
+		return None, _("the payroll of {0} is not informed").format(join_months(calculation.missing_payroll))
 	resolved = {calculation.resolve_annex(option) for option in options}
 	if len(resolved) != 1:
-		return 0, _("the services have different Simples Nacional annexes")
+		return None, _("the services have different Simples Nacional annexes")
 	rate = calculation.get_rate(resolved.pop())
 	if not rate:
-		return 0, _("there is no Simples Nacional table for this date")
-	return flt(rate.iss, 2), None
+		return None, _("there is no Simples Nacional table for this date")
+	return rate, None
 
 
 def uses_factor_r() -> bool:

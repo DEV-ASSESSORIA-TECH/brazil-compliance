@@ -1604,3 +1604,67 @@ msgstr "falta o ISS, que não entra na base"
 #: brazil_compliance/validators/ibs_cbs.py
 msgid "The IBS and the CBS were not calculated: {0}."
 msgstr "O IBS e a CBS não foram calculados: {0}."
+
+#: brazil_compliance/brazil/doctype/br_tax_classification/br_tax_classification.json
+msgid "Revenue in Simples Nacional"
+msgstr "Receita no Simples Nacional"
+
+#: brazil_compliance/brazil/doctype/br_tax_classification/br_tax_classification.json
+msgid "Not Gross Revenue"
+msgstr "Não É Receita Bruta"
+
+#: brazil_compliance/brazil/doctype/br_tax_classification/br_tax_classification.json
+msgid "Domestic Gross Revenue"
+msgstr "Receita Bruta Interna"
+
+#: brazil_compliance/brazil/doctype/br_tax_classification/br_tax_classification.json
+msgid "Domestic Gross Revenue without IBS and CBS"
+msgstr "Receita Bruta Interna sem IBS e CBS"
+
+#: brazil_compliance/brazil/doctype/br_tax_classification/br_tax_classification.json
+msgid "Direct Export Gross Revenue"
+msgstr "Receita Bruta de Exportação Direta"
+
+#: brazil_compliance/brazil/doctype/br_tax_classification/br_tax_classification.json
+msgid "Indirect Export Gross Revenue"
+msgstr "Receita Bruta de Exportação Indireta"
+
+#: brazil_compliance/brazil/doctype/br_tax_classification/br_tax_classification.json
+msgid "Domestic and Export Gross Revenue"
+msgstr "Receita Bruta Interna e de Exportação"
+
+#: brazil_compliance/brazil/doctype/br_tax_classification/br_tax_classification.json
+msgid "Not Allowed in Simples Nacional"
+msgstr "Não Permitida no Simples Nacional"
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "Simples Nacional Gross Revenue (Company Currency)"
+msgstr "Receita Bruta do Simples Nacional (Moeda da Empresa)"
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "CBS Rate in Simples Nacional"
+msgstr "Alíquota da CBS no Simples Nacional"
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "CBS Amount in Simples Nacional (Company Currency)"
+msgstr "Valor da CBS no Simples Nacional (Moeda da Empresa)"
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "IBS Rate in Simples Nacional"
+msgstr "Alíquota do IBS no Simples Nacional"
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "IBS Amount in Simples Nacional (Company Currency)"
+msgstr "Valor do IBS no Simples Nacional (Moeda da Empresa)"
+
+#: brazil_compliance/validators/ibs_cbs.py
+msgid "The IBS was not calculated: {0}."
+msgstr "O IBS não foi calculado: {0}."
+
+#: brazil_compliance/validators/ibs_cbs.py
+msgid "The CBS was not calculated: {0}."
+msgstr "A CBS não foi calculada: {0}."
+
+#: brazil_compliance/validators/ibs_cbs.py
+msgid "the classification {0} is not allowed in Simples Nacional"
+msgstr "a classificação {0} não é permitida no Simples Nacional"

@@ -116,36 +116,41 @@ Os campos aparecem só quando **Manter estoque** está desmarcado; veja [serviç
 
 ## Sales Invoice
 
-| Campo                             | Tipo                            | Rótulo                                    | Posição                                            |
-| --------------------------------- | ------------------------------- | ----------------------------------------- | -------------------------------------------------- |
-| `br_iss_section`                  | Section Break                   | ISS                                       | após `total_taxes_and_charges`                     |
-| `br_iss_taxation`                 | Select                          | Tributação do ISS                         | após `br_iss_section`                              |
-| `br_service_municipality`         | Link (`BR Municipality`)        | Município da Prestação                    | após `br_iss_taxation`                             |
-| `br_default_service_municipality` | Link (`BR Municipality`)        | Município Padrão da Prestação             | após `br_service_municipality`; oculto             |
-| `br_iss_municipality`             | Link (`BR Municipality`)        | ISS Devido em                             | após `br_default_service_municipality`; só leitura |
-| `br_iss_suspension`               | Select                          | ISS Suspenso por                          | após `br_iss_municipality`                         |
-| `br_iss_suspension_process`       | Data (30)                       | Número do Processo de Suspensão           | após `br_iss_suspension`                           |
-| `br_iss_column`                   | Column Break                    | —                                         | após `br_iss_suspension_process`                   |
-| `br_iss_withheld`                 | Check                           | ISS Retido pelo Cliente                   | após `br_iss_column`                               |
-| `br_iss_rate`                     | Percent                         | Alíquota do ISS                           | após `br_iss_withheld`                             |
-| `br_iss_rate_from_table`          | Check                           | Alíquota do ISS Vem da Tabela             | após `br_iss_rate`; oculto                         |
-| `br_iss_base`                     | Currency                        | Base do ISS (Moeda da Empresa)            | após `br_iss_rate_from_table`; só leitura          |
-| `br_iss_amount`                   | Currency                        | Valor do ISS (Moeda da Empresa)           | após `br_iss_base`; só leitura                     |
-| `br_ibs_cbs_section`              | Section Break                   | IBS e CBS                                 | após `br_iss_amount`                               |
-| `br_tax_classification`           | Link (`BR Tax Classification`)  | Classificação Tributária do IBS e da CBS  | após `br_ibs_cbs_section`                          |
-| `br_default_tax_classification`   | Link (`BR Tax Classification`)  | Classificação Tributária Padrão           | após `br_tax_classification`; oculto               |
-| `br_ibs_cbs_cst`                  | Data (3)                        | CST do IBS e da CBS                       | após `br_default_tax_classification`; só leitura   |
-| `br_operation_indicator`          | Link (`BR Operation Indicator`) | Indicador da Operação                     | após `br_ibs_cbs_cst`                              |
-| `br_default_operation_indicator`  | Link (`BR Operation Indicator`) | Indicador da Operação Padrão              | após `br_operation_indicator`; oculto              |
-| `br_ibs_cbs_charged`              | Check                           | IBS e CBS São Cobrados                    | após `br_default_operation_indicator`; só leitura  |
-| `br_ibs_cbs_column`               | Column Break                    | —                                         | após `br_ibs_cbs_charged`                          |
-| `br_ibs_cbs_base`                 | Currency                        | Base do IBS e da CBS (Moeda da Empresa)   | após `br_ibs_cbs_column`; só leitura               |
-| `br_cbs_rate`                     | Percent                         | Alíquota da CBS                           | após `br_ibs_cbs_base`; só leitura                 |
-| `br_cbs_amount`                   | Currency                        | Valor da CBS (Moeda da Empresa)           | após `br_cbs_rate`; só leitura                     |
-| `br_ibs_state_rate`               | Percent                         | Alíquota Estadual do IBS                  | após `br_cbs_amount`; só leitura                   |
-| `br_ibs_state_amount`             | Currency                        | Valor do IBS Estadual (Moeda da Empresa)  | após `br_ibs_state_rate`; só leitura               |
-| `br_ibs_municipal_rate`           | Percent                         | Alíquota Municipal do IBS                 | após `br_ibs_state_amount`; só leitura             |
-| `br_ibs_municipal_amount`         | Currency                        | Valor do IBS Municipal (Moeda da Empresa) | após `br_ibs_municipal_rate`; só leitura           |
+| Campo                             | Tipo                            | Rótulo                                               | Posição                                            |
+| --------------------------------- | ------------------------------- | ---------------------------------------------------- | -------------------------------------------------- |
+| `br_iss_section`                  | Section Break                   | ISS                                                  | após `total_taxes_and_charges`                     |
+| `br_iss_taxation`                 | Select                          | Tributação do ISS                                    | após `br_iss_section`                              |
+| `br_service_municipality`         | Link (`BR Municipality`)        | Município da Prestação                               | após `br_iss_taxation`                             |
+| `br_default_service_municipality` | Link (`BR Municipality`)        | Município Padrão da Prestação                        | após `br_service_municipality`; oculto             |
+| `br_iss_municipality`             | Link (`BR Municipality`)        | ISS Devido em                                        | após `br_default_service_municipality`; só leitura |
+| `br_iss_suspension`               | Select                          | ISS Suspenso por                                     | após `br_iss_municipality`                         |
+| `br_iss_suspension_process`       | Data (30)                       | Número do Processo de Suspensão                      | após `br_iss_suspension`                           |
+| `br_iss_column`                   | Column Break                    | —                                                    | após `br_iss_suspension_process`                   |
+| `br_iss_withheld`                 | Check                           | ISS Retido pelo Cliente                              | após `br_iss_column`                               |
+| `br_iss_rate`                     | Percent                         | Alíquota do ISS                                      | após `br_iss_withheld`                             |
+| `br_iss_rate_from_table`          | Check                           | Alíquota do ISS Vem da Tabela                        | após `br_iss_rate`; oculto                         |
+| `br_iss_base`                     | Currency                        | Base do ISS (Moeda da Empresa)                       | após `br_iss_rate_from_table`; só leitura          |
+| `br_iss_amount`                   | Currency                        | Valor do ISS (Moeda da Empresa)                      | após `br_iss_base`; só leitura                     |
+| `br_ibs_cbs_section`              | Section Break                   | IBS e CBS                                            | após `br_iss_amount`                               |
+| `br_tax_classification`           | Link (`BR Tax Classification`)  | Classificação Tributária do IBS e da CBS             | após `br_ibs_cbs_section`                          |
+| `br_default_tax_classification`   | Link (`BR Tax Classification`)  | Classificação Tributária Padrão                      | após `br_tax_classification`; oculto               |
+| `br_ibs_cbs_cst`                  | Data (3)                        | CST do IBS e da CBS                                  | após `br_default_tax_classification`; só leitura   |
+| `br_operation_indicator`          | Link (`BR Operation Indicator`) | Indicador da Operação                                | após `br_ibs_cbs_cst`                              |
+| `br_default_operation_indicator`  | Link (`BR Operation Indicator`) | Indicador da Operação Padrão                         | após `br_operation_indicator`; oculto              |
+| `br_ibs_cbs_charged`              | Check                           | IBS e CBS São Cobrados                               | após `br_default_operation_indicator`; só leitura  |
+| `br_ibs_cbs_column`               | Column Break                    | —                                                    | após `br_ibs_cbs_charged`                          |
+| `br_ibs_cbs_base`                 | Currency                        | Base do IBS e da CBS (Moeda da Empresa)              | após `br_ibs_cbs_column`; só leitura               |
+| `br_cbs_rate`                     | Percent                         | Alíquota da CBS                                      | após `br_ibs_cbs_base`; só leitura                 |
+| `br_cbs_amount`                   | Currency                        | Valor da CBS (Moeda da Empresa)                      | após `br_cbs_rate`; só leitura                     |
+| `br_ibs_state_rate`               | Percent                         | Alíquota Estadual do IBS                             | após `br_cbs_amount`; só leitura                   |
+| `br_ibs_state_amount`             | Currency                        | Valor do IBS Estadual (Moeda da Empresa)             | após `br_ibs_state_rate`; só leitura               |
+| `br_ibs_municipal_rate`           | Percent                         | Alíquota Municipal do IBS                            | após `br_ibs_state_amount`; só leitura             |
+| `br_ibs_municipal_amount`         | Currency                        | Valor do IBS Municipal (Moeda da Empresa)            | após `br_ibs_municipal_rate`; só leitura           |
+| `br_simples_revenue`              | Currency                        | Receita Bruta do Simples Nacional (Moeda da Empresa) | após `br_ibs_municipal_amount`; só leitura         |
+| `br_simples_cbs_rate`             | Percent                         | Alíquota da CBS no Simples Nacional                  | após `br_simples_revenue`; só leitura              |
+| `br_simples_cbs_amount`           | Currency                        | Valor da CBS no Simples Nacional (Moeda da Empresa)  | após `br_simples_cbs_rate`; só leitura             |
+| `br_simples_ibs_rate`             | Percent                         | Alíquota do IBS no Simples Nacional                  | após `br_simples_cbs_amount`; só leitura           |
+| `br_simples_ibs_amount`           | Currency                        | Valor do IBS no Simples Nacional (Moeda da Empresa)  | após `br_simples_ibs_rate`; só leitura             |
 
 As seções ISS e IBS e CBS aparecem só quando um item tem código de tributação nacional; veja [ISS na fatura](iss.md#na-fatura-de-venda) e [IBS e CBS na fatura](ibs-cbs.md).
 

@@ -49,6 +49,11 @@ FIELDS = {
 		"br_ibs_state_amount",
 		"br_ibs_municipal_rate",
 		"br_ibs_municipal_amount",
+		"br_simples_revenue",
+		"br_simples_cbs_rate",
+		"br_simples_cbs_amount",
+		"br_simples_ibs_rate",
+		"br_simples_ibs_amount",
 	],
 	"Sales Invoice Item": [
 		"br_national_service",
