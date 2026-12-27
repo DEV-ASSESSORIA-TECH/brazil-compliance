@@ -12,6 +12,8 @@ O app calcula o ISS, o IBS e a CBS, mas não cria linhas de imposto. Os lançame
 | CRT 1 no regime regular do IBS e da CBS, sem retenção | `IBS e CBS`               | Preço do serviço |
 | Compra com retenção do ISS do fornecedor              | `ISS Retido de Terceiros` | Valor líquido    |
 
+![Modelo ISS a Recolher: a linha 1 desconta o ISS, a CBS e o IBS vêm com taxa 0 e a linha 4 devolve o ISS ao total](assets/screenshots/taxes-template.png){ .br-shot width="700" }
+
 Os três modelos de vendas também têm as linhas da CBS e do IBS, que ficam em 0 até o início da cobrança, em 01/03/2027. Depois, no regime regular, o cliente paga também os dois. Veja [IBS e CBS na fatura](ibs-cbs.md#modelo-de-impostos).
 
 ## Ajustar a taxa

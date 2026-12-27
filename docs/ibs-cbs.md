@@ -45,6 +45,8 @@ As linhas vêm com taxa 0, e o app põe a alíquota ao salvar a fatura:
 - **A partir de 01/03/2027:** a taxa é a da CBS e a do IBS estadual e municipal somados, já com a redução da classificação.
 - **Dentro do DAS:** a taxa fica em 0. Nada é somado ao preço.
 
+![Fatura de R$ 1.000,00 em 01/03/2027: a CBS de R$ 98,80 e o IBS de R$ 0,95 levam o total a R$ 1.099,75](assets/screenshots/invoice-ibs-cbs-taxes.png){ .br-shot width="700" }
+
 Quando o app não sabe a alíquota, mostra um [aviso](#se-aparecer-um-aviso), e uma taxa digitada na linha é mantida.
 
 Orçamentos e pedidos não recebem a alíquota: avise o cliente do valor total. A fatura criada a partir deles é atualizada ao salvar.
