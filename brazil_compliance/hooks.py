@@ -85,7 +85,10 @@ doc_events = {
 		"before_insert": "brazil_compliance.company_setup.unset_default_template"
 	},
 	"Sales Invoice": {
-		"before_validate": "brazil_compliance.validators.iss.set_simples_withholding",
+		"before_validate": [
+			"brazil_compliance.validators.iss.set_simples_withholding",
+			"brazil_compliance.validators.ibs_cbs.set_tax_rates",
+		],
 		"validate": [
 			"brazil_compliance.validators.iss.validate_iss",
 			"brazil_compliance.validators.ibs_cbs.validate_ibs_cbs",

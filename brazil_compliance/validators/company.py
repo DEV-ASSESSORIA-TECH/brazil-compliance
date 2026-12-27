@@ -6,6 +6,13 @@ from frappe import _
 from brazil_compliance.simples_nacional import NOT_OPTED, SIMPLES_NACIONAL, situation_from_crt
 from brazil_compliance.validators.address import validate_ibge_municipality_code
 
+TAX_ACCOUNTS = (
+	"br_iss_expense_account",
+	"br_iss_payable_account",
+	"br_cbs_payable_account",
+	"br_ibs_payable_account",
+)
+
 
 def validate_tax_regime(doc) -> None:
 	"""A Simples Nacional CRT sets the regime; CRT 3 requires Lucro Presumido or Lucro Real."""
@@ -23,8 +30,8 @@ def validate_tax_regime(doc) -> None:
 		)
 
 
-def validate_iss_accounts(doc) -> None:
-	for field in ("br_iss_expense_account", "br_iss_payable_account"):
+def validate_tax_accounts(doc) -> None:
+	for field in TAX_ACCOUNTS:
 		account = doc.get(field)
 		if account and frappe.db.get_value("Account", account, ["company", "is_group"]) != (doc.name, 0):
 			frappe.throw(
@@ -41,4 +48,4 @@ def validate_company(doc, method=None):
 		return
 	validate_tax_regime(doc)
 	validate_ibge_municipality_code(doc)
-	validate_iss_accounts(doc)
+	validate_tax_accounts(doc)

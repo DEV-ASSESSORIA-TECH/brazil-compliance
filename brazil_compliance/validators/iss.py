@@ -331,6 +331,14 @@ def compare_with_taxes(doc, company, in_simples: bool, warnings: list[str]) -> N
 		"br_iss_expense_account": -amount,
 		"br_iss_payable_account": 0 if in_simples or doc.br_iss_withheld else amount,
 	}
+	message = _(
+		"Account {0} has {1} in the taxes, but the ISS of this invoice requires {2}. Check the taxes template."
+	)
+	compare_accounts(doc, company, expected, message, warnings)
+
+
+def compare_accounts(doc, company, expected: dict[str, float], message: str, warnings: list[str]) -> None:
+	"""Warn with `message` about each account of the Company whose taxes differ from the expected amount."""
 	for field, value in expected.items():
 		account = company.get(field)
 		if not account:
@@ -341,9 +349,7 @@ def compare_with_taxes(doc, company, in_simples: bool, warnings: list[str]) -> N
 		if abs(charged - value) > TOLERANCE:
 			currency = company.default_currency
 			warnings.append(
-				_(
-					"Account {0} has {1} in the taxes, but the ISS of this invoice requires {2}. Check the taxes template."
-				).format(
+				message.format(
 					frappe.bold(account),
 					fmt_money(charged, currency=currency),
 					fmt_money(value, currency=currency),

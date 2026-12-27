@@ -21,6 +21,8 @@ FIELDS = {
 		"br_ibs_cbs_regular_regime",
 		"br_iss_expense_account",
 		"br_iss_payable_account",
+		"br_cbs_payable_account",
+		"br_ibs_payable_account",
 		"br_lookup_cnpj",
 	],
 	"Sales Invoice": [

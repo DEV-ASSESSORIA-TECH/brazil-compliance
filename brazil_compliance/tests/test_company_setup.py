@@ -124,6 +124,7 @@ class TestCompanySetup(IntegrationTestCase):
 		templates = {
 			(SALES_TEMPLATE, "ISS Retido pelo Cliente"): 0,
 			(SALES_TEMPLATE, "ISS a Recolher"): 0,
+			(SALES_TEMPLATE, "IBS e CBS"): 0,
 			(PURCHASE_TEMPLATE, "ISS Retido de Terceiros"): 0,
 		}
 		self.assertEqual(self.get_templates(company), templates)

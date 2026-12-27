@@ -18,7 +18,7 @@ Como o app define os campos da seção **ISS** ao salvar a fatura, também pela 
 
 ## Conferência dos impostos
 
-Preencha **Conta de ISS sobre Serviços** e **Conta de ISS a Recolher** na Company para o app comparar os impostos da fatura com o ISS calculado. Uma empresa nova com o plano de contas brasileiro já recebe as duas; veja [contas padrão](company-defaults.md#contas-padrao). Sem as contas, ou sem o CRT, nada é comparado. O app não cria linhas de imposto e só altera a taxa de uma: a do ISS retido no Simples Nacional. Veja como [configurar os impostos](iss-taxes.md).
+Preencha **Conta de ISS sobre Serviços** e **Conta de ISS a Recolher** na Company para o app comparar os impostos da fatura com o ISS calculado. Uma empresa nova com o plano de contas brasileiro já recebe as duas; veja [contas padrão](company-defaults.md#contas-padrao). Sem as contas, ou sem o CRT, nada é comparado. O app não cria linhas de imposto. No ISS, só altera a taxa da linha do ISS retido no Simples Nacional. Veja como [configurar os impostos](iss-taxes.md).
 
 ## Retenção recusada
 

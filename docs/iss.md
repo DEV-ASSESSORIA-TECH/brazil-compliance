@@ -14,7 +14,7 @@ O app define o município, a alíquota e o valor do ISS da fatura e confere os i
 ## Faturar um serviço { #na-fatura-de-venda }
 
 1. Crie a **Fatura de Venda** com o cliente e o serviço.
-1. Escolha o [modelo de impostos](iss-taxes.md#modelos-prontos) da situação. Sem retenção, o CRT 1 e o MEI não usam nenhum; o CRT 2 usa `ISS a Recolher`, como o regime normal.
+1. Escolha o [modelo de impostos](iss-taxes.md#modelos-prontos) da situação. Sem retenção, o CRT 1 e o MEI não usam nenhum, salvo o CRT 1 no [regime regular do IBS e da CBS](ibs-cbs.md#modelo-de-impostos); o CRT 2 usa `ISS a Recolher`, como o regime normal.
 1. Se o município manda o cliente reter, marque **ISS Retido pelo Cliente** na seção **ISS**.
 1. Salve. O app preenche a seção e avisa se algo não bate.
 
