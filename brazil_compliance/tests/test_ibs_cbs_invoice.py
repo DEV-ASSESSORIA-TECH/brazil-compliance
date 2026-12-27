@@ -1,0 +1,203 @@
+from unittest.mock import patch
+
+import frappe
+from frappe.tests import IntegrationTestCase
+
+from brazil_compliance.validators import ibs_cbs
+
+NORMAL = "3 - Regime Normal"
+SIMPLES = "1 - Simples Nacional"
+ABOVE_SUBLIMIT = "2 - Simples Nacional - excesso de sublimite de receita bruta"
+MEI = "4 - Simples Nacional - Microempreendedor Individual (MEI)"
+SOFTWARE, WORKS = "010101", "070201"
+FULL, PROFESSIONS, PROUNI, EXPORT = "000001", "200052", "200025", "410004"
+FIXED, DEFERRED, GOODS, EXPIRED = "221001", "515001", "620001", "220001"
+INDICATOR, OTHER_INDICATOR = "100301", "100302"
+TEST, CHARGED = "2027-01-10", "2027-03-01"
+
+
+class TestIbsCbsInInvoice(IntegrationTestCase):
+	"""Runs the hook on unsaved invoices: a site without the setup wizard has no Company to invoice."""
+
+	def setUp(self):
+		self.company = frappe._dict(
+			name="Brazil Test IBS Company", country="Brazil", default_currency="BRL", br_crt=NORMAL
+		)
+		original = frappe.get_cached_doc
+
+		def fake(doctype, *args, **kwargs):
+			if doctype == "Company" and args[0] == self.company.name:
+				return self.company
+			return original(doctype, *args, **kwargs)
+
+		patcher = patch.object(frappe, "get_cached_doc", fake)
+		patcher.start()
+		self.addCleanup(patcher.stop)
+
+	def tearDown(self):
+		frappe.db.rollback()
+
+	def invoice(self, *classifications, service=SOFTWARE, amount=1000, **values):
+		doc = frappe.new_doc("Sales Invoice")
+		doc.update(
+			{
+				"company": self.company.name,
+				"posting_date": CHARGED,
+				"items": [
+					{
+						"br_national_service": service,
+						"br_tax_classification": classification,
+						"br_operation_indicator": INDICATOR,
+						"base_net_amount": amount,
+					}
+					for classification in classifications
+				],
+				**values,
+			}
+		)
+		return doc
+
+	def validate(self, doc):
+		"""Validate and return the warnings."""
+		frappe.clear_messages()
+		ibs_cbs.validate_ibs_cbs(doc)
+		return frappe.as_json(frappe.get_message_log())
+
+	def amounts(self, doc):
+		return (doc.br_ibs_cbs_base, *(doc.get(field) for field in ibs_cbs.AMOUNTS.values()))
+
+	def test_base_excludes_the_iss_and_items_that_are_not_services(self):
+		doc = self.invoice(FULL, br_iss_amount=20)
+		doc.append("items", {"base_net_amount": 500})
+		self.assertEqual(self.validate(doc), "[]")
+		self.assertEqual((doc.br_ibs_cbs_cst, doc.br_operation_indicator), ("000", INDICATOR))
+		self.assertEqual(
+			(doc.br_cbs_rate, doc.br_ibs_state_rate, doc.br_ibs_municipal_rate), (10.4, 0.05, 0.05)
+		)
+		self.assertEqual(self.amounts(doc), (980, 101.92, 0.49, 0.49))
+
+	def test_reduction_of_each_tax(self):
+		for classification, cbs, ibs, amounts in (
+			(PROFESSIONS, 7.28, 0.035, (728, 3.5, 3.5)),
+			(PROUNI, 0, 0.02, (0, 2, 2)),
+		):
+			with self.subTest(classification=classification):
+				doc = self.invoice(classification, amount=10000)
+				self.assertEqual(self.validate(doc), "[]")
+				self.assertAlmostEqual(doc.br_cbs_rate, cbs)
+				self.assertAlmostEqual(doc.br_ibs_state_rate, ibs)
+				self.assertEqual(self.amounts(doc), (10000, *amounts))
+
+	def test_phase_by_date(self):
+		for day, charged, base in (("2026-12-31", 0, 0), (TEST, 0, 1000), (CHARGED, 1, 1000)):
+			with self.subTest(day=day):
+				doc = self.invoice(FULL, posting_date=day)
+				self.assertEqual(self.validate(doc), "[]")
+				self.assertEqual((doc.br_ibs_cbs_charged, doc.br_ibs_cbs_base), (charged, base))
+		doc = self.invoice(FULL, posting_date="2028-01-01")
+		self.assertNotEqual(self.validate(doc), "[]")
+		self.assertEqual(self.amounts(doc), (0, 0, 0, 0))
+
+	def test_simples_nacional(self):
+		for crt, regular, day, cbs, ibs in (
+			(SIMPLES, 0, CHARGED, 0, 0),
+			(SIMPLES, 1, TEST, 104, 0.5),
+			(ABOVE_SUBLIMIT, 0, TEST, 0, 0),
+			(ABOVE_SUBLIMIT, 0, CHARGED, 0, 0.5),
+			(ABOVE_SUBLIMIT, 1, CHARGED, 104, 0.5),
+			(MEI, 1, CHARGED, 0, 0),
+			(None, 0, CHARGED, 0, 0),
+		):
+			with self.subTest(crt=crt, regular=regular, day=day):
+				self.company.update(br_crt=crt, br_ibs_cbs_regular_regime=regular)
+				doc = self.invoice(FULL, posting_date=day)
+				self.assertEqual(self.validate(doc), "[]")
+				self.assertEqual(doc.br_tax_classification, FULL)
+				self.assertEqual((doc.br_cbs_amount, doc.br_ibs_state_amount), (cbs, ibs))
+
+	def test_operation_without_taxation_has_no_amounts(self):
+		doc = self.invoice(EXPORT)
+		self.assertEqual(self.validate(doc), "[]")
+		self.assertEqual((doc.br_ibs_cbs_cst, *self.amounts(doc)), ("410", 0, 0, 0, 0))
+
+	def test_not_calculated_with_a_warning(self):
+		for classification in (None, FIXED, DEFERRED, GOODS, EXPIRED):
+			with self.subTest(classification=classification):
+				doc = self.invoice(classification)
+				self.assertNotEqual(self.validate(doc), "[]")
+				self.assertEqual(self.amounts(doc), (0, 0, 0, 0))
+		doc = self.invoice(FULL)
+		doc.items[0].br_operation_indicator = None
+		self.assertNotEqual(self.validate(doc), "[]")
+		doc = self.invoice(FULL)
+		doc.flags.br_iss_is_unknown = True
+		self.assertNotEqual(self.validate(doc), "[]")
+		customer = frappe.get_doc(
+			{"doctype": "Customer", "customer_name": "Brazil Test IBS", "br_public_administration": 1}
+		).insert()
+		doc = self.invoice(FULL, customer=customer.name)
+		self.assertNotEqual(self.validate(doc), "[]")
+		self.assertEqual(self.amounts(doc), (0, 0, 0, 0))
+
+	def test_default_follows_the_items_and_a_chosen_value_is_kept(self):
+		doc = self.invoice(FULL)
+		self.validate(doc)
+		doc.items[0].br_tax_classification = PROFESSIONS
+		self.validate(doc)
+		self.assertEqual(doc.br_tax_classification, PROFESSIONS)
+		doc.update({"br_tax_classification": EXPORT, "br_operation_indicator": OTHER_INDICATOR})
+		doc.items[0].br_tax_classification = FULL
+		self.validate(doc)
+		self.assertEqual((doc.br_tax_classification, doc.br_operation_indicator), (EXPORT, OTHER_INDICATOR))
+
+	def test_items_with_different_classifications_have_no_default(self):
+		doc = self.invoice(FULL, PROFESSIONS)
+		self.assertNotEqual(self.validate(doc), "[]")
+		self.assertFalse(doc.br_tax_classification)
+		doc.br_tax_classification = FULL
+		self.assertEqual(self.validate(doc), "[]")
+		self.assertEqual(doc.br_ibs_cbs_base, 2000)
+
+	def test_different_services_are_not_calculated(self):
+		doc = self.invoice(FULL, FULL)
+		doc.items[1].br_national_service = WORKS
+		# The ISS warns about them.
+		self.assertEqual(self.validate(doc), "[]")
+		self.assertEqual(self.amounts(doc), (0, 0, 0, 0))
+
+	def test_return_repeats_its_invoice(self):
+		# The Company and the item have changed since the invoice.
+		self.company.br_crt = SIMPLES
+		values = {
+			"br_tax_classification": PROFESSIONS,
+			"br_operation_indicator": INDICATOR,
+			"br_ibs_cbs_cst": "200",
+			"br_ibs_cbs_charged": 0,
+			"br_cbs_rate": 7.28,
+			"br_ibs_state_rate": 0.035,
+			"br_ibs_municipal_rate": 0.035,
+			"br_ibs_cbs_base": 980,
+		}
+		for invoice, expected in ((values, (-490, -35.67, -0.17, -0.17)), ({}, (0, 0, 0, 0))):
+			doc = self.invoice(
+				FULL, amount=-500, br_iss_amount=-10, is_return=1, return_against="Brazil Test Invoice"
+			)
+			with (
+				self.subTest(invoice=invoice),
+				patch.object(ibs_cbs.frappe.db, "get_value", return_value=frappe._dict(invoice)),
+			):
+				self.assertEqual(self.validate(doc), "[]")
+				self.assertEqual(doc.br_tax_classification, invoice.get("br_tax_classification"))
+				self.assertEqual(self.amounts(doc), expected)
+
+	def test_does_not_apply(self):
+		for country, service, values in (
+			("Portugal", SOFTWARE, {}),
+			("Brazil", None, {}),
+			("Brazil", SOFTWARE, {"is_opening": "Yes"}),
+		):
+			with self.subTest(country=country, service=service, values=values):
+				self.company.country = country
+				doc = self.invoice(FULL, service=service, br_tax_classification=FULL, **values)
+				self.assertEqual(self.validate(doc), "[]")
+				self.assertFalse(any(doc.get(field) for field in ibs_cbs.FIELDS))

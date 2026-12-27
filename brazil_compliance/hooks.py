@@ -86,7 +86,10 @@ doc_events = {
 	},
 	"Sales Invoice": {
 		"before_validate": "brazil_compliance.validators.iss.set_simples_withholding",
-		"validate": "brazil_compliance.validators.iss.validate_iss",
+		"validate": [
+			"brazil_compliance.validators.iss.validate_iss",
+			"brazil_compliance.validators.ibs_cbs.validate_ibs_cbs",
+		],
 	},
 	"Customer": {
 		"before_validate": "brazil_compliance.validators.phone.validate_party_phone",

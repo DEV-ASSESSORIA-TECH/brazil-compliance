@@ -38,6 +38,10 @@ O Supplier informa a própria opção no campo **Opção pelo Simples Nacional**
 
 O campo **Regime Especial de Tributação** (`br_special_tax_regime`) registra o regime especial do ISS concedido pelo município: Cooperativa, Estimativa, Microempresa Municipal, Notário ou Registrador, Profissional Autônomo ou Sociedade de Profissionais. Vazio significa nenhum regime especial.
 
+## IBS e CBS no regime regular
+
+A empresa do Simples Nacional pode optar por pagar o IBS e a CBS fora do DAS, pelo regime regular (LC 214/2025, art. 41, § 3º). O campo **IBS e CBS no Regime Regular** (`br_ibs_cbs_regular_regime`) registra essa opção e aparece com o CRT 1 ou 2. Ele muda as faturas salvas depois da marcação; veja [quem tem os valores calculados](ibs-cbs.md#por-regime).
+
 ## Início de atividade
 
 A data de início de atividade é o campo nativo **Data de Fundação** (`date_of_establishment`) da Company. Ela define a RBT12 e os limites do primeiro ano no [Simples Nacional](simples-nacional-rules.md#rbt12). No mês de início de atividade e, a partir de 2027, também no seguinte, a retenção de ISS no Simples Nacional usa a alíquota de 2%; veja [retenção no Simples Nacional](iss-rules.md#retencao-no-simples-nacional).

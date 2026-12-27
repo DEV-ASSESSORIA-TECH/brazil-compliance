@@ -1,6 +1,6 @@
 # Alíquotas do IBS e da CBS
 
-As alíquotas padrão do IBS e da CBS por período, e se os tributos são cobrados ou só destacados como teste. Ficam no menu **BR**, em **Cadastros**. É uma tabela de consulta: a fatura não a usa.
+As alíquotas padrão do IBS e da CBS por período, e se os tributos são cobrados ou só destacados como teste. Ficam no menu **BR**, em **Cadastros**. A [fatura de venda](ibs-cbs.md) as usa.
 
 ## Tabela
 

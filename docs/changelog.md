@@ -4,17 +4,21 @@ O que muda para quem usa o app em cada versão. A lista técnica, gerada a parti
 
 ## 0.14.0 - em preparação
 
-As tabelas oficiais do IBS e da CBS estão no menu BR.
+A fatura de serviço calcula o IBS e a CBS no regime regular, com as tabelas oficiais no menu BR. Os valores são informativos.
 
 ### ✨ Novidades
 
+- **IBS e CBS na fatura de venda:** o app calcula a base, as alíquotas e os valores dos serviços, sem alterar o total nem a contabilidade. [Como usar](ibs-cbs.md)
+- **Classificação no Item:** escolha uma vez a classificação tributária e o indicador da operação de cada serviço. [Como classificar](ibs-cbs.md#classificar-o-servico-no-item)
+- **Simples Nacional com IBS e CBS fora do DAS:** marque a opção na empresa. [Ver o campo](tax-regime.md#ibs-e-cbs-no-regime-regular)
 - **Classificação tributária do IBS e da CBS:** consulte os códigos oficiais (cClassTrib), com o CST, a redução das alíquotas e a vigência. [Ver a tabela](tax-classification.md#classificacao-tributaria)
 - **Indicador da operação:** veja, para cada tipo de operação, onde o IBS é devido. [Ver a tabela](tax-classification.md#indicador-da-operacao)
 - **Alíquotas do IBS e da CBS:** consulte as alíquotas por período, com o teste de janeiro e fevereiro de 2027 e a cobrança a partir de 01/03/2027. [Ver a tabela](ibs-cbs-rates.md#tabela)
 
 ### ⚠️ Ao atualizar
 
-- Rode `bench --site <site> migrate` para carregar as tabelas.
+- Rode `bench --site <site> migrate` para carregar as tabelas e criar os campos.
+- No regime regular, preencha a classificação e o indicador nos serviços: sem eles, as faturas de 2027 mostram um aviso.
 
 ## 0.13.1 - 26/12/2026
 

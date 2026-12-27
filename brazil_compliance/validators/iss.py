@@ -255,6 +255,8 @@ def set_amounts(doc, company, situation, services: list[str], taxable: bool, war
 	else:
 		doc.br_iss_rate = doc.br_iss_rate_from_table = 0
 	set_base_and_amount(doc, has_base=due_by_rate)
+	# Read by the IBS and the CBS, whose base excludes the ISS.
+	doc.flags.br_iss_is_unknown = not rate_is_known
 
 	if situation and rate_is_known and not doc.br_iss_suspension:
 		if len(services) == 1 and not company.get("br_special_tax_regime"):

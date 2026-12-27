@@ -61,7 +61,7 @@ Dados e endereço preenchidos pelo CNPJ e pelo CEP.
 
 Códigos da NFS-e, alíquotas, retenção e impressão.
 
-[Serviços](services.md) · [ISS na fatura](iss.md) · [Alíquotas](iss-rates.md) · [Impostos](iss-taxes.md) · [Impressão](invoice-print.md)
+[Serviços](services.md) · [ISS na fatura](iss.md) · [IBS e CBS na fatura](ibs-cbs.md) · [Alíquotas](iss-rates.md) · [Impostos](iss-taxes.md) · [Impressão](invoice-print.md)
 
 </div>
 
