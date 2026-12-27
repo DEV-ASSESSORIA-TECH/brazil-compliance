@@ -25,6 +25,7 @@ Os três primeiros dígitos do código são o CST. São 18 CSTs; os 73 códigos 
 - **Redução:** é aplicada sobre a alíquota, não sobre o valor. As alíquotas não estão na tabela.
 - **Exige Valores de IBS e CBS:** o documento fiscal traz a base, as alíquotas e os valores.
 - **Exige Dados da Tributação Regular:** o documento informa também como a operação seria tributada sem o benefício.
+- **Receita no Simples Nacional:** diz se a operação conta como receita bruta e se tem IBS e CBS dentro do DAS.
 - **Vigência:** um código com **Válido Até** não serve para operações depois dessa data.
 - **Legislação:** o link abre o artigo da lei.
 

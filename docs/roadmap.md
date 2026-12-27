@@ -15,13 +15,13 @@ A coluna Dependências cita outras funcionalidades deste roadmap ou de outro pro
 
 Ordem prevista das entregas. O release-please define o número da versão pelos commits; veja [automação](automation.md). As versões publicadas estão no [changelog](changelog.md).
 
-| Versão  | Funcionalidades                                                                |
-| ------- | ------------------------------------------------------------------------------ |
-| v0.14.0 | IBS e CBS: tabelas de classificação e de alíquotas, campos no Item e na fatura |
-| v0.15.0 | Contas do Simples Nacional, contas e lançamentos do IBS e da CBS               |
-| v0.16.0 | Retenções federais em serviços e contas dos tributos retidos                   |
-| v0.17.0 | Total aproximado de tributos                                                   |
-| v0.18.0 | Tomador estrangeiro e tabela de países                                         |
+| Versão  | Funcionalidades                                                                                           |
+| ------- | --------------------------------------------------------------------------------------------------------- |
+| v0.14.0 | IBS e CBS: tabelas de classificação e de alíquotas, campos no Item e na fatura                            |
+| v0.15.0 | IBS e CBS do Simples Nacional na fatura, contas do Simples Nacional, contas e lançamentos do IBS e da CBS |
+| v0.16.0 | Retenções federais em serviços e contas dos tributos retidos                                              |
+| v0.17.0 | Total aproximado de tributos                                                                              |
+| v0.18.0 | Tomador estrangeiro e tabela de países                                                                    |
 
 ## Cadastro
 
@@ -99,7 +99,7 @@ Ordem prevista das entregas. O release-please define o número da versão pelos 
 | Substituição dos impostos padrão do setup wizard                | Completo   | —                                                                                                  | A empresa nova recebe modelos de ISS retido, a recolher e retido de terceiros no lugar dos que o ERPNext cria para o Brasil. Nenhum é padrão, e a fatura de serviço nasce sem ICMS. Veja [modelos prontos](iss-taxes.md#modelos-prontos).                           |
 | Alíquotas do IBS e da CBS por período                           | Em revisão | —                                                                                                  | As alíquotas padrão do IBS e da CBS são obtidas pela data, com a indicação de cobrança ou só destaque de teste. Veja [alíquotas do IBS e da CBS](ibs-cbs-rates.md).                                                                                                 |
 | IBS e CBS no Item e na fatura                                   | Em revisão | Classificação tributária e alíquotas do IBS e da CBS                                               | Item e fatura de serviço registram a classificação, o CST e o indicador da operação, e a fatura calcula a base, as alíquotas e os valores no regime regular, sem alterar o total. Veja [IBS e CBS na fatura](ibs-cbs.md).                                           |
-| IBS e CBS do Simples Nacional na fatura                         | Pendente   | IBS e CBS no Item e na fatura                                                                      | A fatura da empresa sem opção pelo regime regular mostra as alíquotas e os valores do IBS e da CBS dentro do DAS, como na NFS-e.                                                                                                                                    |
+| IBS e CBS do Simples Nacional na fatura                         | Em revisão | IBS e CBS no Item e na fatura, alíquotas do Simples Nacional                                       | A fatura de serviço da empresa sem opção pelo regime regular mostra a receita bruta, as alíquotas e os valores do IBS e da CBS dentro do DAS a partir de 01/03/2027. Veja [Simples Nacional](ibs-cbs.md#simples-nacional).                                          |
 | Redutor do IBS e da CBS nas compras governamentais              | Pendente   | IBS e CBS no Item e na fatura                                                                      | A fatura para órgão público aplica o redutor fixado pelo Senado às alíquotas do IBS e da CBS.                                                                                                                                                                       |
 | Lançamentos do IBS e da CBS                                     | Pendente   | IBS e CBS no Item e na fatura, contas do IBS e da CBS                                              | O IBS e a CBS da fatura são lançados com os modelos de impostos nativos, conforme a fase da transição.                                                                                                                                                              |
 | ICMS, ICMS-ST e DIFAL                                           | Pendente   | Inscrição estadual e indicador de contribuinte, produtos: NCM, CEST, origem e unidades tributáveis | Parâmetros de alíquota por UF e operação configurados com os modelos de impostos nativos.                                                                                                                                                                           |

@@ -18,6 +18,7 @@ from brazil_compliance.simples_months import (
 	MONTHS,
 	SimplesHistory,
 	add_months,
+	get_document_rates,
 	get_factor_r,
 	get_months,
 	get_window,
@@ -400,6 +401,26 @@ class TestSimplesMonths(IntegrationTestCase):
 		self.invoice("2026-01-10", 50000)
 		self.assertTrue(get_withholding_rate(self.company, [ANNEX_III], TODAY)[0])
 		self.assertIn("05/2026", get_withholding_rate(self.company, [ANNEX_BY_FACTOR], TODAY)[1])
+
+	def test_document_rates(self):
+		self.assertIn("02/2026", get_document_rates(self.company, [ANNEX_III], TODAY)[1])
+		self.add_history(revenue=50000, payroll=1000)
+		for annexes, expected in (
+			# 10.56% x 16.41% and x 0.19%.
+			([ANNEX_III], {"CBS": 1.73, "IBS": 0.02}),
+			([ANNEX_IV], {"CBS": 1.93, "IBS": 0.02}),
+			([ANNEX_BY_FACTOR], {"CBS": 3.2, "IBS": 0.04}),
+			([ANNEX_III, ANNEX_IV], {}),
+			([None], {}),
+		):
+			with self.subTest(annexes=annexes):
+				rates, reason = get_document_rates(self.company, annexes, TODAY)
+				self.assertEqual((rates, reason is None), (expected, bool(expected)))
+		# In the month of start of activity, the first bracket: 6% x 15.43% and x 0.17%.
+		frappe.db.set_value("Company", self.company, "date_of_establishment", "2027-03-05")
+		self.assertEqual(
+			get_document_rates(self.company, [ANNEX_III], TODAY), ({"CBS": 0.93, "IBS": 0.01}, None)
+		)
 
 	def test_withholding_rate_in_the_first_months(self):
 		for start, day, expected in (

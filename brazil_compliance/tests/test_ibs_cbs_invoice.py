@@ -12,6 +12,7 @@ MEI = "4 - Simples Nacional - Microempreendedor Individual (MEI)"
 SOFTWARE, WORKS = "010101", "070201"
 FULL, PROFESSIONS, PROUNI, EXPORT = "000001", "200052", "200025", "410004"
 FIXED, DEFERRED, GOODS, EXPIRED = "221001", "515001", "620001", "220001"
+NOT_REVENUE, NOT_IN_SIMPLES = "410999", "010001"
 INDICATOR, OTHER_INDICATOR, GOODS_INDICATOR = "100301", "100302", "010201"
 TEST, CHARGED = "2027-01-10", "2027-03-01"
 
@@ -31,6 +32,12 @@ class TestIbsCbsInInvoice(IntegrationTestCase):
 			return original(doctype, *args, **kwargs)
 
 		patcher = patch.object(frappe, "get_cached_doc", fake)
+		patcher.start()
+		self.addCleanup(patcher.stop)
+
+		# The rates of the Simples Nacional have their own tests, with the revenue of the company.
+		self.simples_rates = ({"CBS": 1.73, "IBS": 0.02}, None)
+		patcher = patch.object(ibs_cbs, "get_document_rates", lambda *args: self.simples_rates)
 		patcher.start()
 		self.addCleanup(patcher.stop)
 
@@ -66,6 +73,12 @@ class TestIbsCbsInInvoice(IntegrationTestCase):
 	def amounts(self, doc):
 		return (doc.br_ibs_cbs_base, *(doc.get(field) for field in ibs_cbs.AMOUNTS.values()))
 
+	def simples(self, doc):
+		return (
+			doc.br_simples_revenue,
+			*(doc.get(field) for pair in ibs_cbs.SIMPLES_AMOUNTS.items() for field in pair),
+		)
+
 	def test_base_excludes_the_iss_and_items_that_are_not_services(self):
 		doc = self.invoice(FULL, br_iss_amount=20)
 		doc.append("items", {"base_net_amount": 500})
@@ -94,7 +107,7 @@ class TestIbsCbsInInvoice(IntegrationTestCase):
 				doc = self.invoice(FULL, posting_date=day)
 				self.assertEqual(self.validate(doc), "[]")
 				self.assertEqual((doc.br_ibs_cbs_charged, doc.br_ibs_cbs_base), (charged, base))
-		for crt, warns in ((NORMAL, True), (ABOVE_SUBLIMIT, True), (SIMPLES, False)):
+		for crt, warns in ((NORMAL, True), (ABOVE_SUBLIMIT, True), (SIMPLES, True), (MEI, False)):
 			with self.subTest(day="2028-01-01", crt=crt):
 				self.company.br_crt = crt
 				doc = self.invoice(FULL, posting_date="2028-01-01")
@@ -117,6 +130,44 @@ class TestIbsCbsInInvoice(IntegrationTestCase):
 				self.assertEqual(self.validate(doc), "[]")
 				self.assertEqual(doc.br_tax_classification, FULL)
 				self.assertEqual((doc.br_cbs_amount, doc.br_ibs_state_amount), (cbs, ibs))
+				in_das = not regular and day == CHARGED and crt in (SIMPLES, ABOVE_SUBLIMIT)
+				self.assertEqual(bool(doc.br_simples_revenue), in_das)
+
+	def test_simples_nacional_in_the_das(self):
+		for crt, ibs, base in ((SIMPLES, (0.02, 0.2), 0), (ABOVE_SUBLIMIT, (0, 0), 980)):
+			# Neither the reduction of the classification nor the ISS changes them.
+			for classification in (FULL, PROFESSIONS):
+				with self.subTest(crt=crt, classification=classification):
+					self.company.br_crt = crt
+					doc = self.invoice(classification, br_iss_amount=20)
+					self.assertEqual(self.validate(doc), "[]")
+					self.assertEqual(self.simples(doc), (1000, 1.73, 17.3, *ibs))
+					self.assertEqual((doc.br_ibs_cbs_base, doc.br_cbs_amount), (base, 0))
+
+	def test_revenue_of_the_classification_in_simples_nacional(self):
+		self.company.br_crt = SIMPLES
+		for classification, revenue, warns in (
+			(EXPORT, 1000, False),
+			(NOT_REVENUE, 0, False),
+			(NOT_IN_SIMPLES, 0, True),
+			(GOODS, 0, True),
+			(None, 0, True),
+		):
+			with self.subTest(classification=classification):
+				doc = self.invoice(classification)
+				self.assertEqual(self.validate(doc) != "[]", warns)
+				self.assertEqual(self.simples(doc), (revenue, 0, 0, 0, 0))
+
+	def test_missing_data_of_the_simples_nacional(self):
+		self.simples_rates = ({}, "the revenue is not informed")
+		for crt, base in ((SIMPLES, 0), (ABOVE_SUBLIMIT, 1000)):
+			with self.subTest(crt=crt):
+				self.company.br_crt = crt
+				doc = self.invoice(FULL)
+				self.assertIn("the revenue is not informed", self.validate(doc))
+				self.assertEqual(self.simples(doc), (0, 0, 0, 0, 0))
+				# The IBS out of the DAS does not depend on them.
+				self.assertEqual(doc.br_ibs_cbs_base, base)
 
 	def test_operation_without_taxation_has_no_amounts(self):
 		doc = self.invoice(EXPORT)
@@ -195,6 +246,20 @@ class TestIbsCbsInInvoice(IntegrationTestCase):
 				self.assertEqual(self.validate(doc), "[]")
 				self.assertEqual(doc.br_tax_classification, invoice.get("br_tax_classification"))
 				self.assertEqual(self.amounts(doc), expected)
+
+	def test_return_in_simples_nacional(self):
+		self.simples_rates = ({"CBS": 9, "IBS": 9}, None)
+		invoice = frappe._dict(
+			br_tax_classification=FULL,
+			br_simples_cbs_rate=1.73,
+			br_simples_ibs_rate=0.02,
+			br_simples_revenue=1000,
+		)
+		doc = self.invoice(FULL, amount=-500, is_return=1, return_against="Brazil Test Invoice")
+		with patch.object(ibs_cbs.frappe.db, "get_value", return_value=invoice):
+			self.assertEqual(self.validate(doc), "[]")
+		self.assertEqual(self.simples(doc), (-500, 1.73, -8.65, 0.02, -0.1))
+		self.assertEqual(doc.br_ibs_cbs_base, 0)
 
 	def test_does_not_apply(self):
 		for country, service, values in (

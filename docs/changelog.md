@@ -2,6 +2,20 @@
 
 O que muda para quem usa o app em cada versão. A lista técnica, gerada a partir dos commits, fica no [CHANGELOG.md](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/blob/main/CHANGELOG.md).
 
+## 0.15.0 - em preparação
+
+A fatura de serviço do Simples Nacional mostra o IBS e a CBS pagos dentro do DAS.
+
+### ✨ Novidades
+
+- **IBS e CBS do Simples Nacional na fatura:** a partir de 01/03/2027, o app calcula as alíquotas e os valores que dão crédito ao cliente. [Como funciona](ibs-cbs.md#simples-nacional)
+- **Receita no Simples Nacional:** cada classificação tributária diz se a operação conta como receita bruta. [Ver a tabela](tax-classification.md#classificacao-tributaria)
+
+### ⚠️ Ao atualizar
+
+- Rode `bench --site <site> migrate` para criar os campos e atualizar a tabela.
+- No Simples Nacional, informe a receita dos meses anteriores e a classificação, o indicador e o anexo dos serviços: sem eles, as faturas a partir de 01/03/2027 mostram um aviso.
+
 ## 0.14.0 - 27/12/2026
 
 A fatura de serviço calcula o IBS e a CBS no regime regular, com as tabelas oficiais no menu BR. Os valores são informativos.

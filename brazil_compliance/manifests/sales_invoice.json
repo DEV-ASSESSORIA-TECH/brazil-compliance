@@ -364,6 +364,7 @@
 				"fieldtype": "Currency",
 				"label": "IBS and CBS Base (Company Currency)",
 				"insert_after": "br_ibs_cbs_column",
+				"depends_on": "eval:doc.br_ibs_cbs_base || !doc.br_simples_revenue",
 				"options": "Company:company:default_currency",
 				"read_only": 1,
 				"no_copy": 1
@@ -381,6 +382,7 @@
 				"fieldtype": "Percent",
 				"label": "CBS Rate",
 				"insert_after": "br_ibs_cbs_base",
+				"depends_on": "eval:doc.br_ibs_cbs_base || !doc.br_simples_revenue",
 				"precision": "4",
 				"read_only": 1,
 				"no_copy": 1
@@ -398,6 +400,7 @@
 				"fieldtype": "Currency",
 				"label": "CBS Amount (Company Currency)",
 				"insert_after": "br_cbs_rate",
+				"depends_on": "eval:doc.br_ibs_cbs_base || !doc.br_simples_revenue",
 				"options": "Company:company:default_currency",
 				"read_only": 1,
 				"no_copy": 1
@@ -415,6 +418,7 @@
 				"fieldtype": "Percent",
 				"label": "State IBS Rate",
 				"insert_after": "br_cbs_amount",
+				"depends_on": "eval:doc.br_ibs_cbs_base || !doc.br_simples_revenue",
 				"precision": "4",
 				"read_only": 1,
 				"no_copy": 1
@@ -432,6 +436,7 @@
 				"fieldtype": "Currency",
 				"label": "State IBS Amount (Company Currency)",
 				"insert_after": "br_ibs_state_rate",
+				"depends_on": "eval:doc.br_ibs_cbs_base || !doc.br_simples_revenue",
 				"options": "Company:company:default_currency",
 				"read_only": 1,
 				"no_copy": 1
@@ -449,6 +454,7 @@
 				"fieldtype": "Percent",
 				"label": "Municipal IBS Rate",
 				"insert_after": "br_ibs_state_amount",
+				"depends_on": "eval:doc.br_ibs_cbs_base || !doc.br_simples_revenue",
 				"precision": "4",
 				"read_only": 1,
 				"no_copy": 1
@@ -466,6 +472,97 @@
 				"fieldtype": "Currency",
 				"label": "Municipal IBS Amount (Company Currency)",
 				"insert_after": "br_ibs_municipal_rate",
+				"depends_on": "eval:doc.br_ibs_cbs_base || !doc.br_simples_revenue",
+				"options": "Company:company:default_currency",
+				"read_only": 1,
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "sales_invoice.br_simples_revenue",
+			"depends_on": [
+				"sales_invoice.br_ibs_municipal_amount"
+			],
+			"spec": {
+				"dt": "Sales Invoice",
+				"fieldname": "br_simples_revenue",
+				"fieldtype": "Currency",
+				"label": "Simples Nacional Gross Revenue (Company Currency)",
+				"insert_after": "br_ibs_municipal_amount",
+				"depends_on": "eval:doc.br_simples_revenue",
+				"options": "Company:company:default_currency",
+				"read_only": 1,
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "sales_invoice.br_simples_cbs_rate",
+			"depends_on": [
+				"sales_invoice.br_simples_revenue"
+			],
+			"spec": {
+				"dt": "Sales Invoice",
+				"fieldname": "br_simples_cbs_rate",
+				"fieldtype": "Percent",
+				"label": "CBS Rate in Simples Nacional",
+				"insert_after": "br_simples_revenue",
+				"depends_on": "eval:doc.br_simples_revenue",
+				"precision": "2",
+				"read_only": 1,
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "sales_invoice.br_simples_cbs_amount",
+			"depends_on": [
+				"sales_invoice.br_simples_cbs_rate"
+			],
+			"spec": {
+				"dt": "Sales Invoice",
+				"fieldname": "br_simples_cbs_amount",
+				"fieldtype": "Currency",
+				"label": "CBS Amount in Simples Nacional (Company Currency)",
+				"insert_after": "br_simples_cbs_rate",
+				"depends_on": "eval:doc.br_simples_revenue",
+				"options": "Company:company:default_currency",
+				"read_only": 1,
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "sales_invoice.br_simples_ibs_rate",
+			"depends_on": [
+				"sales_invoice.br_simples_cbs_amount"
+			],
+			"spec": {
+				"dt": "Sales Invoice",
+				"fieldname": "br_simples_ibs_rate",
+				"fieldtype": "Percent",
+				"label": "IBS Rate in Simples Nacional",
+				"insert_after": "br_simples_cbs_amount",
+				"depends_on": "eval:doc.br_simples_revenue",
+				"precision": "2",
+				"read_only": 1,
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "sales_invoice.br_simples_ibs_amount",
+			"depends_on": [
+				"sales_invoice.br_simples_ibs_rate"
+			],
+			"spec": {
+				"dt": "Sales Invoice",
+				"fieldname": "br_simples_ibs_amount",
+				"fieldtype": "Currency",
+				"label": "IBS Amount in Simples Nacional (Company Currency)",
+				"insert_after": "br_simples_ibs_rate",
+				"depends_on": "eval:doc.br_simples_revenue",
 				"options": "Company:company:default_currency",
 				"read_only": 1,
 				"no_copy": 1

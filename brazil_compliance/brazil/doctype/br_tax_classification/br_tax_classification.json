@@ -13,6 +13,7 @@
   "cst_description",
   "requires_taxation",
   "requires_regular_taxation",
+  "simples_revenue",
   "rate_type",
   "ibs_reduction",
   "cbs_reduction",
@@ -86,6 +87,14 @@
    "fieldtype": "Check",
    "label": "Requires Regular Taxation Data",
    "read_only": 1
+  },
+  {
+   "fieldname": "simples_revenue",
+   "fieldtype": "Select",
+   "label": "Revenue in Simples Nacional",
+   "read_only": 1,
+   "options": "Not Gross Revenue\nDomestic Gross Revenue\nDomestic Gross Revenue without IBS and CBS\nDirect Export Gross Revenue\nIndirect Export Gross Revenue\nDomestic and Export Gross Revenue\nNot Allowed in Simples Nacional",
+   "reqd": 1
   },
   {
    "fieldname": "rate_type",

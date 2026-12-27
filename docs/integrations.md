@@ -95,6 +95,15 @@ Confira antes `calculation.missing_revenue` e `calculation.missing_payroll`, os 
 
 Para um anexo, uma RBT12 e uma data quaisquer, use `get_effective_rate("III", 600000, "2027-03-10")`, de `brazil_compliance.simples_tables`.
 
+Para as alíquotas que a NFS-e informa, com duas casas, use `get_document_rates`. O segundo valor é o motivo, quando faltam dados.
+
+```python
+from brazil_compliance.simples_months import get_document_rates
+
+get_document_rates("Minha Empresa", ["Anexo III"], "2027-03-10")
+# ({'CBS': 1.73, 'IBS': 0.02}, None)
+```
+
 ## Alíquotas do IBS e da CBS
 
 Devolve as [alíquotas padrão](ibs-cbs-rates.md) em vigor na data, em porcentagem, ou `None` fora dos períodos da tabela.

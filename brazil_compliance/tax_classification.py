@@ -8,6 +8,19 @@ from brazil_compliance.services import read_snapshot
 CLASSIFICATION_DOCTYPE = "BR Tax Classification"
 INDICATOR_DOCTYPE = "BR Operation Indicator"
 CODE_PATTERN = re.compile(r"[0-9]{6}")
+# Values of the Select `simples_revenue`, in the order of the official indicator (tpRBSN).
+DOMESTIC_REVENUE = "Domestic Gross Revenue"
+NOT_REVENUE = "Not Gross Revenue"
+NOT_IN_SIMPLES = "Not Allowed in Simples Nacional"
+SIMPLES_REVENUES = (
+	NOT_REVENUE,
+	DOMESTIC_REVENUE,
+	"Domestic Gross Revenue without IBS and CBS",
+	"Direct Export Gross Revenue",
+	"Indirect Export Gross Revenue",
+	"Domestic and Export Gross Revenue",
+	NOT_IN_SIMPLES,
+)
 RATE_TYPES = ("Fixed Rate", "Standard Rate", "No Rate", "National Uniform", "Sector Uniform")
 
 
@@ -17,6 +30,7 @@ def read_classifications() -> dict:
 		if (
 			record["cst"] != record["code"][:3]
 			or record["rate_type"] not in RATE_TYPES
+			or record["simples_revenue"] not in SIMPLES_REVENUES
 			or not all(0 <= record[field] <= 100 for field in ("ibs_reduction", "cbs_reduction"))
 			or not record["valid_from"]
 			or (record["valid_to"] and record["valid_to"] < record["valid_from"])
