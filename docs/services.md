@@ -1,6 +1,6 @@
 # Serviços
 
-Classifique cada serviço uma vez, no Item, com os códigos oficiais da NFS-e. A fatura usa essa classificação para calcular o ISS.
+Classifique cada serviço uma vez, no Item, com os códigos oficiais da NFS-e. A fatura usa essa classificação para calcular o ISS, o IBS e a CBS.
 
 ## Classificar um serviço { #no-item }
 
@@ -9,6 +9,7 @@ Classifique cada serviço uma vez, no Item, com os códigos oficiais da NFS-e. A
 1. No Simples Nacional, escolha o [anexo](simples-nacional.md#anexo-do-servico).
 1. Escolha a **NBS**. As primeiras da lista são as relacionadas ao serviço.
 1. Digite o **Código de Tributação Municipal**, definido pela prefeitura.
+1. Escolha a **Classificação Tributária do IBS e da CBS** e o **Indicador da Operação**; veja [IBS e CBS](ibs-cbs.md).
 1. Salve.
 
 ![Códigos de um serviço preenchidos no Item](assets/screenshots/item-service-codes.png){ .br-shot width="438" }

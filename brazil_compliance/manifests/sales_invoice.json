@@ -216,6 +216,263 @@
 		},
 		{
 			"type": "custom_field",
+			"id": "sales_invoice.br_ibs_cbs_section",
+			"depends_on": [
+				"sales_invoice.br_iss_amount"
+			],
+			"spec": {
+				"dt": "Sales Invoice",
+				"fieldname": "br_ibs_cbs_section",
+				"fieldtype": "Section Break",
+				"label": "IBS and CBS",
+				"insert_after": "br_iss_amount",
+				"depends_on": "eval:(doc.items || []).some((row) => row.br_national_service)",
+				"description": "Informative: the amounts are not added to the total nor posted to the ledger."
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "sales_invoice.br_tax_classification",
+			"depends_on": [
+				"sales_invoice.br_ibs_cbs_section"
+			],
+			"spec": {
+				"dt": "Sales Invoice",
+				"fieldname": "br_tax_classification",
+				"fieldtype": "Link",
+				"label": "IBS and CBS Tax Classification",
+				"insert_after": "br_ibs_cbs_section",
+				"options": "BR Tax Classification",
+				"link_filters": "[[\"BR Tax Classification\",\"nfse\",\"=\",1]]",
+				"description": "Filled when saving, if empty.",
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "sales_invoice.br_default_tax_classification",
+			"depends_on": [
+				"sales_invoice.br_tax_classification"
+			],
+			"spec": {
+				"dt": "Sales Invoice",
+				"fieldname": "br_default_tax_classification",
+				"fieldtype": "Link",
+				"label": "Default Tax Classification",
+				"insert_after": "br_tax_classification",
+				"options": "BR Tax Classification",
+				"read_only": 1,
+				"hidden": 1,
+				"no_copy": 1,
+				"print_hide": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "sales_invoice.br_ibs_cbs_cst",
+			"depends_on": [
+				"sales_invoice.br_default_tax_classification"
+			],
+			"spec": {
+				"dt": "Sales Invoice",
+				"fieldname": "br_ibs_cbs_cst",
+				"fieldtype": "Data",
+				"label": "IBS and CBS CST",
+				"insert_after": "br_default_tax_classification",
+				"length": 3,
+				"read_only": 1,
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "sales_invoice.br_operation_indicator",
+			"depends_on": [
+				"sales_invoice.br_ibs_cbs_cst"
+			],
+			"spec": {
+				"dt": "Sales Invoice",
+				"fieldname": "br_operation_indicator",
+				"fieldtype": "Link",
+				"label": "Operation Indicator",
+				"insert_after": "br_ibs_cbs_cst",
+				"options": "BR Operation Indicator",
+				"link_filters": "[[\"BR Operation Indicator\",\"nfse\",\"=\",1]]",
+				"description": "Filled when saving, if empty.",
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "sales_invoice.br_default_operation_indicator",
+			"depends_on": [
+				"sales_invoice.br_operation_indicator"
+			],
+			"spec": {
+				"dt": "Sales Invoice",
+				"fieldname": "br_default_operation_indicator",
+				"fieldtype": "Link",
+				"label": "Default Operation Indicator",
+				"insert_after": "br_operation_indicator",
+				"options": "BR Operation Indicator",
+				"read_only": 1,
+				"hidden": 1,
+				"no_copy": 1,
+				"print_hide": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "sales_invoice.br_ibs_cbs_charged",
+			"depends_on": [
+				"sales_invoice.br_default_operation_indicator"
+			],
+			"spec": {
+				"dt": "Sales Invoice",
+				"fieldname": "br_ibs_cbs_charged",
+				"fieldtype": "Check",
+				"label": "IBS and CBS Are Charged",
+				"insert_after": "br_default_operation_indicator",
+				"default": "0",
+				"read_only": 1,
+				"no_copy": 1,
+				"print_hide": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "sales_invoice.br_ibs_cbs_column",
+			"depends_on": [
+				"sales_invoice.br_ibs_cbs_charged"
+			],
+			"spec": {
+				"dt": "Sales Invoice",
+				"fieldname": "br_ibs_cbs_column",
+				"fieldtype": "Column Break",
+				"insert_after": "br_ibs_cbs_charged"
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "sales_invoice.br_ibs_cbs_base",
+			"depends_on": [
+				"sales_invoice.br_ibs_cbs_column"
+			],
+			"spec": {
+				"dt": "Sales Invoice",
+				"fieldname": "br_ibs_cbs_base",
+				"fieldtype": "Currency",
+				"label": "IBS and CBS Base (Company Currency)",
+				"insert_after": "br_ibs_cbs_column",
+				"options": "Company:company:default_currency",
+				"read_only": 1,
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "sales_invoice.br_cbs_rate",
+			"depends_on": [
+				"sales_invoice.br_ibs_cbs_base"
+			],
+			"spec": {
+				"dt": "Sales Invoice",
+				"fieldname": "br_cbs_rate",
+				"fieldtype": "Percent",
+				"label": "CBS Rate",
+				"insert_after": "br_ibs_cbs_base",
+				"precision": "4",
+				"read_only": 1,
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "sales_invoice.br_cbs_amount",
+			"depends_on": [
+				"sales_invoice.br_cbs_rate"
+			],
+			"spec": {
+				"dt": "Sales Invoice",
+				"fieldname": "br_cbs_amount",
+				"fieldtype": "Currency",
+				"label": "CBS Amount (Company Currency)",
+				"insert_after": "br_cbs_rate",
+				"options": "Company:company:default_currency",
+				"read_only": 1,
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "sales_invoice.br_ibs_state_rate",
+			"depends_on": [
+				"sales_invoice.br_cbs_amount"
+			],
+			"spec": {
+				"dt": "Sales Invoice",
+				"fieldname": "br_ibs_state_rate",
+				"fieldtype": "Percent",
+				"label": "State IBS Rate",
+				"insert_after": "br_cbs_amount",
+				"precision": "4",
+				"read_only": 1,
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "sales_invoice.br_ibs_state_amount",
+			"depends_on": [
+				"sales_invoice.br_ibs_state_rate"
+			],
+			"spec": {
+				"dt": "Sales Invoice",
+				"fieldname": "br_ibs_state_amount",
+				"fieldtype": "Currency",
+				"label": "State IBS Amount (Company Currency)",
+				"insert_after": "br_ibs_state_rate",
+				"options": "Company:company:default_currency",
+				"read_only": 1,
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "sales_invoice.br_ibs_municipal_rate",
+			"depends_on": [
+				"sales_invoice.br_ibs_state_amount"
+			],
+			"spec": {
+				"dt": "Sales Invoice",
+				"fieldname": "br_ibs_municipal_rate",
+				"fieldtype": "Percent",
+				"label": "Municipal IBS Rate",
+				"insert_after": "br_ibs_state_amount",
+				"precision": "4",
+				"read_only": 1,
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "sales_invoice.br_ibs_municipal_amount",
+			"depends_on": [
+				"sales_invoice.br_ibs_municipal_rate"
+			],
+			"spec": {
+				"dt": "Sales Invoice",
+				"fieldname": "br_ibs_municipal_amount",
+				"fieldtype": "Currency",
+				"label": "Municipal IBS Amount (Company Currency)",
+				"insert_after": "br_ibs_municipal_rate",
+				"options": "Company:company:default_currency",
+				"read_only": 1,
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
 			"id": "sales_invoice_item.br_national_service",
 			"spec": {
 				"dt": "Sales Invoice Item",
@@ -241,6 +498,42 @@
 				"label": "Simples Nacional Annex",
 				"insert_after": "br_national_service",
 				"fetch_from": "item_code.br_simples_annex",
+				"read_only": 1,
+				"print_hide": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "sales_invoice_item.br_tax_classification",
+			"depends_on": [
+				"sales_invoice_item.br_simples_annex"
+			],
+			"spec": {
+				"dt": "Sales Invoice Item",
+				"fieldname": "br_tax_classification",
+				"fieldtype": "Link",
+				"label": "IBS and CBS Tax Classification",
+				"insert_after": "br_simples_annex",
+				"options": "BR Tax Classification",
+				"fetch_from": "item_code.br_tax_classification",
+				"read_only": 1,
+				"print_hide": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "sales_invoice_item.br_operation_indicator",
+			"depends_on": [
+				"sales_invoice_item.br_tax_classification"
+			],
+			"spec": {
+				"dt": "Sales Invoice Item",
+				"fieldname": "br_operation_indicator",
+				"fieldtype": "Link",
+				"label": "Operation Indicator",
+				"insert_after": "br_tax_classification",
+				"options": "BR Operation Indicator",
+				"fetch_from": "item_code.br_operation_indicator",
 				"read_only": 1,
 				"print_hide": 1
 			}

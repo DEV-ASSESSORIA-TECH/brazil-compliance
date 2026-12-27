@@ -89,6 +89,39 @@
 				"label": "Municipal Tax Code",
 				"insert_after": "br_nbs"
 			}
+		},
+		{
+			"type": "custom_field",
+			"id": "item.br_tax_classification",
+			"depends_on": [
+				"item.br_municipal_tax_code"
+			],
+			"spec": {
+				"dt": "Item",
+				"fieldname": "br_tax_classification",
+				"fieldtype": "Link",
+				"label": "IBS and CBS Tax Classification",
+				"insert_after": "br_municipal_tax_code",
+				"options": "BR Tax Classification",
+				"link_filters": "[[\"BR Tax Classification\",\"nfse\",\"=\",1]]",
+				"description": "Confirm with the accountant."
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "item.br_operation_indicator",
+			"depends_on": [
+				"item.br_tax_classification"
+			],
+			"spec": {
+				"dt": "Item",
+				"fieldname": "br_operation_indicator",
+				"fieldtype": "Link",
+				"label": "Operation Indicator",
+				"insert_after": "br_tax_classification",
+				"options": "BR Operation Indicator",
+				"link_filters": "[[\"BR Operation Indicator\",\"nfse\",\"=\",1]]"
+			}
 		}
 	]
 }

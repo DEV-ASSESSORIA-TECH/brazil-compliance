@@ -16,6 +16,7 @@ nav = [
     { "Endereços" = "address.md" },
     { "Serviços" = "services.md" },
     { "ISS na fatura" = "iss.md" },
+    { "IBS e CBS na fatura" = "ibs-cbs.md" },
     { "Alíquotas de ISS" = "iss-rates.md" },
     { "Impostos do ISS" = "iss-taxes.md" },
     { "Impressão da fatura" = "invoice-print.md" },

@@ -1512,3 +1512,95 @@ msgstr "Destaque Obrigatório no Simples Nacional"
 #: brazil_compliance/brazil/doctype/br_ibs_cbs_rate/br_ibs_cbs_rate.json
 msgid "Legal Basis"
 msgstr "Base Legal"
+
+#: brazil_compliance/manifests/item.json
+msgid "IBS and CBS Tax Classification"
+msgstr "Classificação Tributária do IBS e da CBS"
+
+#: brazil_compliance/manifests/item.json
+msgid "Operation Indicator"
+msgstr "Indicador da Operação"
+
+#: brazil_compliance/manifests/item.json
+msgid "Confirm with the accountant."
+msgstr "Confirme com o contador."
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "IBS and CBS"
+msgstr "IBS e CBS"
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "Informative: the amounts are not added to the total nor posted to the ledger."
+msgstr "Informativo: os valores não são somados ao total nem lançados na contabilidade."
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "Default Tax Classification"
+msgstr "Classificação Tributária Padrão"
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "Default Operation Indicator"
+msgstr "Indicador da Operação Padrão"
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "IBS and CBS Base (Company Currency)"
+msgstr "Base do IBS e da CBS (Moeda da Empresa)"
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "CBS Amount (Company Currency)"
+msgstr "Valor da CBS (Moeda da Empresa)"
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "State IBS Amount (Company Currency)"
+msgstr "Valor do IBS Estadual (Moeda da Empresa)"
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "Municipal IBS Amount (Company Currency)"
+msgstr "Valor do IBS Municipal (Moeda da Empresa)"
+
+#: brazil_compliance/manifests/company.json
+msgid "IBS and CBS in the Regular Regime"
+msgstr "IBS e CBS no Regime Regular"
+
+#: brazil_compliance/manifests/company.json
+msgid "Only for companies in Simples Nacional that opted to pay the IBS and the CBS out of the DAS."
+msgstr "Só para empresas do Simples Nacional que optaram por pagar o IBS e a CBS fora do DAS."
+
+#: brazil_compliance/validators/ibs_cbs.py
+msgid "Check the IBS and CBS"
+msgstr "Confira o IBS e a CBS"
+
+#: brazil_compliance/validators/ibs_cbs.py
+msgid "there are no rates for {0}"
+msgstr "não há alíquotas para {0}"
+
+#: brazil_compliance/validators/ibs_cbs.py
+msgid "Choose the tax classification and the operation indicator, in the Item or in this invoice: the NFS-e requires both."
+msgstr "Escolha a classificação tributária e o indicador da operação, no Item ou nesta fatura: a NFS-e exige os dois."
+
+#: brazil_compliance/validators/ibs_cbs.py
+msgid "the classification {0} is not accepted in the NFS-e"
+msgstr "a classificação {0} não é aceita na NFS-e"
+
+#: brazil_compliance/validators/ibs_cbs.py
+msgid "the operation indicator {0} is not accepted in the NFS-e"
+msgstr "o indicador da operação {0} não é aceito na NFS-e"
+
+#: brazil_compliance/validators/ibs_cbs.py
+msgid "the classification {0} is not valid on {1}"
+msgstr "a classificação {0} não vale em {1}"
+
+#: brazil_compliance/validators/ibs_cbs.py
+msgid "the classification {0} has its own rates or rules"
+msgstr "a classificação {0} tem alíquotas ou regras próprias"
+
+#: brazil_compliance/validators/ibs_cbs.py
+msgid "sales to the public administration have reduced rates"
+msgstr "vendas para a administração pública têm alíquotas reduzidas"
+
+#: brazil_compliance/validators/ibs_cbs.py
+msgid "the ISS, which is not part of the base, is unknown"
+msgstr "falta o ISS, que não entra na base"
+
+#: brazil_compliance/validators/ibs_cbs.py
+msgid "The IBS and the CBS were not calculated: {0}."
+msgstr "O IBS e a CBS não foram calculados: {0}."

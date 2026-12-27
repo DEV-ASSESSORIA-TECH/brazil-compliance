@@ -1,6 +1,6 @@
 # Classificação do IBS e da CBS
 
-As tabelas oficiais que classificam uma operação para o IBS e a CBS (Lei Complementar 214/2025). Ficam no menu **BR**, em **Cadastros**. São tabelas de consulta: nenhum campo do Item ou da fatura as usa.
+As tabelas oficiais que classificam uma operação para o IBS e a CBS (Lei Complementar 214/2025). Ficam no menu **BR**, em **Cadastros**. O Item e a fatura de venda as usam; veja [IBS e CBS na fatura](ibs-cbs.md).
 
 ## Tabelas
 

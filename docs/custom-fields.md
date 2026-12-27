@@ -14,24 +14,25 @@ Valem para todos os cadastros que os têm:
 
 ## Company
 
-| Campo                       | Tipo              | Rótulo                            | Posição                             |
-| --------------------------- | ----------------- | --------------------------------- | ----------------------------------- |
-| `br_lookup_cnpj`            | Button            | Buscar CNPJ                       | após `tax_id`                       |
-| `br_legal_name`             | Data              | Razão Social                      | início da segunda coluna            |
-| `br_trade_name`             | Data              | Nome Fantasia                     | após `br_legal_name`                |
-| `br_state_registration`     | Data              | Inscrição Estadual                | após `br_ibge_municipality_code`    |
-| `br_taxpayer_indicator`     | Select            | Indicador de Contribuinte do ICMS | segunda coluna de Cadastro Fiscal   |
-| `br_municipal_registration` | Data              | Inscrição Municipal               | após `br_taxpayer_indicator`        |
-| `br_crt`                    | Select            | CRT                               | seção Tributação                    |
-| `br_tax_regime`             | Select            | Regime Tributário                 | após `br_crt`                       |
-| `br_ibge_municipality_code` | Data (7)          | Código IBGE do Município          | seção Cadastro Fiscal               |
-| `br_special_tax_regime`     | Select            | Regime Especial de Tributação     | segunda coluna de Tributação        |
-| `br_main_cnae`              | Link (`BR CNAE`)  | CNAE Principal                    | seção Atividades Econômicas         |
-| `br_secondary_cnaes`        | Table MultiSelect | CNAEs Secundários                 | segunda coluna de Atividades        |
-| `br_lookup_source`          | Data              | Origem da Consulta                | após `br_lookup_cnpj`; só leitura   |
-| `br_lookup_date`            | Datetime          | Data da Consulta                  | após `br_lookup_source`; só leitura |
-| `br_iss_expense_account`    | Link (`Account`)  | Conta de ISS sobre Serviços       | aba Contas, seção Contas de ISS     |
-| `br_iss_payable_account`    | Link (`Account`)  | Conta de ISS a Recolher           | após `br_iss_expense_account`       |
+| Campo                       | Tipo              | Rótulo                            | Posição                                      |
+| --------------------------- | ----------------- | --------------------------------- | -------------------------------------------- |
+| `br_lookup_cnpj`            | Button            | Buscar CNPJ                       | após `tax_id`                                |
+| `br_legal_name`             | Data              | Razão Social                      | início da segunda coluna                     |
+| `br_trade_name`             | Data              | Nome Fantasia                     | após `br_legal_name`                         |
+| `br_state_registration`     | Data              | Inscrição Estadual                | após `br_ibge_municipality_code`             |
+| `br_taxpayer_indicator`     | Select            | Indicador de Contribuinte do ICMS | segunda coluna de Cadastro Fiscal            |
+| `br_municipal_registration` | Data              | Inscrição Municipal               | após `br_taxpayer_indicator`                 |
+| `br_crt`                    | Select            | CRT                               | seção Tributação                             |
+| `br_tax_regime`             | Select            | Regime Tributário                 | após `br_crt`                                |
+| `br_ibge_municipality_code` | Data (7)          | Código IBGE do Município          | seção Cadastro Fiscal                        |
+| `br_special_tax_regime`     | Select            | Regime Especial de Tributação     | segunda coluna de Tributação                 |
+| `br_ibs_cbs_regular_regime` | Check             | IBS e CBS no Regime Regular       | após `br_special_tax_regime`; com CRT 1 ou 2 |
+| `br_main_cnae`              | Link (`BR CNAE`)  | CNAE Principal                    | seção Atividades Econômicas                  |
+| `br_secondary_cnaes`        | Table MultiSelect | CNAEs Secundários                 | segunda coluna de Atividades                 |
+| `br_lookup_source`          | Data              | Origem da Consulta                | após `br_lookup_cnpj`; só leitura            |
+| `br_lookup_date`            | Datetime          | Data da Consulta                  | após `br_lookup_source`; só leitura          |
+| `br_iss_expense_account`    | Link (`Account`)  | Conta de ISS sobre Serviços       | aba Contas, seção Contas de ISS              |
+| `br_iss_payable_account`    | Link (`Account`)  | Conta de ISS a Recolher           | após `br_iss_expense_account`                |
 
 - Os campos aparecem só quando **País** é `Brasil` (`Brazil` na API).
 - Opções de CRT: 1 - Simples Nacional; 2 - Simples Nacional - excesso de sublimite de receita bruta; 3 - Regime Normal; 4 - Simples Nacional - Microempreendedor Individual (MEI).
@@ -100,43 +101,62 @@ Valem para todos os cadastros que os têm:
 
 ## Item
 
-| Campo                   | Tipo                         | Rótulo                         | Posição                             |
-| ----------------------- | ---------------------------- | ------------------------------ | ----------------------------------- |
-| `br_section`            | Section Break                | Brasil                         | aba Imposto, após `taxes`           |
-| `br_national_service`   | Link (`BR National Service`) | Código de Tributação Nacional  | após `br_section`                   |
-| `br_simples_annex`      | Select                       | Anexo do Simples Nacional      | após `br_national_service`          |
-| `br_service_code`       | Data                         | Código de Serviço (LC 116)     | após `br_simples_annex`; só leitura |
-| `br_nbs`                | Link (`BR NBS`)              | NBS                            | após `br_service_code`              |
-| `br_municipal_tax_code` | Data                         | Código de Tributação Municipal | após `br_nbs`                       |
+| Campo                    | Tipo                            | Rótulo                                   | Posição                             |
+| ------------------------ | ------------------------------- | ---------------------------------------- | ----------------------------------- |
+| `br_section`             | Section Break                   | Brasil                                   | aba Imposto, após `taxes`           |
+| `br_national_service`    | Link (`BR National Service`)    | Código de Tributação Nacional            | após `br_section`                   |
+| `br_simples_annex`       | Select                          | Anexo do Simples Nacional                | após `br_national_service`          |
+| `br_service_code`        | Data                            | Código de Serviço (LC 116)               | após `br_simples_annex`; só leitura |
+| `br_nbs`                 | Link (`BR NBS`)                 | NBS                                      | após `br_service_code`              |
+| `br_municipal_tax_code`  | Data                            | Código de Tributação Municipal           | após `br_nbs`                       |
+| `br_tax_classification`  | Link (`BR Tax Classification`)  | Classificação Tributária do IBS e da CBS | após `br_municipal_tax_code`        |
+| `br_operation_indicator` | Link (`BR Operation Indicator`) | Indicador da Operação                    | após `br_tax_classification`        |
 
 Os campos aparecem só quando **Manter estoque** está desmarcado; veja [serviços](services.md).
 
 ## Sales Invoice
 
-| Campo                             | Tipo                     | Rótulo                          | Posição                                            |
-| --------------------------------- | ------------------------ | ------------------------------- | -------------------------------------------------- |
-| `br_iss_section`                  | Section Break            | ISS                             | após `total_taxes_and_charges`                     |
-| `br_iss_taxation`                 | Select                   | Tributação do ISS               | após `br_iss_section`                              |
-| `br_service_municipality`         | Link (`BR Municipality`) | Município da Prestação          | após `br_iss_taxation`                             |
-| `br_default_service_municipality` | Link (`BR Municipality`) | Município Padrão da Prestação   | após `br_service_municipality`; oculto             |
-| `br_iss_municipality`             | Link (`BR Municipality`) | ISS Devido em                   | após `br_default_service_municipality`; só leitura |
-| `br_iss_suspension`               | Select                   | ISS Suspenso por                | após `br_iss_municipality`                         |
-| `br_iss_suspension_process`       | Data (30)                | Número do Processo de Suspensão | após `br_iss_suspension`                           |
-| `br_iss_column`                   | Column Break             | —                               | após `br_iss_suspension_process`                   |
-| `br_iss_withheld`                 | Check                    | ISS Retido pelo Cliente         | após `br_iss_column`                               |
-| `br_iss_rate`                     | Percent                  | Alíquota do ISS                 | após `br_iss_withheld`                             |
-| `br_iss_rate_from_table`          | Check                    | Alíquota do ISS Vem da Tabela   | após `br_iss_rate`; oculto                         |
-| `br_iss_base`                     | Currency                 | Base do ISS (Moeda da Empresa)  | após `br_iss_rate_from_table`; só leitura          |
-| `br_iss_amount`                   | Currency                 | Valor do ISS (Moeda da Empresa) | após `br_iss_base`; só leitura                     |
+| Campo                             | Tipo                            | Rótulo                                    | Posição                                            |
+| --------------------------------- | ------------------------------- | ----------------------------------------- | -------------------------------------------------- |
+| `br_iss_section`                  | Section Break                   | ISS                                       | após `total_taxes_and_charges`                     |
+| `br_iss_taxation`                 | Select                          | Tributação do ISS                         | após `br_iss_section`                              |
+| `br_service_municipality`         | Link (`BR Municipality`)        | Município da Prestação                    | após `br_iss_taxation`                             |
+| `br_default_service_municipality` | Link (`BR Municipality`)        | Município Padrão da Prestação             | após `br_service_municipality`; oculto             |
+| `br_iss_municipality`             | Link (`BR Municipality`)        | ISS Devido em                             | após `br_default_service_municipality`; só leitura |
+| `br_iss_suspension`               | Select                          | ISS Suspenso por                          | após `br_iss_municipality`                         |
+| `br_iss_suspension_process`       | Data (30)                       | Número do Processo de Suspensão           | após `br_iss_suspension`                           |
+| `br_iss_column`                   | Column Break                    | —                                         | após `br_iss_suspension_process`                   |
+| `br_iss_withheld`                 | Check                           | ISS Retido pelo Cliente                   | após `br_iss_column`                               |
+| `br_iss_rate`                     | Percent                         | Alíquota do ISS                           | após `br_iss_withheld`                             |
+| `br_iss_rate_from_table`          | Check                           | Alíquota do ISS Vem da Tabela             | após `br_iss_rate`; oculto                         |
+| `br_iss_base`                     | Currency                        | Base do ISS (Moeda da Empresa)            | após `br_iss_rate_from_table`; só leitura          |
+| `br_iss_amount`                   | Currency                        | Valor do ISS (Moeda da Empresa)           | após `br_iss_base`; só leitura                     |
+| `br_ibs_cbs_section`              | Section Break                   | IBS e CBS                                 | após `br_iss_amount`                               |
+| `br_tax_classification`           | Link (`BR Tax Classification`)  | Classificação Tributária do IBS e da CBS  | após `br_ibs_cbs_section`                          |
+| `br_default_tax_classification`   | Link (`BR Tax Classification`)  | Classificação Tributária Padrão           | após `br_tax_classification`; oculto               |
+| `br_ibs_cbs_cst`                  | Data (3)                        | CST do IBS e da CBS                       | após `br_default_tax_classification`; só leitura   |
+| `br_operation_indicator`          | Link (`BR Operation Indicator`) | Indicador da Operação                     | após `br_ibs_cbs_cst`                              |
+| `br_default_operation_indicator`  | Link (`BR Operation Indicator`) | Indicador da Operação Padrão              | após `br_operation_indicator`; oculto              |
+| `br_ibs_cbs_charged`              | Check                           | IBS e CBS São Cobrados                    | após `br_default_operation_indicator`; só leitura  |
+| `br_ibs_cbs_column`               | Column Break                    | —                                         | após `br_ibs_cbs_charged`                          |
+| `br_ibs_cbs_base`                 | Currency                        | Base do IBS e da CBS (Moeda da Empresa)   | após `br_ibs_cbs_column`; só leitura               |
+| `br_cbs_rate`                     | Percent                         | Alíquota da CBS                           | após `br_ibs_cbs_base`; só leitura                 |
+| `br_cbs_amount`                   | Currency                        | Valor da CBS (Moeda da Empresa)           | após `br_cbs_rate`; só leitura                     |
+| `br_ibs_state_rate`               | Percent                         | Alíquota Estadual do IBS                  | após `br_cbs_amount`; só leitura                   |
+| `br_ibs_state_amount`             | Currency                        | Valor do IBS Estadual (Moeda da Empresa)  | após `br_ibs_state_rate`; só leitura               |
+| `br_ibs_municipal_rate`           | Percent                         | Alíquota Municipal do IBS                 | após `br_ibs_state_amount`; só leitura             |
+| `br_ibs_municipal_amount`         | Currency                        | Valor do IBS Municipal (Moeda da Empresa) | após `br_ibs_municipal_rate`; só leitura           |
 
-A seção ISS aparece só quando um item tem código de tributação nacional; veja [ISS na fatura](iss.md#na-fatura-de-venda).
+As seções ISS e IBS e CBS aparecem só quando um item tem código de tributação nacional; veja [ISS na fatura](iss.md#na-fatura-de-venda) e [IBS e CBS na fatura](ibs-cbs.md).
 
 ## Sales Invoice Item
 
-| Campo                 | Tipo                         | Rótulo                        | Posição                                           |
-| --------------------- | ---------------------------- | ----------------------------- | ------------------------------------------------- |
-| `br_national_service` | Link (`BR National Service`) | Código de Tributação Nacional | após `item_tax_template`; vem do Item; só leitura |
-| `br_simples_annex`    | Data                         | Anexo do Simples Nacional     | após `br_national_service`; vem do Item; oculto   |
+| Campo                    | Tipo                            | Rótulo                                   | Posição                                               |
+| ------------------------ | ------------------------------- | ---------------------------------------- | ----------------------------------------------------- |
+| `br_national_service`    | Link (`BR National Service`)    | Código de Tributação Nacional            | após `item_tax_template`; vem do Item; só leitura     |
+| `br_simples_annex`       | Data                            | Anexo do Simples Nacional                | após `br_national_service`; vem do Item; oculto       |
+| `br_tax_classification`  | Link (`BR Tax Classification`)  | Classificação Tributária do IBS e da CBS | após `br_simples_annex`; vem do Item; só leitura      |
+| `br_operation_indicator` | Link (`BR Operation Indicator`) | Indicador da Operação                    | após `br_tax_classification`; vem do Item; só leitura |
 
 ## Alterações pela interface
 

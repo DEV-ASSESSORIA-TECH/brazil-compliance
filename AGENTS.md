@@ -32,6 +32,7 @@ Conventions are in [CONTRIBUTING.md](CONTRIBUTING.md) (Portuguese). Brazilian te
 - `brazil_compliance/ibs_cbs_rates.py`: IBS and CBS rates by date and whether they are charged or only a test, from `data/`, shown in `BR IBS CBS Rate`. See `docs/ibs-cbs-rates.md`.
 - `brazil_compliance/iss_rates.py`: ISS rate in force and import of the official rates files of the NFS-e portal into `BR ISS Rate`; the screen is `BR ISS Rate Import`. No rates are bundled. See `docs/iss-rates.md`.
 - `brazil_compliance/validators/iss.py`: municipality, rate, amount and withholding of the ISS, hooked to Sales Invoice; never creates tax rows, and only updates the rate of the withheld ISS row in Simples Nacional. See `docs/iss-calculation.md`.
+- `brazil_compliance/validators/ibs_cbs.py`: classification, base, rates and amounts of the IBS and CBS of services, hooked to Sales Invoice after the ISS; informative, never touches taxes or totals. See `docs/ibs-cbs.md`.
 - `brazil_compliance/validators/cnae.py`: main and secondary CNAEs without repetition, hooked to Company, Customer and Supplier. See `docs/cnae.md`.
 - `brazil_compliance/lookups/`: user-started lookups in public providers, chosen in `BR Lookup Settings`; `cep.py` finds the address of a CEP and `cnpj.py` the registration data of a CNPJ, with the State Registration for the Company. See `docs/lookups.md`.
 - `brazil_compliance/public/js/`: `brazil_compliance.bundle.js` is loaded in the whole desk and imports the lookups and the creation dialogs, which extend the native quick entry: `address_quick_entry.js`, `party_quick_entry.js` (Customer and Supplier), `iss_rate.js`, `iss_rate_import.js` and `simples_month.js`; `lookup.js` shows what a lookup found and applies what the user selects. The other files are form scripts, loaded by `doctype_js`; `cnpj_form.js` is shared by Company, Customer and Supplier.
@@ -64,6 +65,7 @@ Conventions are in [CONTRIBUTING.md](CONTRIBUTING.md) (Portuguese). Brazilian te
 - `docs/services.md`: how to classify a service in the Item; `docs/service-tables.md`: tables, sources and how to update them.
 - `docs/tax-classification.md`: IBS and CBS classification tables, sources and how to update them.
 - `docs/ibs-cbs-rates.md`: IBS and CBS rates by period, sources and how to update them.
+- `docs/ibs-cbs.md`: IBS and CBS in the Item and in the Sales Invoice, warnings and rules.
 - `docs/iss.md`: how to invoice a service with ISS, and its warnings; `docs/iss-calculation.md`: how the app calculates and checks it.
 - `docs/iss-taxes.md`: how to configure the ISS with native tax templates.
 - `docs/simples-nacional.md`: how to use the Simples Nacional months, rates and alerts.
