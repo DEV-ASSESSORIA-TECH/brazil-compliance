@@ -31,6 +31,12 @@ NEW_ACCOUNTS = {
 	"Arredondamentos": ("(-) Outras Despesas Financeiras 1", "Round Off"),
 	"ISS a Recolher": ("Tributos Municipais a Recolher", "Tax"),
 	"ISS Retido de Terceiros a Recolher": ("Tributos Municipais a Recolher", "Tax"),
+	"Simples Nacional a Recolher": ("Tributos Municipais a Recolher", "Tax"),
+	"(-) Simples Nacional": ("(-) ISS 1", "Tax"),
+	"IBS a Recolher": ("Tributos Municipais a Recolher", "Tax"),
+	"CBS a Recolher": ("Tributos Municipais a Recolher", "Tax"),
+	"IBS a Recuperar": ("Tributos Municipais a Recuperar", "Tax"),
+	"CBS a Recuperar": ("Tributos Municipais a Recuperar", "Tax"),
 }
 
 SALES_TEMPLATE = "Sales Taxes and Charges Template"

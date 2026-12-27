@@ -106,8 +106,8 @@ Ordem prevista das entregas. O release-please define o número da versão pelos 
 
 ## Plano de contas
 
-| Funcionalidade                      | Estado   | Dependências                             | Aceite                                                                                                                   |
-| ----------------------------------- | -------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Contas de tributos federais retidos | Pendente | Company: plano de contas e contas padrão | A empresa nova recebe, no plano brasileiro do ERPNext, as contas de tributos federais retidos, a recolher e a compensar. |
-| Contas do Simples Nacional          | Pendente | Company: plano de contas e contas padrão | A empresa nova recebe as contas de DAS a recolher e de dedução da receita pelo Simples Nacional.                         |
-| Contas do IBS e da CBS              | Pendente | Company: plano de contas e contas padrão | A empresa nova recebe as contas de IBS e CBS a recolher e a recuperar.                                                   |
+| Funcionalidade                      | Estado     | Dependências                             | Aceite                                                                                                                                                              |
+| ----------------------------------- | ---------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Contas de tributos federais retidos | Pendente   | Company: plano de contas e contas padrão | A empresa nova recebe, no plano brasileiro do ERPNext, as contas de tributos federais retidos, a recolher e a compensar.                                            |
+| Contas do Simples Nacional          | Em revisão | Company: plano de contas e contas padrão | A empresa nova recebe as contas de DAS a recolher e de dedução da receita pelo Simples Nacional. Veja [contas de tributos](company-defaults.md#contas-de-tributos). |
+| Contas do IBS e da CBS              | Em revisão | Company: plano de contas e contas padrão | A empresa nova recebe as contas de IBS e CBS a recolher e a recuperar. Veja [contas de tributos](company-defaults.md#contas-de-tributos).                           |
