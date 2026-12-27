@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.14.0](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/compare/v0.13.1...v0.14.0) (2026-12-27)
+
+
+### Features
+
+* add the IBS and CBS rates by period ([a1e5a07](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/a1e5a0783d7e2b9c88a914ef27c9c21c968bcade))
+* add the IBS and CBS rates by period ([55f2c3a](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/55f2c3a8b440d39240eac1993ebb806198454f12))
+* add the IBS and CBS tax classification and operation indicator tables ([e2bf605](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/e2bf6058060b21ab19f34608b86d3b65696b0dfe))
+* add the IBS and CBS tax classification and operation indicator tables ([ed2e4be](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/ed2e4be423b6d555ed83ce9c15d767514a7815a0))
+* calculate the IBS and CBS of services in the sales invoice ([427fdbc](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/427fdbca7b5da7f51bfccd7649d9294e20451928))
+* calculate the IBS and CBS of services in the sales invoice ([035c587](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/035c587fcb0fd6f889cd3fd17e4444d9ebbcbcb0))
+
+
+### Bug Fixes
+
+* show the IBS and CBS percentages as numbers in the lists ([1257f81](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/1257f819038ab157d6719fc2850a2eaa88cbbd43))
+* warn about IBS and CBS without rates or with an unsupported operation indicator ([da27a6c](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/da27a6c7dde0b86a0d9544dc541939a38df6ce6a))
+
 ## [0.13.1](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/compare/v0.13.0...v0.13.1) (2026-12-26)
 
 
