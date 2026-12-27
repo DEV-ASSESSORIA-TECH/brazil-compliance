@@ -1,0 +1,38 @@
+{
+  "source": "LC 214/2025, Resolução do Senado 61/2026 e comunicado conjunto da Receita Federal e do CGIBS",
+  "source_url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm",
+  "snapshot_version": "2026-12-22",
+  "reference_date": "2026-12-22",
+  "rates": [
+    {
+      "code": "2026-01-01",
+      "valid_to": "2026-12-31",
+      "cbs_rate": 0.9,
+      "ibs_state_rate": 0.1,
+      "ibs_municipal_rate": 0.0,
+      "charged": 0,
+      "simples_highlight": 0,
+      "legal_basis": "LC 214/2025, arts. 343, 346 e 348"
+    },
+    {
+      "code": "2027-01-01",
+      "valid_to": "2027-02-28",
+      "cbs_rate": 10.4,
+      "ibs_state_rate": 0.05,
+      "ibs_municipal_rate": 0.05,
+      "charged": 0,
+      "simples_highlight": 0,
+      "legal_basis": "LC 214/2025, arts. 344 e 347; Resolução do Senado 61/2026; acordo homologado no STF nas ADIs 8.053 e 8.071"
+    },
+    {
+      "code": "2027-03-01",
+      "valid_to": "2027-12-31",
+      "cbs_rate": 10.4,
+      "ibs_state_rate": 0.05,
+      "ibs_municipal_rate": 0.05,
+      "charged": 1,
+      "simples_highlight": 1,
+      "legal_basis": "LC 214/2025, arts. 344 e 347; Resolução do Senado 61/2026"
+    }
+  ]
+}

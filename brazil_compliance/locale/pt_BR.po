@@ -1484,3 +1484,31 @@ msgstr "Base Legal (LC 214)"
 #: brazil_compliance/brazil/doctype/br_operation_indicator/br_operation_indicator.json
 msgid "Used in NFS-e Via"
 msgstr "Usado na NFS-e Via"
+
+#: brazil_compliance/brazil/doctype/br_ibs_cbs_rate/br_ibs_cbs_rate.json
+msgid "BR IBS CBS Rate"
+msgstr "Alíquotas do IBS e da CBS"
+
+#: brazil_compliance/brazil/doctype/br_ibs_cbs_rate/br_ibs_cbs_rate.json
+msgid "CBS Rate"
+msgstr "Alíquota da CBS"
+
+#: brazil_compliance/brazil/doctype/br_ibs_cbs_rate/br_ibs_cbs_rate.json
+msgid "State IBS Rate"
+msgstr "Alíquota Estadual do IBS"
+
+#: brazil_compliance/brazil/doctype/br_ibs_cbs_rate/br_ibs_cbs_rate.json
+msgid "Municipal IBS Rate"
+msgstr "Alíquota Municipal do IBS"
+
+#: brazil_compliance/brazil/doctype/br_ibs_cbs_rate/br_ibs_cbs_rate.json
+msgid "IBS and CBS Are Charged"
+msgstr "IBS e CBS São Cobrados"
+
+#: brazil_compliance/brazil/doctype/br_ibs_cbs_rate/br_ibs_cbs_rate.json
+msgid "Highlight Required in Simples Nacional"
+msgstr "Destaque Obrigatório no Simples Nacional"
+
+#: brazil_compliance/brazil/doctype/br_ibs_cbs_rate/br_ibs_cbs_rate.json
+msgid "Legal Basis"
+msgstr "Base Legal"

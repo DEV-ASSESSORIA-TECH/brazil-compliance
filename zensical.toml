@@ -40,6 +40,7 @@ nav = [
     { "Regras do Simples Nacional" = "simples-nacional-rules.md" },
     { "Tabelas de serviços" = "service-tables.md" },
     { "Classificação do IBS e da CBS" = "tax-classification.md" },
+    { "Alíquotas do IBS e da CBS" = "ibs-cbs-rates.md" },
   ] },
   { "Administrar" = [
     { "Provisionamento" = "provisioning.md" },
