@@ -12,6 +12,7 @@ from frappe_provisioning.engine.report import format_plan
 from frappe_provisioning.engine.resource import ProvisioningError
 
 from brazil_compliance.cnae import sync_cnae
+from brazil_compliance.ibs_cbs_rates import sync_ibs_cbs_rates
 from brazil_compliance.municipalities import sync_municipalities
 from brazil_compliance.services import sync_services
 from brazil_compliance.simples_tables import sync_simples_tables
@@ -50,6 +51,7 @@ def apply():
 			sync_services()
 			sync_simples_tables()
 			sync_tax_classification()
+			sync_ibs_cbs_rates()
 			frappe.db.commit()
 		except BaseException:
 			frappe.db.rollback()

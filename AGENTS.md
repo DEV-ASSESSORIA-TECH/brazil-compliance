@@ -29,6 +29,7 @@ Conventions are in [CONTRIBUTING.md](CONTRIBUTING.md) (Portuguese). Brazilian te
 - `brazil_compliance/validators/cnpj_registration.py`: head office or branch, opening date and registration status of the Customer's CNPJ. See `docs/cnpj-registration.md`.
 - `brazil_compliance/services.py`: loads the national service list of the NFS-e and the NBS into `BR National Service` and `BR NBS`, fills the LC 116 item of the Item and searches NBS. See `docs/service-tables.md`.
 - `brazil_compliance/tax_classification.py`: loads the tax classification (cClassTrib, with the CST) and the operation indicators (cIndOp) of the IBS and CBS into `BR Tax Classification` and `BR Operation Indicator`. See `docs/tax-classification.md`.
+- `brazil_compliance/ibs_cbs_rates.py`: IBS and CBS rates by date and whether they are charged or only a test, from `data/`, shown in `BR IBS CBS Rate`. See `docs/ibs-cbs-rates.md`.
 - `brazil_compliance/iss_rates.py`: ISS rate in force and import of the official rates files of the NFS-e portal into `BR ISS Rate`; the screen is `BR ISS Rate Import`. No rates are bundled. See `docs/iss-rates.md`.
 - `brazil_compliance/validators/iss.py`: municipality, rate, amount and withholding of the ISS, hooked to Sales Invoice; never creates tax rows, and only updates the rate of the withheld ISS row in Simples Nacional. See `docs/iss-calculation.md`.
 - `brazil_compliance/validators/cnae.py`: main and secondary CNAEs without repetition, hooked to Company, Customer and Supplier. See `docs/cnae.md`.
@@ -62,6 +63,7 @@ Conventions are in [CONTRIBUTING.md](CONTRIBUTING.md) (Portuguese). Brazilian te
 - `docs/cnpj-registration.md`: CNPJ registration data of the Customer, and its rules.
 - `docs/services.md`: how to classify a service in the Item; `docs/service-tables.md`: tables, sources and how to update them.
 - `docs/tax-classification.md`: IBS and CBS classification tables, sources and how to update them.
+- `docs/ibs-cbs-rates.md`: IBS and CBS rates by period, sources and how to update them.
 - `docs/iss.md`: how to invoice a service with ISS, and its warnings; `docs/iss-calculation.md`: how the app calculates and checks it.
 - `docs/iss-taxes.md`: how to configure the ISS with native tax templates.
 - `docs/simples-nacional.md`: how to use the Simples Nacional months, rates and alerts.

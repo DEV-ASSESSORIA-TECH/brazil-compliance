@@ -10,6 +10,7 @@ As tabelas oficiais do IBS e da CBS estão no menu BR.
 
 - **Classificação tributária do IBS e da CBS:** consulte os códigos oficiais (cClassTrib), com o CST, a redução das alíquotas e a vigência. [Ver a tabela](tax-classification.md#classificacao-tributaria)
 - **Indicador da operação:** veja, para cada tipo de operação, onde o IBS é devido. [Ver a tabela](tax-classification.md#indicador-da-operacao)
+- **Alíquotas do IBS e da CBS:** consulte as alíquotas por período, com o teste de janeiro e fevereiro de 2027 e a cobrança a partir de 01/03/2027. [Ver a tabela](ibs-cbs-rates.md#tabela)
 
 ### ⚠️ Ao atualizar
 

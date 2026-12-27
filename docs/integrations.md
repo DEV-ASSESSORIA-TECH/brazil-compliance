@@ -10,6 +10,7 @@ Como modelos de impressão, integrações fiscais e outros apps leem os dados do
 | [Código do indicador de contribuinte](#codigo-do-indicador-de-contribuinte) | Python                                                                     |
 | [Alíquota de ISS](#aliquota-de-iss)                                         | Python                                                                     |
 | [Alíquotas do Simples Nacional](#aliquotas-do-simples-nacional)             | Python                                                                     |
+| [Alíquotas do IBS e da CBS](#aliquotas-do-ibs-e-da-cbs)                     | Python                                                                     |
 | [Dados do cartão CNPJ](#dados-do-cartao-cnpj)                               | API REST do Frappe                                                         |
 | [Consultas de CEP e CNPJ](#consultas-de-cep-e-cnpj)                         | API REST do app                                                            |
 | [Itens no menu BR](#itens-no-menu-br)                                       | Hook do Frappe                                                             |
@@ -93,6 +94,20 @@ rate.taxes  # a parte de cada tributo
 Confira antes `calculation.missing_revenue` e `calculation.missing_payroll`, os meses sem receita ou folha informada: com eles, o Fator R é `None`, e sem a receita a RBT12 está incompleta.
 
 Para um anexo, uma RBT12 e uma data quaisquer, use `get_effective_rate("III", 600000, "2027-03-10")`, de `brazil_compliance.simples_tables`.
+
+## Alíquotas do IBS e da CBS
+
+Devolve as [alíquotas padrão](ibs-cbs-rates.md) em vigor na data, em porcentagem, ou `None` fora dos períodos da tabela.
+
+```python
+from brazil_compliance.ibs_cbs_rates import get_ibs_cbs_rates
+
+rates = get_ibs_cbs_rates("2027-03-10")
+rates.cbs_rate  # 10.4
+rates.ibs_state_rate, rates.ibs_municipal_rate  # (0.05, 0.05)
+rates.charged  # True; False quando o destaque é só um teste
+rates.simples_highlight  # True; destaque obrigatório no Simples Nacional sem o regime regular
+```
 
 ## Dados do cartão CNPJ
 

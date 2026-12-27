@@ -1,0 +1,121 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:title",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "valid_from",
+  "valid_to",
+  "cbs_rate",
+  "ibs_state_rate",
+  "ibs_municipal_rate",
+  "charged",
+  "simples_highlight",
+  "legal_basis",
+  "snapshot_version",
+  "reference_date"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "read_only": 1,
+   "reqd": 1,
+   "unique": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "valid_from",
+   "fieldtype": "Date",
+   "label": "Valid From",
+   "read_only": 1,
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "valid_to",
+   "fieldtype": "Date",
+   "label": "Valid To",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cbs_rate",
+   "fieldtype": "Percent",
+   "label": "CBS Rate",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ibs_state_rate",
+   "fieldtype": "Percent",
+   "label": "State IBS Rate",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ibs_municipal_rate",
+   "fieldtype": "Percent",
+   "label": "Municipal IBS Rate",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "charged",
+   "fieldtype": "Check",
+   "label": "IBS and CBS Are Charged",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "simples_highlight",
+   "fieldtype": "Check",
+   "label": "Highlight Required in Simples Nacional",
+   "read_only": 1
+  },
+  {
+   "fieldname": "legal_basis",
+   "fieldtype": "Small Text",
+   "label": "Legal Basis",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "snapshot_version",
+   "fieldtype": "Data",
+   "label": "Snapshot Version",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "reference_date",
+   "fieldtype": "Date",
+   "label": "Snapshot Reference Date",
+   "read_only": 1,
+   "reqd": 1
+  }
+ ],
+ "in_create": 1,
+ "hide_toolbar": 1,
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "module": "Brazil",
+ "name": "BR IBS CBS Rate",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "role": "All"
+  }
+ ],
+ "search_fields": "title",
+ "show_title_field_in_link": 1,
+ "sort_field": "valid_from",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "title"
+}
