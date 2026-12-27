@@ -31,14 +31,14 @@ O valor escolhido na fatura é mantido. O que veio do Item acompanha o Item.
 
 Os avisos não impedem o salvamento. Os valores ficam zerados.
 
-| Aviso                                            | O que fazer                                                                                                    |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| Falta a classificação ou o indicador             | Preencha no Item ou na fatura. Itens com classificações diferentes não têm padrão: escolha na fatura ou separe |
-| A classificação não é aceita ou não vale na data | Escolha outra na fatura e corrija o Item                                                                       |
-| A classificação tem alíquotas ou regras próprias | Calcule com o contador: alíquota fixa ou uniforme, diferimento e suspensão                                     |
-| Venda para a administração pública               | Calcule com o contador: há um redutor nas compras governamentais                                               |
-| Falta o ISS                                      | Resolva o [aviso do ISS](iss.md#se-aparecer-um-aviso)                                                          |
-| Não há alíquotas para a data                     | Atualize o app: a [tabela](ibs-cbs-rates.md) não tem o período                                                 |
+| Aviso                                                                                     | O que fazer                                                                                                    |
+| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Falta a classificação ou o indicador                                                      | Preencha no Item ou na fatura. Itens com classificações diferentes não têm padrão: escolha na fatura ou separe |
+| A classificação ou o indicador não é aceito na NFS-e, ou a classificação não vale na data | Escolha outro na fatura e corrija o Item                                                                       |
+| A classificação tem alíquotas ou regras próprias                                          | Calcule com o contador: alíquota fixa ou uniforme, diferimento e suspensão                                     |
+| Venda para a administração pública                                                        | Calcule com o contador: há um redutor nas compras governamentais                                               |
+| Falta o ISS                                                                               | Resolva o [aviso do ISS](iss.md#se-aparecer-um-aviso)                                                          |
+| Não há alíquotas para a data                                                              | Atualize o app: a [tabela](ibs-cbs-rates.md) não tem o período                                                 |
 
 ## Quem tem os valores calculados { #por-regime }
 

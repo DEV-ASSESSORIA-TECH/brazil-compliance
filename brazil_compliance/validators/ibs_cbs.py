@@ -101,6 +101,10 @@ def get_rates(doc, company, classification, many_services: bool) -> tuple[dict[s
 		)
 	elif not classification.nfse:
 		reason = _("the classification {0} is not accepted in the NFS-e").format(classification.name)
+	elif not frappe.get_cached_doc("BR Operation Indicator", doc.br_operation_indicator).nfse:
+		reason = _("the operation indicator {0} is not accepted in the NFS-e").format(
+			doc.br_operation_indicator
+		)
 	elif not is_valid_on(classification, day):
 		reason = _("the classification {0} is not valid on {1}").format(classification.name, formatdate(day))
 	elif not classification.requires_taxation:
@@ -133,7 +137,8 @@ def get_regular_taxes(company, situation, standard) -> tuple[bool, bool]:
 	if company.get("br_ibs_cbs_regular_regime"):
 		return True, True
 	# Above the sublimit only the IBS leaves the Simples Nacional, once its highlight is required.
-	return False, not situation.iss_in_simples and bool(standard and standard.simples_highlight)
+	# Without rates for the date it is not known, and the caller warns.
+	return False, not situation.iss_in_simples and (not standard or standard.simples_highlight)
 
 
 def is_valid_on(classification, day) -> bool:

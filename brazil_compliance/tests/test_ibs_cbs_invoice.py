@@ -12,7 +12,7 @@ MEI = "4 - Simples Nacional - Microempreendedor Individual (MEI)"
 SOFTWARE, WORKS = "010101", "070201"
 FULL, PROFESSIONS, PROUNI, EXPORT = "000001", "200052", "200025", "410004"
 FIXED, DEFERRED, GOODS, EXPIRED = "221001", "515001", "620001", "220001"
-INDICATOR, OTHER_INDICATOR = "100301", "100302"
+INDICATOR, OTHER_INDICATOR, GOODS_INDICATOR = "100301", "100302", "010201"
 TEST, CHARGED = "2027-01-10", "2027-03-01"
 
 
@@ -94,9 +94,12 @@ class TestIbsCbsInInvoice(IntegrationTestCase):
 				doc = self.invoice(FULL, posting_date=day)
 				self.assertEqual(self.validate(doc), "[]")
 				self.assertEqual((doc.br_ibs_cbs_charged, doc.br_ibs_cbs_base), (charged, base))
-		doc = self.invoice(FULL, posting_date="2028-01-01")
-		self.assertNotEqual(self.validate(doc), "[]")
-		self.assertEqual(self.amounts(doc), (0, 0, 0, 0))
+		for crt, warns in ((NORMAL, True), (ABOVE_SUBLIMIT, True), (SIMPLES, False)):
+			with self.subTest(day="2028-01-01", crt=crt):
+				self.company.br_crt = crt
+				doc = self.invoice(FULL, posting_date="2028-01-01")
+				self.assertEqual(self.validate(doc) != "[]", warns)
+				self.assertEqual(self.amounts(doc), (0, 0, 0, 0))
 
 	def test_simples_nacional(self):
 		for crt, regular, day, cbs, ibs in (
@@ -126,9 +129,12 @@ class TestIbsCbsInInvoice(IntegrationTestCase):
 				doc = self.invoice(classification)
 				self.assertNotEqual(self.validate(doc), "[]")
 				self.assertEqual(self.amounts(doc), (0, 0, 0, 0))
-		doc = self.invoice(FULL)
-		doc.items[0].br_operation_indicator = None
-		self.assertNotEqual(self.validate(doc), "[]")
+		for indicator in (None, GOODS_INDICATOR):
+			with self.subTest(indicator=indicator):
+				doc = self.invoice(FULL)
+				doc.items[0].br_operation_indicator = indicator
+				self.assertNotEqual(self.validate(doc), "[]")
+				self.assertEqual(self.amounts(doc), (0, 0, 0, 0))
 		doc = self.invoice(FULL)
 		doc.flags.br_iss_is_unknown = True
 		self.assertNotEqual(self.validate(doc), "[]")

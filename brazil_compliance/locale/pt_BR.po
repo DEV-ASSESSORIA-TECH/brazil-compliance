@@ -1582,6 +1582,10 @@ msgid "the classification {0} is not accepted in the NFS-e"
 msgstr "a classificação {0} não é aceita na NFS-e"
 
 #: brazil_compliance/validators/ibs_cbs.py
+msgid "the operation indicator {0} is not accepted in the NFS-e"
+msgstr "o indicador da operação {0} não é aceito na NFS-e"
+
+#: brazil_compliance/validators/ibs_cbs.py
 msgid "the classification {0} is not valid on {1}"
 msgstr "a classificação {0} não vale em {1}"
 
