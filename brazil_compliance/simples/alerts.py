@@ -8,7 +8,7 @@ from frappe.desk.doctype.notification_log.notification_log import make_notificat
 from frappe.utils import fmt_money, getdate
 from frappe.utils.user import get_users_with_role
 
-from brazil_compliance.simples_months import (
+from brazil_compliance.simples.months import (
 	DOCTYPE,
 	EXPORT,
 	MARKETS,

@@ -7,11 +7,11 @@ from pathlib import Path
 import frappe
 from frappe.query_builder import Case
 
-from brazil_compliance.catalog import sync_records
+from brazil_compliance.tables.catalog import sync_records
 
 SERVICE_DOCTYPE = "BR National Service"
 NBS_DOCTYPE = "BR NBS"
-DATA = Path(__file__).parent / "data"
+DATA = Path(__file__).parents[1] / "data"
 SERVICE_PATTERN = re.compile(r"[0-9]{6}")
 NBS_PATTERN = re.compile(r"[0-9]{9}")
 SERVICE_ITEM_PATTERN = re.compile(r"[0-9]{2}\.[0-9]{2}")

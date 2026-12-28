@@ -2,7 +2,7 @@ import frappe
 from frappe.desk.search import search_link
 from frappe.tests import IntegrationTestCase, UnitTestCase
 
-from brazil_compliance.municipalities import read_snapshot, search_municipalities, sync_municipalities
+from brazil_compliance.tables.municipalities import read_snapshot, search_municipalities, sync_municipalities
 
 
 class TestMunicipalitySnapshot(UnitTestCase):

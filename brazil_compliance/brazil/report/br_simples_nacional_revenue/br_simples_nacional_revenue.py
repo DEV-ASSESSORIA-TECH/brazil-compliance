@@ -4,7 +4,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint
 
-from brazil_compliance.simples_months import (
+from brazil_compliance.simples.months import (
 	DOMESTIC,
 	EXPORT,
 	Calculation,
@@ -18,7 +18,7 @@ from brazil_compliance.simples_months import (
 	get_period,
 	uses_factor_r,
 )
-from brazil_compliance.simples_tables import get_effective_rate
+from brazil_compliance.tables.simples import get_effective_rate
 
 ANNEXES = ("Anexo I", "Anexo III", "Anexo IV", "Anexo V")
 

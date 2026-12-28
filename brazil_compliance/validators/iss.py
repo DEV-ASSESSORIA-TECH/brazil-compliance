@@ -4,10 +4,10 @@ import frappe
 from frappe import _
 from frappe.utils import flt, fmt_money, nowdate
 
-from brazil_compliance.iss_rates import MAX_RATE, get_iss_rate
-from brazil_compliance.services import format_service
-from brazil_compliance.simples_months import get_withholding_rate
-from brazil_compliance.simples_nacional import ME_EPP, MEI, situation_from_crt
+from brazil_compliance.simples.months import get_withholding_rate
+from brazil_compliance.simples.situation import ME_EPP, MEI, situation_from_crt
+from brazil_compliance.tables.iss_rates import MAX_RATE, get_iss_rate
+from brazil_compliance.tables.services import format_service
 
 # Values of the Select `br_iss_taxation`.
 TAXABLE = "Tributável"

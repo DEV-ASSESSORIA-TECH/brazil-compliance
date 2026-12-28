@@ -49,4 +49,4 @@ Um Item que usa um código removido da tabela só volta a ser salvo depois que o
 
 ## Detalhes técnicos
 
-Código em `brazil_compliance/services.py`.
+Código em `brazil_compliance/tables/services.py`.

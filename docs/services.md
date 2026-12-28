@@ -26,4 +26,4 @@ Todos os campos são opcionais. Sem o código nacional, a fatura não calcula o 
 
 ## Detalhes técnicos
 
-Os identificadores estão em [campos customizados](custom-fields.md). Código em `brazil_compliance/services.py`.
+Os identificadores estão em [campos customizados](custom-fields.md). Código em `brazil_compliance/tables/services.py`.

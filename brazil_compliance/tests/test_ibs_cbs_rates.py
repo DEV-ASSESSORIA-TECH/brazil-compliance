@@ -1,7 +1,7 @@
 import frappe
 from frappe.tests import IntegrationTestCase, UnitTestCase
 
-from brazil_compliance.ibs_cbs_rates import DOCTYPE, get_ibs_cbs_rates, read_rates, sync_ibs_cbs_rates
+from brazil_compliance.tables.ibs_cbs_rates import DOCTYPE, get_ibs_cbs_rates, read_rates, sync_ibs_cbs_rates
 
 
 class TestIbsCbsRates(UnitTestCase):

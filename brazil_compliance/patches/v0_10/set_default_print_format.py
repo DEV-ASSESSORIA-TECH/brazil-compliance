@@ -1,6 +1,6 @@
 """Print sales invoices with the format of this app, unless the site chose another one."""
 
-from brazil_compliance.printing import set_default_print_format
+from brazil_compliance.documents.printing import set_default_print_format
 
 
 def execute():

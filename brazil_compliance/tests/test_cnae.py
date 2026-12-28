@@ -1,7 +1,7 @@
 import frappe
 from frappe.tests import IntegrationTestCase, UnitTestCase
 
-from brazil_compliance.cnae import format_cnae, read_snapshot, sync_cnae
+from brazil_compliance.tables.cnae import format_cnae, read_snapshot, sync_cnae
 
 SOFTWARE = "6201501"
 ACCOUNTING = "6920601"

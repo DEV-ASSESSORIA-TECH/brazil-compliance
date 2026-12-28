@@ -2,7 +2,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
-from brazil_compliance.cnae import get_title, is_valid_cnae_format
+from brazil_compliance.tables.cnae import get_title, is_valid_cnae_format
 
 
 class BRCNAE(Document):

@@ -3,8 +3,8 @@ from frappe.contacts.doctype.address_template.address_template import get_defaul
 from frappe.tests import IntegrationTestCase
 from frappe.utils import round_based_on_smallest_currency_fraction
 
-from brazil_compliance.company_setup import PURCHASE_TEMPLATE, SALES_TEMPLATE
-from brazil_compliance.site_defaults import set_site_defaults, unset_default_tax_templates
+from brazil_compliance.setup.company import PURCHASE_TEMPLATE, SALES_TEMPLATE
+from brazil_compliance.setup.site_defaults import set_site_defaults, unset_default_tax_templates
 
 
 class TestSiteDefaults(IntegrationTestCase):

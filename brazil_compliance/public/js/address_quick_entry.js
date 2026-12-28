@@ -167,7 +167,7 @@ frappe.ui.form.AddressQuickEntryForm = class BrazilAddressQuickEntryForm extends
 		if (this.make_primary) {
 			// The address is already saved: the framework shows why it could not be the primary one.
 			await frappe
-				.xcall("brazil_compliance.addresses.set_primary_address", { ...party, address: this.doc.name })
+				.xcall("brazil_compliance.documents.addresses.set_primary_address", { ...party, address: this.doc.name })
 				.catch(() => null);
 		}
 		if (cur_frm?.doctype === party.doctype && cur_frm.doc.name === party.name) cur_frm.reload_doc();

@@ -1,7 +1,7 @@
 import frappe
 from frappe.tests import IntegrationTestCase
 
-from brazil_compliance import provisioning
+from brazil_compliance.setup import provisioning
 
 FIELDS = {
 	"Company": [
@@ -165,7 +165,8 @@ class TestManifests(IntegrationTestCase):
 	def test_hooks_apply_on_install_and_migrate(self):
 		for hook in ("after_install", "after_migrate"):
 			self.assertIn(
-				"brazil_compliance.provisioning.apply", frappe.get_hooks(hook, app_name="brazil_compliance")
+				"brazil_compliance.setup.provisioning.apply",
+				frappe.get_hooks(hook, app_name="brazil_compliance"),
 			)
 		self.assertTrue(frappe.db.exists("DocType", "BR Municipality"))
 		self.assertEqual(frappe.db.count("BR Municipality"), 5571)

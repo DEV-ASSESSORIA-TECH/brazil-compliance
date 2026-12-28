@@ -57,4 +57,4 @@ A lista tem os feriados nacionais por lei e a Sexta-feira Santa. Carnaval e Corp
 
 ## Detalhes técnicos
 
-Código em `brazil_compliance/company_setup.py` e, para o arredondamento, `brazil_compliance/site_defaults.py`.
+Código em `brazil_compliance/setup/company.py` e, para o arredondamento, `brazil_compliance/setup/site_defaults.py`.

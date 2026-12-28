@@ -1,7 +1,7 @@
 import frappe
 from frappe.tests import IntegrationTestCase, UnitTestCase
 
-from brazil_compliance.services import (
+from brazil_compliance.tables.services import (
 	format_nbs,
 	format_service,
 	read_nbs,

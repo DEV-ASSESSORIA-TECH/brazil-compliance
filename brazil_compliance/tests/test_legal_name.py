@@ -3,7 +3,7 @@ from unittest.mock import patch
 import frappe
 from frappe.tests import IntegrationTestCase
 
-from brazil_compliance.legal_name import get_legal_name
+from brazil_compliance.documents.legal_name import get_legal_name
 from brazil_compliance.tests.test_tax_id import VALID_CNPJ, VALID_CPF
 
 WARNING = "Fill in the Legal Name"
@@ -40,7 +40,8 @@ class TestLegalName(IntegrationTestCase):
 			with (
 				self.subTest(legal_name=legal_name),
 				patch(
-					"brazil_compliance.legal_name.frappe.db.get_value", return_value=(legal_name, "Matriz")
+					"brazil_compliance.documents.legal_name.frappe.db.get_value",
+					return_value=(legal_name, "Matriz"),
 				) as read,
 			):
 				self.assertEqual(get_legal_name("Company", "Matriz"), expected)

@@ -3,8 +3,8 @@ from unittest.mock import patch
 import frappe
 from frappe.tests import IntegrationTestCase
 
-from brazil_compliance import printing
-from brazil_compliance.legal_name import get_legal_name
+from brazil_compliance.documents import printing
+from brazil_compliance.documents.legal_name import get_legal_name
 
 PAYABLE, EXPENSE = "Brazil Test ISS a Recolher", "Brazil Test ISS sobre Serviços"
 

@@ -59,4 +59,4 @@ A versão da classificação é a data da publicação mais recente entre os có
 
 ## Detalhes técnicos
 
-Código em `brazil_compliance/tax_classification.py`.
+Código em `brazil_compliance/tables/tax_classification.py`.

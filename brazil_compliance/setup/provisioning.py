@@ -11,12 +11,12 @@ from frappe_provisioning.api import Provisioner, execution_lock
 from frappe_provisioning.engine.report import format_plan
 from frappe_provisioning.engine.resource import ProvisioningError
 
-from brazil_compliance.cnae import sync_cnae
-from brazil_compliance.ibs_cbs_rates import sync_ibs_cbs_rates
-from brazil_compliance.municipalities import sync_municipalities
-from brazil_compliance.services import sync_services
-from brazil_compliance.simples_tables import sync_simples_tables
-from brazil_compliance.tax_classification import sync_tax_classification
+from brazil_compliance.tables.cnae import sync_cnae
+from brazil_compliance.tables.ibs_cbs_rates import sync_ibs_cbs_rates
+from brazil_compliance.tables.municipalities import sync_municipalities
+from brazil_compliance.tables.services import sync_services
+from brazil_compliance.tables.simples import sync_simples_tables
+from brazil_compliance.tables.tax_classification import sync_tax_classification
 
 APP = "brazil_compliance"
 

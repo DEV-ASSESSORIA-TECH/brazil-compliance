@@ -8,7 +8,7 @@ import frappe
 from frappe import _
 from frappe.utils import cstr, getdate, now
 
-from brazil_compliance.services import SERVICE_DOCTYPE
+from brazil_compliance.tables.services import SERVICE_DOCTYPE
 from brazil_compliance.validators.address import UF_BY_IBGE_CODE
 
 DOCTYPE = "BR ISS Rate"

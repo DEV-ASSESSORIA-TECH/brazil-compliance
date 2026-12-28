@@ -5,8 +5,8 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, flt, get_link_to_form, getdate
 
-from brazil_compliance.simples_alerts import get_alerts
-from brazil_compliance.simples_months import (
+from brazil_compliance.simples.alerts import get_alerts
+from brazil_compliance.simples.months import (
 	DOMESTIC,
 	EXPORT,
 	MONTHS,

@@ -41,4 +41,4 @@ Um cadastro que usa um código removido da tabela só volta a ser salvo depois q
 
 ## Detalhes técnicos
 
-Código em `brazil_compliance/validators/cnae.py`; a carga da tabela, em `brazil_compliance/cnae.py`.
+Código em `brazil_compliance/validators/cnae.py`; a carga da tabela, em `brazil_compliance/tables/cnae.py`.

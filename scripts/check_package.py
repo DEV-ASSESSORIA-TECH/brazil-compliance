@@ -25,7 +25,15 @@ def source_version(source: str) -> str:
 def required_files(root: Path) -> set[str]:
 	"""Files a site needs from the package: hooks, modules, manifests, data, form scripts, navigation and translations."""
 	package = root / PACKAGE
-	fixed = {"__init__.py", "hooks.py", "modules.txt", "patches.txt", "provisioning.py", "locale/pt_BR.po"}
+	fixed = {
+		"__init__.py",
+		"api.py",
+		"hooks.py",
+		"modules.txt",
+		"patches.txt",
+		"setup/provisioning.py",
+		"locale/pt_BR.po",
+	}
 	manifests = {path.relative_to(package).as_posix() for path in (package / "manifests").glob("*.json")}
 	if not manifests:
 		raise ValueError("no manifests found in the source tree")

@@ -1,6 +1,6 @@
 # Solução de problemas
 
-Comece por `bench --site <site> execute brazil_compliance.provisioning.plan`: ele mostra as diferenças entre os manifestos e o site sem escrever nada. Remova CPF, CNPJ, endereços reais e outros dados pessoais dos logs antes de compartilhá-los.
+Comece por `bench --site <site> execute brazil_compliance.setup.provisioning.plan`: ele mostra as diferenças entre os manifestos e o site sem escrever nada. Remova CPF, CNPJ, endereços reais e outros dados pessoais dos logs antes de compartilhá-los.
 
 <div class="admonition tip" markdown>
 <p class="admonition-title">Encontre o sintoma</p>
@@ -17,12 +17,12 @@ Comece por `bench --site <site> execute brazil_compliance.provisioning.plan`: el
 
 ## Campos do app não aparecem
 
-| Sintoma                                                              | Verifique                                                                                                                                                    |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Campos ausentes em Company ou Address                                | **País** é `Brasil`. Os campos só aparecem para o Brasil.                                                                                                    |
-| Seção Brasil ausente no Item                                         | A seção fica na aba **Imposto**, após a tabela de impostos.                                                                                                  |
-| Campo ausente em qualquer DocType                                    | `bench --site <site> execute brazil_compliance.provisioning.plan`. Um `create` indica que o campo não foi aplicado: rode `bench --site <site> migrate`.      |
-| Campo com rótulo, posição ou obrigatoriedade diferentes do manifesto | Um Property Setter do **Personalizar Formulário** prevalece sobre o manifesto. Veja [alterações pela interface](custom-fields.md#alteracoes-pela-interface). |
+| Sintoma                                                              | Verifique                                                                                                                                                     |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Campos ausentes em Company ou Address                                | **País** é `Brasil`. Os campos só aparecem para o Brasil.                                                                                                     |
+| Seção Brasil ausente no Item                                         | A seção fica na aba **Imposto**, após a tabela de impostos.                                                                                                   |
+| Campo ausente em qualquer DocType                                    | `bench --site <site> execute brazil_compliance.setup.provisioning.plan`. Um `create` indica que o campo não foi aplicado: rode `bench --site <site> migrate`. |
+| Campo com rótulo, posição ou obrigatoriedade diferentes do manifesto | Um Property Setter do **Personalizar Formulário** prevalece sobre o manifesto. Veja [alterações pela interface](custom-fields.md#alteracoes-pela-interface).  |
 
 ## Rótulos e mensagens em inglês
 
@@ -79,7 +79,7 @@ A aplicação dos manifestos roda no `after_migrate`. A mensagem identifica o re
 | `plan has violations; nothing was applied`                           | Com o [registro de dono](provisioning.md#registro-de-dono) ativo, campos existentes ainda não adotados. Adote-os com `bench --site <site> provisioning adopt --app brazil_compliance --pending --apply`. |
 | `provisioning execution lock could not be acquired`                  | Outra execução do frappe-provisioning no mesmo site segurou o lock por mais de 60 segundos. Espere ela terminar e rode o `migrate` de novo.                                                              |
 | `execution locks require MariaDB`                                    | O site não usa MariaDB, o único banco de dados suportado. Veja [compatibilidade](compatibility.md).                                                                                                      |
-| `brazil_compliance: provisioning did not converge`                   | Um campo ficou diferente do manifesto depois de salvo, por exemplo por um hook de outro app. Compare com `bench --site <site> execute brazil_compliance.provisioning.plan`.                              |
+| `brazil_compliance: provisioning did not converge`                   | Um campo ficou diferente do manifesto depois de salvo, por exemplo por um hook de outro app. Compare com `bench --site <site> execute brazil_compliance.setup.provisioning.plan`.                        |
 | `brazil_compliance: provisioning state was not settled after commit` | Os campos foram gravados, mas o registro de dono não. Adote os campos pendentes como na primeira linha.                                                                                                  |
 | `ModuleNotFoundError: No module named 'frappe_provisioning'`         | As dependências Python do app não foram instaladas. Rode `bench setup requirements`.                                                                                                                     |
 

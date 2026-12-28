@@ -8,10 +8,10 @@ import frappe
 from frappe import _
 from frappe.utils import flt, formatdate, getdate
 
-from brazil_compliance.ibs_cbs_rates import get_ibs_cbs_rates
-from brazil_compliance.simples_months import get_document_rates
-from brazil_compliance.simples_nacional import ME_EPP, NOT_OPTED, situation_from_crt
-from brazil_compliance.tax_classification import DOMESTIC_REVENUE, NOT_IN_SIMPLES, NOT_REVENUE
+from brazil_compliance.simples.months import get_document_rates
+from brazil_compliance.simples.situation import ME_EPP, NOT_OPTED, situation_from_crt
+from brazil_compliance.tables.ibs_cbs_rates import get_ibs_cbs_rates
+from brazil_compliance.tables.tax_classification import DOMESTIC_REVENUE, NOT_IN_SIMPLES, NOT_REVENUE
 from brazil_compliance.validators.iss import (
 	compare_accounts,
 	get_final_date,

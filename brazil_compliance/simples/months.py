@@ -16,8 +16,8 @@ from frappe.query_builder import Case
 from frappe.query_builder.functions import Coalesce, Min, Sum
 from frappe.utils import cint, flt, getdate
 
-from brazil_compliance.simples_nacional import ME_EPP, situation_from_crt
-from brazil_compliance.simples_tables import EffectiveRate, get_effective_rate
+from brazil_compliance.simples.situation import ME_EPP, situation_from_crt
+from brazil_compliance.tables.simples import EffectiveRate, get_effective_rate
 
 DOCTYPE = "BR Simples Nacional Month"
 # First day of the rules of CGSN Resolutions 190 and 196/2026.
