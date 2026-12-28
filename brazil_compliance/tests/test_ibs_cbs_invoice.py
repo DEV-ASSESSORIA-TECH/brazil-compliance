@@ -15,6 +15,8 @@ FIXED, DEFERRED, GOODS, EXPIRED = "221001", "515001", "620001", "220001"
 NOT_REVENUE, NOT_IN_SIMPLES = "410999", "010001"
 INDICATOR, OTHER_INDICATOR, GOODS_INDICATOR = "100301", "100302", "010201"
 TEST, CHARGED = "2027-01-10", "2027-03-01"
+CBS_ACCOUNT, IBS_ACCOUNT = "Brazil Test CBS", "Brazil Test IBS"
+SANTOS = "3548500"
 
 
 class TestIbsCbsInInvoice(IntegrationTestCase):
@@ -261,6 +263,71 @@ class TestIbsCbsInInvoice(IntegrationTestCase):
 		self.assertEqual(self.simples(doc), (-500, 1.73, -8.65, 0.02, -0.1))
 		self.assertEqual(doc.br_ibs_cbs_base, 0)
 
+	def with_taxes(self, cbs=0, ibs=0, classification=FULL, before=None, **values):
+		"""Invoice with the rows of a template, after the rates are set."""
+		self.company.update(br_cbs_payable_account=CBS_ACCOUNT, br_ibs_payable_account=IBS_ACCOUNT)
+		taxes = [
+			{"account_head": account, "charge_type": "On Net Total", "rate": rate}
+			for account, rate in ((CBS_ACCOUNT, cbs), (IBS_ACCOUNT, ibs))
+		]
+		doc = self.invoice(classification, taxes=taxes, set_posting_time=1, **values)
+		doc._doc_before_save = before
+		ibs_cbs.set_tax_rates(doc)
+		return doc
+
+	def tax_rates(self, doc):
+		return tuple(tax.rate for tax in doc.taxes)
+
+	def test_tax_rates(self):
+		for crt, regular, classification, day, expected in (
+			(NORMAL, 0, FULL, CHARGED, (10.4, 0.1)),
+			(NORMAL, 0, PROFESSIONS, CHARGED, (7.28, 0.07)),
+			(NORMAL, 0, EXPORT, CHARGED, (0, 0)),
+			# Only a test, whatever is missing to calculate it.
+			(NORMAL, 0, FULL, TEST, (0, 0)),
+			(NORMAL, 0, None, TEST, (0, 0)),
+			(NORMAL, 0, FULL, "2026-12-31", (0, 0)),
+			(SIMPLES, 0, FULL, CHARGED, (0, 0)),
+			(SIMPLES, 1, FULL, CHARGED, (10.4, 0.1)),
+			(ABOVE_SUBLIMIT, 0, FULL, CHARGED, (0, 0.1)),
+			(MEI, 0, FULL, CHARGED, (0, 0)),
+			# Unknown: the typed rate is kept.
+			(NORMAL, 0, None, CHARGED, (3, 2)),
+			(NORMAL, 0, FIXED, CHARGED, (3, 2)),
+			(NORMAL, 0, FULL, "2028-01-01", (3, 2)),
+			(None, 0, FULL, CHARGED, (3, 2)),
+		):
+			with self.subTest(crt=crt, regular=regular, classification=classification, day=day):
+				self.company.update(br_crt=crt, br_ibs_cbs_regular_regime=regular)
+				doc = self.with_taxes(3, 2, classification, posting_date=day)
+				self.assertEqual(self.tax_rates(doc), expected)
+
+	def test_calculated_tax_rate_does_not_stay_when_unknown(self):
+		before = self.with_taxes()
+		self.validate(before)
+		doc = self.with_taxes(10.4, 2, FIXED, before=before)
+		self.assertEqual(self.tax_rates(doc), (0, 2))
+
+	def test_tax_rates_are_not_changed(self):
+		doc = self.with_taxes(3, 2, is_return=1, return_against="Brazil Test Invoice")
+		self.assertEqual(self.tax_rates(doc), (3, 2))
+		doc = self.with_taxes(3, 2)
+		doc.append("items", {"base_net_amount": 500})
+		doc.taxes[0].rate = 3
+		ibs_cbs.set_tax_rates(doc)
+		self.assertEqual(self.tax_rates(doc), (3, 0.1))
+
+	def test_difference_from_the_taxes_warns(self):
+		doc = self.with_taxes()
+		message = self.validate(doc)
+		self.assertIn(CBS_ACCOUNT, message)
+		self.assertIn(IBS_ACCOUNT, message)
+		for tax, amount in zip(doc.taxes, (104, 1), strict=True):
+			tax.base_tax_amount_after_discount_amount = amount
+		self.assertEqual(self.validate(doc), "[]")
+		doc.posting_date = TEST
+		self.assertIn(CBS_ACCOUNT, self.validate(doc))
+
 	def test_does_not_apply(self):
 		for country, service, values in (
 			("Portugal", SOFTWARE, {}),
@@ -272,3 +339,157 @@ class TestIbsCbsInInvoice(IntegrationTestCase):
 				doc = self.invoice(FULL, service=service, br_tax_classification=FULL, **values)
 				self.assertEqual(self.validate(doc), "[]")
 				self.assertFalse(any(doc.get(field) for field in ibs_cbs.FIELDS))
+
+
+class TestIbsCbsInTheLedger(IntegrationTestCase):
+	"""Submits invoices of a new company, with its accounts and templates."""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		# The setup wizard creates them.
+		cls.record("Warehouse Type", {"name": "Transit"})
+		cls.record("Party Type", {"party_type": "Customer", "account_type": "Receivable"})
+		cls.company = (
+			frappe.get_doc(
+				{
+					"doctype": "Company",
+					"company_name": "Brazil IBS Ledger",
+					"abbr": "BIL",
+					"country": "Brazil",
+					"br_crt": NORMAL,
+					"br_tax_regime": "Lucro Presumido",
+					"br_ibge_municipality_code": SANTOS,
+				}
+			)
+			.insert()
+			.name
+		)
+		cls.customer = cls.record("Customer", {"customer_name": "Brazil IBS Ledger Customer"})
+		cls.uom = cls.record("UOM", {"uom_name": "Brazil Test Unit"})
+		cls.price_list = cls.record(
+			"Price List", {"price_list_name": "Brazil Test Prices", "selling": 1, "currency": "BRL"}
+		)
+		if not frappe.db.exists(
+			"Fiscal Year", {"year_start_date": ["<=", TEST], "year_end_date": [">=", CHARGED], "disabled": 0}
+		):
+			cls.record(
+				"Fiscal Year",
+				{"year": "Brazil 2027", "year_start_date": "2027-01-01", "year_end_date": "2027-12-31"},
+			)
+		cls.record(
+			"BR ISS Rate",
+			{"municipality": SANTOS, "national_service": SOFTWARE, "rate": 5, "from_date": "2020-01-01"},
+		)
+
+	@staticmethod
+	def record(doctype, values):
+		return (
+			frappe.db.exists(doctype, values) or frappe.get_doc({"doctype": doctype, **values}).insert().name
+		)
+
+	def submit(self, template, posting_date=CHARGED, **values):
+		company = frappe.get_doc("Company", self.company)
+		doc = frappe.get_doc(
+			{
+				"doctype": "Sales Invoice",
+				"company": self.company,
+				"customer": self.customer,
+				"set_posting_time": 1,
+				"posting_date": posting_date,
+				"due_date": posting_date,
+				"currency": "BRL",
+				"conversion_rate": 1,
+				"selling_price_list": self.price_list,
+				"price_list_currency": "BRL",
+				"plc_conversion_rate": 1,
+				"taxes_and_charges": f"{template} - BIL",
+				"items": [
+					{
+						"item_name": "Suporte",
+						"description": "Suporte",
+						"uom": self.uom,
+						"conversion_factor": 1,
+						"qty": 1,
+						"rate": 1000,
+						"income_account": company.default_income_account,
+						"cost_center": company.cost_center,
+						"br_national_service": SOFTWARE,
+						"br_tax_classification": FULL,
+						"br_operation_indicator": INDICATOR,
+					}
+				],
+				**values,
+			}
+		)
+		doc.append_taxes_from_master()
+		frappe.clear_messages()
+		doc.insert()
+		self.assertNotIn("in the taxes", frappe.as_json(frappe.get_message_log()))
+		doc.submit()
+		return doc
+
+	def ledger(self, doc):
+		"""Balance by account name."""
+		return {
+			row.account_name: row.debit - row.credit
+			for row in frappe.get_all(
+				"GL Entry",
+				{"voucher_no": doc.name, "is_cancelled": 0},
+				["account.account_name as account_name", "debit", "credit"],
+			)
+		}
+
+	def test_ledger(self):
+		income = "Receita da Prestação de Serviços – Mercado Interno"  # noqa: RUF001
+		for template, day, values, expected in (
+			# As in the NFS-e: the net amount plus the CBS and the IBS, over 950.
+			(
+				"ISS a Recolher",
+				CHARGED,
+				{},
+				{
+					"Clientes": 1099.75,
+					income: -1000,
+					"(-) ISS 1": 50,
+					"ISS a Recolher": -50,
+					"CBS a Recolher": -98.8,
+					"IBS a Recolher": -0.95,
+				},
+			),
+			(
+				"ISS Retido pelo Cliente",
+				CHARGED,
+				{"br_iss_withheld": 1},
+				{
+					"Clientes": 1049.75,
+					income: -1000,
+					"(-) ISS 1": 50,
+					"CBS a Recolher": -98.8,
+					"IBS a Recolher": -0.95,
+				},
+			),
+			(
+				"ISS a Recolher",
+				TEST,
+				{},
+				{"Clientes": 1000, income: -1000, "(-) ISS 1": 50, "ISS a Recolher": -50},
+			),
+		):
+			with self.subTest(template=template, day=day):
+				doc = self.submit(template, day, **values)
+				self.assertEqual(doc.br_ibs_cbs_base, 950)
+				ledger = self.ledger(doc)
+				self.assertEqual(ledger.keys(), expected.keys())
+				for account, balance in expected.items():
+					self.assertAlmostEqual(ledger[account], balance, 2, account)
+
+	def test_simples_nacional_in_the_regular_regime(self):
+		frappe.db.set_value("Company", self.company, {"br_crt": SIMPLES, "br_ibs_cbs_regular_regime": 1})
+		frappe.clear_document_cache("Company", self.company)
+		doc = self.submit("IBS e CBS")
+		self.assertEqual(doc.grand_total, 1105)
+		self.assertEqual(
+			[(tax.description, tax.rate, tax.tax_amount) for tax in doc.taxes],
+			[("CBS", 10.4, 104), ("IBS", 0.1, 1)],
+		)

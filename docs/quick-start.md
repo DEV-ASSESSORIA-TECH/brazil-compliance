@@ -28,7 +28,7 @@ Crie uma **Empresa** com **País** `Brasil` e os dados abaixo. Com uma empresa r
 
 Salve. No diálogo de endereço, digite o CEP `01310100`, clique em **Buscar CEP**, informe o número `1000` e salve.
 
-O app já escolheu o plano de contas brasileiro, as contas padrão, os modelos de ISS e os feriados nacionais. Veja [empresa](company.md).
+O app já escolheu o plano de contas brasileiro, as contas padrão, os modelos de impostos e os feriados nacionais. Veja [empresa](company.md).
 
 ## 3. Crie o cliente
 

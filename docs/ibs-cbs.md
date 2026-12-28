@@ -1,11 +1,11 @@
 # IBS e CBS na fatura de venda
 
-O app registra a classificação do serviço e calcula a base, as alíquotas e os valores do IBS e da CBS da fatura. O cálculo é informativo e segue o layout da NFS-e nacional.
+O app registra a classificação do serviço e calcula a base, as alíquotas e os valores do IBS e da CBS da fatura, conforme o layout da NFS-e nacional. A partir de 01/03/2027, o [modelo de impostos](#modelo-de-impostos) soma os dois ao total.
 
 <div class="admonition warning" markdown>
-<p class="admonition-title">Os valores não entram no total</p>
+<p class="admonition-title">O cliente paga mais do que o preço do serviço</p>
 
-O IBS e a CBS não são somados ao total da fatura nem lançados na contabilidade, mesmo com a cobrança iniciada.
+No regime regular, o IBS e a CBS são cobrados por fora: um serviço de R$ 1.000,00, com R$ 50,00 de ISS, vira uma fatura de R$ 1.099,75. Sem o modelo de impostos, a fatura mostra os valores, mas o total não os inclui.
 
 </div>
 
@@ -21,21 +21,48 @@ As duas escolhas são do contador. As opções estão na página da [classifica�
 ## Faturar
 
 1. Crie a **Fatura de Venda** com o serviço e salve. A seção **IBS e CBS** é preenchida.
+1. Escolha o [modelo de impostos](#modelo-de-impostos) e salve de novo.
 1. Se esta operação for diferente da do Item, como uma exportação, troque a classificação ou o indicador na fatura e salve de novo.
 
 O valor escolhido na fatura é mantido. O que veio do Item acompanha o Item.
 
 **IBS e CBS São Cobrados** fica desmarcado enquanto o destaque é só um teste; veja os [períodos](ibs-cbs-rates.md#tabela).
 
-## Se aparecer um aviso
+## Somar ao total { #modelo-de-impostos }
 
-Os avisos não impedem o salvamento. Os valores ficam zerados.
+Os três modelos de vendas da empresa nova já têm as linhas da CBS e do IBS. Escolha o modelo pela situação do ISS:
+
+| Situação da fatura                                         | Modelo                    |
+| ---------------------------------------------------------- | ------------------------- |
+| Regime normal ou CRT 2, sem retenção do ISS                | `ISS a Recolher`          |
+| Com retenção do ISS pelo cliente                           | `ISS Retido pelo Cliente` |
+| CRT 1 com **IBS e CBS no Regime Regular**, sem ISS a reter | `IBS e CBS`               |
+| CRT 1 sem essa opção, ou MEI, sem ISS a reter              | Nenhum                    |
+
+As linhas vêm com taxa 0, e o app põe a alíquota ao salvar a fatura:
+
+- **Até 28/02/2027:** a taxa fica em 0, porque o destaque é só um teste.
+- **A partir de 01/03/2027:** a taxa é a da CBS e a do IBS estadual e municipal somados, já com a redução da classificação.
+- **Dentro do DAS:** a taxa fica em 0. Nada é somado ao preço.
+
+![Fatura de R$ 1.000,00 em 01/03/2027: a CBS de R$ 98,80 e o IBS de R$ 0,95 levam o total a R$ 1.099,75](assets/screenshots/invoice-ibs-cbs-taxes.png){ .br-shot width="700" }
+
+Quando o app não sabe a alíquota, mostra um [aviso](#se-aparecer-um-aviso), e uma taxa digitada na linha é mantida.
+
+Orçamentos e pedidos não recebem a alíquota: avise o cliente do valor total. A fatura criada a partir deles é atualizada ao salvar.
+
+Numa empresa já cadastrada, [crie as contas e as linhas](iss-taxes.md#empresas-ja-cadastradas).
+
+## Se aparecer um aviso { #se-aparecer-um-aviso }
+
+Os avisos não impedem o salvamento. Exceto na diferença dos impostos, os valores da seção **IBS e CBS** ficam zerados.
 
 | Aviso                                                                                     | O que fazer                                                                                                    |
 | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | Falta a classificação ou o indicador                                                      | Preencha no Item ou na fatura. Itens com classificações diferentes não têm padrão: escolha na fatura ou separe |
 | A classificação ou o indicador não é aceito na NFS-e, ou a classificação não vale na data | Escolha outro na fatura e corrija o Item                                                                       |
 | A classificação tem alíquotas ou regras próprias                                          | Calcule com o contador: alíquota fixa ou uniforme, diferimento e suspensão                                     |
+| A conta tem um valor nos impostos, mas o IBS e a CBS pedem outro                          | Escolha o [modelo de impostos](#modelo-de-impostos) certo, ou corrija a linha. Confira também a taxa do ISS    |
 | Venda para a administração pública                                                        | Calcule com o contador: há um redutor nas compras governamentais                                               |
 | Falta a receita, a folha ou o anexo do Simples                                            | Informe a [receita e a folha](simples-nacional.md) dos meses citados, ou o anexo no Item                       |
 | A classificação não é permitida no Simples Nacional                                       | Escolha outra com o contador                                                                                   |
@@ -68,6 +95,7 @@ Esses valores já estão no preço: não aumentam o total da nota.
 
 ## Regras
 
+- **Cobrança por fora:** o IBS e a CBS não integram a própria base (LC 214/2025, art. 12, § 2º, I) e são somados ao valor líquido, como no campo `vTotNF` da NFS-e.
 - **Base:** total líquido dos serviços, já sem o desconto incondicional, menos o ISS da fatura (LC 214/2025, art. 12), na moeda da empresa.
 - **Alíquota:** a padrão da data da fatura, com a redução da classificação. Não é arredondada: 0,05% com redução de 30% é 0,035%.
 - **Dentro do DAS:** a base é o total líquido dos serviços, sem descontar o ISS. A alíquota é a parte de cada tributo na [alíquota efetiva](simples-nacional-rules.md) do mês (LC 123/2006, art. 23, § 2º), com duas casas, como na NFS-e. A redução da classificação e o redutor das compras governamentais não se aplicam.
@@ -78,8 +106,10 @@ Esses valores já estão no preço: não aumentam o total da nota.
 - **Regime especial do ISS:** a base não desconta o ISS, porque o app não o calcula.
 - **Devolução:** repete a classificação e as alíquotas da fatura original, com a base dos itens devolvidos.
 - **Fatura duplicada:** usa de novo a classificação do Item.
-- **Mercadorias:** a seção só trata itens com código de tributação nacional.
+- **Mercadorias:** a seção só trata itens com código de tributação nacional. Numa fatura que também tem outros itens, o app não muda a taxa das linhas de imposto.
+- **Arredondamento:** o IBS é uma linha só. O total pode diferir em R$ 0,01 do da NFS-e, que arredonda o estadual e o municipal separados.
+- **Compras:** o crédito do IBS e da CBS das compras não é calculado.
 
 ## Detalhes técnicos
 
-Código em `brazil_compliance/validators/ibs_cbs.py`, no `validate` da Sales Invoice, depois do ISS. Os identificadores estão em [campos customizados](custom-fields.md#sales-invoice). As fórmulas são as dos campos `vBC`, `vReceitaBrutaSN`, `vCBSSN` e `vIBSSN` do Anexo VI da [documentação técnica da NFS-e](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc).
+Código em `brazil_compliance/validators/ibs_cbs.py`. A taxa das linhas de imposto é posta no `before_validate` da Sales Invoice, antes de o ERPNext calcular o total; os demais valores, no `validate`, depois do ISS. As linhas são reconhecidas pela **Conta de CBS a Recolher** e pela **Conta de IBS a Recolher** da Company; sem as contas, nada é somado nem comparado. Os identificadores estão em [campos customizados](custom-fields.md#sales-invoice). As fórmulas são as dos campos `vBC`, `vTotNF`, `vReceitaBrutaSN`, `vCBSSN` e `vIBSSN` do Anexo VI da [documentação técnica da NFS-e](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc).

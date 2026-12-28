@@ -227,7 +227,7 @@
 				"label": "IBS and CBS",
 				"insert_after": "br_iss_amount",
 				"depends_on": "eval:(doc.items || []).some((row) => row.br_national_service)",
-				"description": "Informative: the amounts are not added to the total nor posted to the ledger."
+				"description": "While they are charged, the taxes template adds the CBS and the IBS of the regular regime to the total."
 			}
 		},
 		{

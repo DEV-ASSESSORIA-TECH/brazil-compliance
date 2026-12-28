@@ -24,14 +24,14 @@ O **CRT** e a **Data de Fundação** decidem os cálculos do Simples Nacional: c
 
 Só na criação, e sem trocar a moeda, o plano de contas ou a lista de feriados que você escolher:
 
-| Dado                | Valor                                                                        |
-| ------------------- | ---------------------------------------------------------------------------- |
-| Moeda               | `BRL`                                                                        |
-| Plano de contas     | `Brasileira - Planilha de Contas`                                            |
-| Contas padrão       | [Contas do plano brasileiro](company-defaults.md#contas-padrao)              |
-| Contas de tributos  | [Simples Nacional, IBS e CBS](company-defaults.md#contas-de-tributos)        |
-| Modelos de impostos | [ISS retido, a recolher e retido de terceiros](iss-taxes.md#modelos-prontos) |
-| Lista de feriados   | [Feriados nacionais](company-defaults.md#feriados-nacionais) de cinco anos   |
+| Dado                | Valor                                                                              |
+| ------------------- | ---------------------------------------------------------------------------------- |
+| Moeda               | `BRL`                                                                              |
+| Plano de contas     | `Brasileira - Planilha de Contas`                                                  |
+| Contas padrão       | [Contas do plano brasileiro](company-defaults.md#contas-padrao)                    |
+| Contas de tributos  | [Simples Nacional, IBS e CBS](company-defaults.md#contas-de-tributos)              |
+| Modelos de impostos | [ISS, IBS e CBS nas vendas e ISS retido nas compras](iss-taxes.md#modelos-prontos) |
+| Lista de feriados   | [Feriados nacionais](company-defaults.md#feriados-nacionais) de cinco anos         |
 
 As contas padrão e os modelos de impostos dependem do plano brasileiro. Com [outro plano](company-defaults.md), confira as contas e crie os modelos que faltarem.
 
@@ -39,7 +39,7 @@ Confirme as contas com a contabilidade antes dos primeiros lançamentos. Elas fi
 
 ## Empresa que já existia { #empresas-ja-cadastradas }
 
-O app não troca as contas nem cria os modelos de ISS. Confira as [contas padrão](company-defaults.md#empresas-ja-cadastradas) e os [impostos padrão](iss-taxes.md#empresas-ja-cadastradas).
+O app não troca as contas nem cria os modelos de impostos. Confira as [contas padrão](company-defaults.md#empresas-ja-cadastradas) e os [impostos padrão](iss-taxes.md#empresas-ja-cadastradas).
 
 ## Detalhes técnicos
 

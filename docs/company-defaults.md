@@ -20,6 +20,8 @@ Uma empresa criada com base em outra, ou com empresa controladora, copia o plano
 | Conta de arredondamento     | `Arredondamentos`, criada pelo app                   |
 | Conta de ISS sobre Serviços | `(-) ISS 1`, que passa ao tipo Tax                   |
 | Conta de ISS a Recolher     | `ISS a Recolher`, criada pelo app                    |
+| Conta de CBS a Recolher     | `CBS a Recolher`, criada pelo app                    |
+| Conta de IBS a Recolher     | `IBS a Recolher`, criada pelo app                    |
 
 As contas de baixa e de variação cambial ficam vazias: o ERPNext exige uma conta de despesa para a baixa, e as despesas operacionais do plano brasileiro ficam no grupo de resultado. Defina-as quando precisar.
 
@@ -35,7 +37,7 @@ O app também cria estas contas, todas do tipo Tax, para os tributos que o plano
 | `IBS a Recolher`, `CBS a Recolher`   | `OBRIGAÇÕES DE CURTO PRAZO`   | IBS e CBS das vendas, no regime regular |
 | `IBS a Recuperar`, `CBS a Recuperar` | `CRÉDITOS`                    | Créditos das compras, no regime regular |
 
-Toda empresa nova com o plano brasileiro recebe as mesmas contas, qualquer que seja o CRT, porque o regime pode mudar. O app não lança nada nelas. Veja como [lançar o DAS](simples-nacional.md#lancar-o-das).
+Toda empresa nova com o plano brasileiro recebe as mesmas contas, qualquer que seja o CRT, porque o regime pode mudar. O `CBS a Recolher` e o `IBS a Recolher` recebem os valores das faturas de venda pelos [modelos de impostos](iss-taxes.md); nas demais, o app não lança nada. Veja como [lançar o DAS](simples-nacional.md#lancar-o-das).
 
 ### Empresas já cadastradas
 

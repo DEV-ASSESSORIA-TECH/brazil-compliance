@@ -23,6 +23,8 @@ DEFAULT_ACCOUNTS = {
 	"round_off_account": "Arredondamentos",
 	"br_iss_expense_account": "(-) ISS 1",
 	"br_iss_payable_account": "ISS a Recolher",
+	"br_cbs_payable_account": "CBS a Recolher",
+	"br_ibs_payable_account": "IBS a Recolher",
 }
 # Type the chart leaves empty or, for the cash account, sets as Bank.
 ACCOUNT_TYPES = {"Caixa": "Cash", "(-) ISS 1": "Tax"}
@@ -47,10 +49,14 @@ PURCHASE_TEMPLATE = "Purchase Taxes and Charges Template"
 ERPNEXT_TEMPLATES = "Brazil "
 # The maximum, which the customer withholds when the NFS-e has no rate. The municipality defines the rate.
 ISS_RATE = 5
+# Added to the price. `validators.ibs_cbs` sets the rates in each invoice.
+IBS_CBS = {"CBS a Recolher": 0, "IBS a Recolher": 0}
+DESCRIPTIONS = {"CBS a Recolher": "CBS", "IBS a Recolher": "IBS"}
 # DocType, title: rate by account. None is a default: the right one depends on each transaction.
 TAX_TEMPLATES = {
-	(SALES_TEMPLATE, "ISS Retido pelo Cliente"): {"(-) ISS 1": -ISS_RATE},
-	(SALES_TEMPLATE, "ISS a Recolher"): {"ISS a Recolher": ISS_RATE, "(-) ISS 1": -ISS_RATE},
+	(SALES_TEMPLATE, "ISS Retido pelo Cliente"): {"(-) ISS 1": -ISS_RATE, **IBS_CBS},
+	(SALES_TEMPLATE, "ISS a Recolher"): {"(-) ISS 1": -ISS_RATE, **IBS_CBS, "ISS a Recolher": ISS_RATE},
+	(SALES_TEMPLATE, "IBS e CBS"): IBS_CBS,
 	(PURCHASE_TEMPLATE, "ISS Retido de Terceiros"): {"ISS Retido de Terceiros a Recolher": ISS_RATE},
 }
 
@@ -142,10 +148,13 @@ def create_tax_templates(company: str) -> None:
 			row = {
 				"charge_type": "On Net Total",
 				"account_head": accounts[account_name],
-				"description": account_name,
+				"description": DESCRIPTIONS.get(account_name, account_name),
 				"rate": rate,
 				"cost_center": cost_center,
 			}
+			if account_name in IBS_CBS and "(-) ISS 1" in rates:
+				# The ISS, deducted in the first row, is not in the base (LC 214/2025, art. 12, § 2º, V).
+				row.update(charge_type="On Previous Row Total", row_id=1)
 			if doctype == PURCHASE_TEMPLATE:
 				row.update(category="Total", add_deduct_tax="Deduct")
 			template.append("taxes", row)

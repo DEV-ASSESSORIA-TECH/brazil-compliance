@@ -535,6 +535,18 @@ msgid "ISS Payable Account"
 msgstr "Conta de ISS a Recolher"
 
 #: brazil_compliance/manifests/company.json
+msgid "CBS Payable Account"
+msgstr "Conta de CBS a Recolher"
+
+#: brazil_compliance/manifests/company.json
+msgid "IBS Payable Account"
+msgstr "Conta de IBS a Recolher"
+
+#: brazil_compliance/manifests/company.json
+msgid "The tax row in this account receives the rate of each sales invoice."
+msgstr "A linha de imposto nesta conta recebe a alíquota de cada fatura de venda."
+
+#: brazil_compliance/manifests/company.json
 msgid "Used only to check the ISS of sales invoices."
 msgstr "Usada só para conferir o ISS das faturas de venda."
 
@@ -645,6 +657,10 @@ msgstr "A alíquota do ISS deve ficar entre 0% e {0}%"
 #: brazil_compliance/validators/iss.py
 msgid "Account {0} has {1} in the taxes, but the ISS of this invoice requires {2}. Check the taxes template."
 msgstr "A conta {0} tem {1} nos impostos, mas o ISS desta fatura pede {2}. Confira o modelo de impostos."
+
+#: brazil_compliance/validators/ibs_cbs.py
+msgid "Account {0} has {1} in the taxes, but the IBS and the CBS of this invoice require {2}. Check the taxes template."
+msgstr "A conta {0} tem {1} nos impostos, mas o IBS e a CBS desta fatura pedem {2}. Confira o modelo de impostos."
 
 #: brazil_compliance/brazil/doctype/br_iss_rate/br_iss_rate.json
 msgid "BR ISS Rate"
@@ -871,8 +887,8 @@ msgid "Economic Activities"
 msgstr "Atividades Econômicas"
 
 #. Label of a custom section in Company
-msgid "ISS Accounts"
-msgstr "Contas de ISS"
+msgid "ISS, IBS and CBS Accounts"
+msgstr "Contas de ISS, IBS e CBS"
 
 #. Label of a section in the Brazil sidebar
 msgid "Brazilian Tables"
@@ -1530,8 +1546,8 @@ msgid "IBS and CBS"
 msgstr "IBS e CBS"
 
 #: brazil_compliance/manifests/sales_invoice.json
-msgid "Informative: the amounts are not added to the total nor posted to the ledger."
-msgstr "Informativo: os valores não são somados ao total nem lançados na contabilidade."
+msgid "While they are charged, the taxes template adds the CBS and the IBS of the regular regime to the total."
+msgstr "Enquanto são cobrados, o modelo de impostos soma ao total a CBS e o IBS do regime regular."
 
 #: brazil_compliance/manifests/sales_invoice.json
 msgid "Default Tax Classification"

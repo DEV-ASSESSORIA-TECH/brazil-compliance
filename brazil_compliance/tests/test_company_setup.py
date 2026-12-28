@@ -96,7 +96,8 @@ class TestCompanySetup(IntegrationTestCase):
 
 		# A chart from before the app had these accounts is completed in the subsidiary, not in the parent.
 		for account_name in TAX_ACCOUNTS:
-			frappe.delete_doc("Account", get_account(company, account_name))
+			# The templates of the company use some of them.
+			frappe.delete_doc("Account", get_account(company, account_name), force=True)
 		subsidiary = new_company("Brazil Accounts Subsidiary", "BAS", parent_company=company).insert().name
 		self.assertEqual(self.get_tax_accounts(subsidiary), TAX_ACCOUNTS)
 		self.assertFalse(self.get_tax_accounts(company))
@@ -124,6 +125,7 @@ class TestCompanySetup(IntegrationTestCase):
 		templates = {
 			(SALES_TEMPLATE, "ISS Retido pelo Cliente"): 0,
 			(SALES_TEMPLATE, "ISS a Recolher"): 0,
+			(SALES_TEMPLATE, "IBS e CBS"): 0,
 			(PURCHASE_TEMPLATE, "ISS Retido de Terceiros"): 0,
 		}
 		self.assertEqual(self.get_templates(company), templates)

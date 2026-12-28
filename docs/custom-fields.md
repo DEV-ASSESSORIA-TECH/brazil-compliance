@@ -31,8 +31,10 @@ Valem para todos os cadastros que os têm:
 | `br_secondary_cnaes`        | Table MultiSelect | CNAEs Secundários                 | segunda coluna de Atividades                 |
 | `br_lookup_source`          | Data              | Origem da Consulta                | após `br_lookup_cnpj`; só leitura            |
 | `br_lookup_date`            | Datetime          | Data da Consulta                  | após `br_lookup_source`; só leitura          |
-| `br_iss_expense_account`    | Link (`Account`)  | Conta de ISS sobre Serviços       | aba Contas, seção Contas de ISS              |
+| `br_iss_expense_account`    | Link (`Account`)  | Conta de ISS sobre Serviços       | aba Contas, seção Contas de ISS, IBS e CBS   |
 | `br_iss_payable_account`    | Link (`Account`)  | Conta de ISS a Recolher           | após `br_iss_expense_account`                |
+| `br_cbs_payable_account`    | Link (`Account`)  | Conta de CBS a Recolher           | após `br_iss_payable_account`                |
+| `br_ibs_payable_account`    | Link (`Account`)  | Conta de IBS a Recolher           | após `br_cbs_payable_account`                |
 
 - Os campos aparecem só quando **País** é `Brasil` (`Brazil` na API).
 - Opções de CRT: 1 - Simples Nacional; 2 - Simples Nacional - excesso de sublimite de receita bruta; 3 - Regime Normal; 4 - Simples Nacional - Microempreendedor Individual (MEI).
