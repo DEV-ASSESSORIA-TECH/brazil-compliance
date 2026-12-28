@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.16.0](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/compare/v0.15.0...v0.16.0) (2026-12-28)
+
+
+### Features
+
+* calculate the federal withholdings of service invoices ([6840745](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/6840745612c744318c3787a90005e81b9e459396))
+* calculate the federal withholdings of service invoices ([7d40c20](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/7d40c20cec96b247b9b6cfc2b4fa82178c0b5f75))
+
+
+### Bug Fixes
+
+* address the review of the federal withholdings ([7793cbd](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/7793cbd4eee41383c73c4ea379cf0e42c559d71c))
+* keep the exact withheld amount when only some items have withholdings ([8f758b4](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/8f758b41f1bcc2a6cb7f48b5997e94ea6840d6b4))
+* **manifests:** escape the values of the Brazilian address template ([13bc3a9](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/13bc3a9db772fe560b7a33bf25318d27c1b51f58))
+* **manifests:** escape the values of the Brazilian address template ([c17d202](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/c17d2028807b055ae4ef8713f273220e65f28e72))
+
+
+### Documentation
+
+* remove v0.16.0 from the next versions ([9d76769](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/9d76769c592055b165c6a04ddfd03a517ca8e767))
+* **taxes:** align guides with calculation and API contracts ([a60907c](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/a60907cb1629ecc8bb836111571fc35145cdf915))
+* **taxes:** align guides with calculation and API contracts ([13dcc02](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/13dcc021d32c8a44663c2ec2f13bbdc6bf45517c))
+
 ## [0.15.0](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/compare/v0.14.0...v0.15.0) (2026-12-27)
 
 
