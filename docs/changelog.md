@@ -12,6 +12,10 @@ As faturas de serviço calculam as retenções federais, nas vendas e nas compra
 - **Contas e modelos de impostos na empresa nova:** o plano de contas já vem com as contas dos tributos retidos, e os modelos têm as linhas. [Qual modelo usar](federal-withholdings.md#modelo-de-impostos)
 - **Opção pelo Simples Nacional no cliente:** a busca do CNPJ a preenche, também no fornecedor. [Ver a consulta](lookups.md#buscar-os-dados-de-um-cnpj)
 
+### 🐛 Correções
+
+- **Segurança do endereço formatado:** o modelo de endereço do Brasil mostra como texto qualquer código HTML digitado nos campos, sem executá-lo. [Ver o modelo](address-rules.md#modelo-de-endereco)
+
 ### ⚠️ Ao atualizar
 
 - Rode `bench --site <site> migrate` para criar os campos.
