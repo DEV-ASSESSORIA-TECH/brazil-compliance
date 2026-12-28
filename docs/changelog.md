@@ -2,7 +2,7 @@
 
 O que muda para quem usa o app em cada versão. A lista técnica, gerada a partir dos commits, fica no [CHANGELOG.md](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/blob/main/CHANGELOG.md).
 
-## 0.15.0 - em preparação
+## 0.15.0 - 28/12/2026
 
 A partir de 01/03/2027, a fatura de serviço do regime regular soma o IBS e a CBS ao total e os lança na contabilidade. A do Simples Nacional mostra os dois dentro do DAS.
 
