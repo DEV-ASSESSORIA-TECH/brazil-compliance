@@ -10,11 +10,12 @@ from frappe import _
 from frappe.rate_limiter import rate_limit
 from frappe.utils import get_datetime
 
+from brazil_compliance.core.formats.address import fold, format_cep, normalize_state
+from brazil_compliance.core.formats.phone import format_phone
+from brazil_compliance.core.formats.tax_id import is_valid_cnpj, normalize
 from brazil_compliance.lookups import CACHE_SECONDS, SETTINGS, get_json, run_lookup
 from brazil_compliance.lookups.cep import get_address
-from brazil_compliance.validators.address import fold, format_cep, normalize_state
-from brazil_compliance.validators.phone import accept_found_phone, format_phone
-from brazil_compliance.validators.tax_id import is_valid_cnpj, normalize
+from brazil_compliance.validators.phone import accept_found_phone
 
 # Record key: field, for the DocTypes with a lookup.
 COMMON_FIELDS = {"legal_name": "br_legal_name", "trade_name": "br_trade_name"}

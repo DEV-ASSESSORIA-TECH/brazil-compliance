@@ -8,17 +8,13 @@ import frappe
 from frappe import _
 from frappe.utils import cstr, getdate, now
 
+from brazil_compliance.core.formats.address import UF_BY_IBGE_CODE
+from brazil_compliance.core.taxes.iss import is_valid_rate
 from brazil_compliance.tables.services import SERVICE_DOCTYPE
-from brazil_compliance.validators.address import UF_BY_IBGE_CODE
 
 DOCTYPE = "BR ISS Rate"
 MANUAL = "Manual"
 IMPORTED = "Imported"
-
-# Art. 8, II and art. 8-A of LC 116/2003.
-MAX_RATE = 5
-MIN_RATE = 2
-ITEMS_WITHOUT_MIN_RATE = ("07.02", "07.05", "16.01")
 
 HEADER = [
 	"codigo_ibge",
@@ -57,12 +53,6 @@ def get_iss_rate(municipality: str, national_service: str, on_date) -> float | N
 		.limit(1)
 	).run()
 	return found[0][0] if found else None
-
-
-def is_valid_rate(national_service: str, rate: float) -> bool:
-	"""Between 2% and 5%; three items of LC 116 have no minimum. `national_service` is `010101`."""
-	item = f"{national_service[:2]}.{national_service[2:4]}"
-	return (0 if item in ITEMS_WITHOUT_MIN_RATE else MIN_RATE) <= rate <= MAX_RATE
 
 
 def read_rows(content: str | bytes) -> list[list[str]]:

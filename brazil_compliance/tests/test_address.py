@@ -2,7 +2,7 @@ import frappe
 from frappe.contacts.doctype.address.address import get_address_display
 from frappe.tests import IntegrationTestCase, UnitTestCase
 
-from brazil_compliance.validators.address import (
+from brazil_compliance.core.formats.address import (
 	STATES,
 	format_cep,
 	normalize_ibge_municipality_code,

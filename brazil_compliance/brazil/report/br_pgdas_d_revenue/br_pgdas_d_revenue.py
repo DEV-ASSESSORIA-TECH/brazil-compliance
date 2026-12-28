@@ -6,10 +6,8 @@ import frappe
 from frappe import _
 from frappe.utils import flt, fmt_money
 
+from brazil_compliance.core.taxes.simples import ANNEX_BY_FACTOR, ANNEX_OPTIONS, EXPORT
 from brazil_compliance.simples.months import (
-	ANNEX_BY_FACTOR,
-	ANNEX_OPTIONS,
-	EXPORT,
 	SimplesHistory,
 	check_permission,
 	get_invoiced_revenue,

@@ -4,13 +4,13 @@ import frappe
 from frappe import _
 from frappe.rate_limiter import rate_limit
 
-from brazil_compliance.lookups import get_json, run_lookup
-from brazil_compliance.validators.address import (
+from brazil_compliance.core.formats.address import (
 	fold,
 	format_cep,
 	normalize_ibge_municipality_code,
 	normalize_state,
 )
+from brazil_compliance.lookups import get_json, run_lookup
 
 
 def fetch_opencep(cep: str) -> dict | None:

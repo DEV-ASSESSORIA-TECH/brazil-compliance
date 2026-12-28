@@ -2,6 +2,12 @@
 
 import re
 
+from brazil_compliance.core.taxes.ibs_cbs import (
+	DOMESTIC_REVENUE,
+	NOT_IN_SIMPLES,
+	NOT_REVENUE,
+	STANDARD_RATE,
+)
 from brazil_compliance.tables.catalog import sync_records
 from brazil_compliance.tables.services import read_snapshot
 
@@ -9,9 +15,6 @@ CLASSIFICATION_DOCTYPE = "BR Tax Classification"
 INDICATOR_DOCTYPE = "BR Operation Indicator"
 CODE_PATTERN = re.compile(r"[0-9]{6}")
 # Values of the Select `simples_revenue`, in the order of the official indicator (tpRBSN).
-DOMESTIC_REVENUE = "Domestic Gross Revenue"
-NOT_REVENUE = "Not Gross Revenue"
-NOT_IN_SIMPLES = "Not Allowed in Simples Nacional"
 SIMPLES_REVENUES = (
 	NOT_REVENUE,
 	DOMESTIC_REVENUE,
@@ -21,7 +24,7 @@ SIMPLES_REVENUES = (
 	"Domestic and Export Gross Revenue",
 	NOT_IN_SIMPLES,
 )
-RATE_TYPES = ("Fixed Rate", "Standard Rate", "No Rate", "National Uniform", "Sector Uniform")
+RATE_TYPES = ("Fixed Rate", STANDARD_RATE, "No Rate", "National Uniform", "Sector Uniform")
 
 
 def read_classifications() -> dict:

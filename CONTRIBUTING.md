@@ -66,7 +66,7 @@ Garantido pelo pre-commit:
 ## Testes
 
 - Testes que usam o banco estendem `frappe.tests.IntegrationTestCase`; lógica pura usa `frappe.tests.UnitTestCase`.
-- Os scripts do repositório (`scripts/`) têm testes em `tests/`, com `unittest` e sem Frappe.
+- Os scripts do repositório (`scripts/`) e as regras de `brazil_compliance/core/` têm testes em `tests/`, com `unittest` e sem Frappe.
 - Toda mudança de comportamento em Python vem com teste.
 - Para rodar:
 

@@ -1,14 +1,13 @@
-"""Simples Nacional month by month: gross revenue, RBT12, factor R, effective rates and limits.
+"""Simples Nacional month by month: gross revenue and payroll of a company, and the rates they give.
 
 The revenue comes from the submitted sales invoices of every establishment with the same CNPJ root, or
-from `BR Simples Nacional Month`, which also has the payroll. CGSN Resolution 140/2018: the rules for
-months until 2026 and from 2027 are different, see `get_window`.
+from `BR Simples Nacional Month`, which also has the payroll. The rules are in `core/taxes/simples.py`.
 """
 
 import datetime
 from collections import defaultdict
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import replace
 
 import frappe
 from frappe import _
@@ -16,12 +15,30 @@ from frappe.query_builder import Case
 from frappe.query_builder.functions import Coalesce, Min, Sum
 from frappe.utils import cint, flt, getdate
 
-from brazil_compliance.simples.situation import ME_EPP, situation_from_crt
-from brazil_compliance.tables.simples import EffectiveRate, get_effective_rate
+from brazil_compliance.core.formats.tax_id import get_cnpj_root
+from brazil_compliance.core.taxes import simples
+from brazil_compliance.core.taxes.simples import (
+	ANNEX_BY_FACTOR,
+	DOMESTIC,
+	EXPORT,
+	MARKETS,
+	ME_EPP,
+	NEW_RULES,
+	START_RATE,
+	WITHHOLDING_LAG,
+	Calculation,
+	EffectiveRate,
+	Month,
+	RateProblem,
+	add_months,
+	count_months,
+	get_months,
+	situation_from_crt,
+	uses_start_rate,
+)
+from brazil_compliance.tables.simples import get_tables
 
 DOCTYPE = "BR Simples Nacional Month"
-# First day of the rules of CGSN Resolutions 190 and 196/2026.
-NEW_RULES = datetime.date(2027, 1, 1)
 
 # Values of the Select `month`.
 MONTHS = (
@@ -39,33 +56,7 @@ MONTHS = (
 	"December",
 )
 
-# Values of the Select `br_simples_annex` of Item. Goods are always Anexo I.
-ANNEX_III, ANNEX_IV, ANNEX_BY_FACTOR = "Anexo III", "Anexo IV", "Anexo III ou V (Fator R)"
-ANNEX_OPTIONS = (ANNEX_III, ANNEX_IV, ANNEX_BY_FACTOR)
-FACTOR_LIMIT = 0.28
-
-DOMESTIC, EXPORT = "domestic", "export"
-MARKETS = (DOMESTIC, EXPORT)
 EXPORT_OF_SERVICE = "Exportação de Serviço"
-
-SUBLIMIT, LIMIT = 3_600_000, 4_800_000
-START_RATE = 2
-"""ISS withheld in the first months of activity, in percent."""
-
-
-def add_months(month: datetime.date, count: int) -> datetime.date:
-	"""First day of the month `count` months after `month`."""
-	index = month.year * 12 + month.month - 1 + count
-	return datetime.date(index // 12, index % 12 + 1, 1)
-
-
-def get_months(first: datetime.date, last: datetime.date) -> list[datetime.date]:
-	return [add_months(first, i) for i in range(count_months(first, last))]
-
-
-def count_months(first: datetime.date, last: datetime.date) -> int:
-	"""Months from `first` to `last`, both included; zero or less when `last` comes first."""
-	return (last.year - first.year) * 12 + last.month - first.month + 1
 
 
 def to_month(value) -> datetime.date:
@@ -81,62 +72,6 @@ def get_period(month: str | None, year: int | str | None) -> datetime.date:
 
 def format_month(month: datetime.date) -> str:
 	return f"{month.month:02d}/{month.year}"
-
-
-def get_window(month: datetime.date, start: datetime.date | None, lag: int | None = None):
-	"""Months whose revenue decides the rate of `month`, and the factor that makes them 12 months.
-
-	Until 2026, the 12 months before it; from 2027, the 12 months before the previous month. In the
-	first year of activity (`start`), the average of the months since then. Arts. 21 and 22.
-	"""
-	lag = lag or (2 if month >= NEW_RULES else 1)
-	last = add_months(month, -lag)
-	if start and count_months(start, month) < 12 + lag:
-		if lag == 1 and month == start:
-			last = month
-		months = get_months(start, last)
-		return months, 12 / len(months) if months else 0
-	return get_months(add_months(last, -11), last), 1
-
-
-@dataclass
-class Month:
-	month: datetime.date
-	domestic: float = 0
-	export: float = 0
-	payroll: float | None = None
-	"""None when it was not informed."""
-	informed: bool = False
-	"""The revenue was typed, and replaces the one of the invoices."""
-	recorded: bool = False
-	"""Has a `BR Simples Nacional Month`, even without the payroll."""
-	missing: bool = False
-	"""Before the first invoice, and the revenue was not informed."""
-
-	@property
-	def revenue(self) -> float:
-		return self.domestic + self.export
-
-
-@dataclass
-class Calculation:
-	month: datetime.date
-	rbt12: dict[str, float]
-	factor_r: float | None
-	"""None while there is payroll or revenue to inform."""
-	missing_revenue: list[datetime.date] = field(default_factory=list)
-	missing_payroll: list[datetime.date] = field(default_factory=list)
-
-	def get_rate(self, annex: str, market: str = DOMESTIC) -> EffectiveRate | None:
-		return get_effective_rate(annex, self.rbt12[market], self.month)
-
-	def resolve_annex(self, option: str | None) -> str | None:
-		"""`III`, `IV` or `V` for a value of `br_simples_annex`; None when it is not known."""
-		if option == ANNEX_BY_FACTOR:
-			if self.factor_r is None:
-				return None
-			return "III" if self.factor_r >= FACTOR_LIMIT - 1e-9 else "V"
-		return {ANNEX_III: "III", ANNEX_IV: "IV"}.get(option)
 
 
 class SimplesHistory:
@@ -177,7 +112,6 @@ class SimplesHistory:
 			)
 		}
 		first_known = self.first_invoice or to_month(None)
-		carried = dict.fromkeys(MARKETS, 0)
 		for month, data in self.months.items():
 			record = records.get(month)
 			data.recorded = bool(record)
@@ -187,36 +121,18 @@ class SimplesHistory:
 			data.missing = (
 				not data.informed and month < first_known and not (self.start and month < self.start)
 			)
-			for market in MARKETS:
-				if data.informed:
+			if data.informed:
+				for market in MARKETS:
 					setattr(data, market, flt(record.get(f"{market}_revenue")))
-					carried[market] = 0
-					continue
-				# Returns above the revenue of the month reduce the next ones (art. 17).
-				value = flt(getattr(data, market) + carried[market], 2)
-				setattr(data, market, max(value, 0))
-				carried[market] = min(value, 0)
+		simples.carry_returns(self.months.values())
 
 	def calculate(self, month: datetime.date, lag: int | None = None) -> Calculation | None:
 		"""None before the start of activity."""
-		if self.start and month < self.start:
+		calculation = simples.calculate_month(self.months, month, self.start, get_tables(month), lag)
+		if not calculation:
 			return None
-		window, factor = get_window(month, self.start, lag)
-		months = [self.months[item] for item in window]
-		missing_payroll = [data.month for data in months if data.payroll is None]
-		missing_revenue = [data.month for data in months if data.missing]
-		payroll = sum(data.payroll or 0 for data in months)
-		revenue = sum(data.revenue for data in months)
-		return Calculation(
-			month=month,
-			rbt12={
-				market: flt(sum(getattr(data, market) for data in months) * factor, 2) for market in MARKETS
-			},
-			factor_r=None
-			if missing_payroll or missing_revenue
-			else get_factor_r(payroll, revenue, has_months=bool(months)),
-			missing_revenue=missing_revenue,
-			missing_payroll=missing_payroll,
+		return replace(
+			calculation, rbt12={market: flt(value, 2) for market, value in calculation.rbt12.items()}
 		)
 
 	def get_year(self, month: datetime.date, market: str) -> float:
@@ -226,22 +142,7 @@ class SimplesHistory:
 
 	def get_limits(self, year: int) -> tuple[float, float]:
 		"""Sublimit and limit of a year, in proportion to the months of activity in the first one."""
-		months = 13 - self.start.month if self.start and self.start.year == year else 12
-		return SUBLIMIT / 12 * months, LIMIT / 12 * months
-
-
-def get_factor_r(payroll: float, revenue: float, has_months: bool = True) -> float:
-	"""Payroll divided by revenue, with the values that art. 26 gives when one of them is zero."""
-	if not has_months:
-		return FACTOR_LIMIT
-	if payroll > 0 and revenue > 0:
-		return payroll / revenue
-	return FACTOR_LIMIT if payroll > 0 else 0.01
-
-
-def get_cnpj_root(tax_id: str | None) -> str | None:
-	digits = "".join(char for char in (tax_id or "").upper() if char.isalnum())
-	return digits[:8] if len(digits) == 14 else None
+		return simples.get_limits(self.start, year)
 
 
 def get_establishments(company: str) -> list[str]:
@@ -409,11 +310,9 @@ def get_withholding_rate(company: str, annexes: Iterable[str | None], on_date) -
 	if message := get_currency_message(get_establishments(company)):
 		return 0, message
 	history = SimplesHistory(company, month, month)
-	if history.start:
-		age = count_months(history.start, month)
-		if age == 1 or (age == 2 and month >= NEW_RULES):
-			return START_RATE, None
-	rate, reason = find_rate(history, annexes, month, lag=2)
+	if uses_start_rate(history.start, month):
+		return START_RATE, None
+	rate, reason = find_rate(history, annexes, month, WITHHOLDING_LAG)
 	return flt(rate.iss, 2) if rate else 0, reason
 
 
@@ -438,22 +337,24 @@ def find_rate(
 ) -> tuple[EffectiveRate | None, str | None]:
 	"""Effective rate of the services of an invoice, or why it is not known."""
 	calculation = history.calculate(month, lag)
-	if not calculation:
-		return None, _("the invoice is before the Date of Establishment of the company")
-	options = set(annexes)
-	if None in options or "" in options:
-		return None, _("a service has no Simples Nacional annex in its item")
-	if calculation.missing_revenue:
-		return None, _("the revenue of {0} is not informed").format(join_months(calculation.missing_revenue))
-	if ANNEX_BY_FACTOR in options and calculation.missing_payroll:
-		return None, _("the payroll of {0} is not informed").format(join_months(calculation.missing_payroll))
-	resolved = {calculation.resolve_annex(option) for option in options}
-	if len(resolved) != 1:
-		return None, _("the services have different Simples Nacional annexes")
-	rate = calculation.get_rate(resolved.pop())
-	if not rate:
-		return None, _("there is no Simples Nacional table for this date")
-	return rate, None
+	rate, problem = simples.find_rate(calculation, set(annexes))
+	return rate, get_reason(problem, calculation) if problem else None
+
+
+def get_reason(problem: RateProblem, calculation: Calculation | None) -> str:
+	match problem:
+		case RateProblem.BEFORE_START:
+			return _("the invoice is before the Date of Establishment of the company")
+		case RateProblem.NO_ANNEX:
+			return _("a service has no Simples Nacional annex in its item")
+		case RateProblem.MISSING_REVENUE:
+			return _("the revenue of {0} is not informed").format(join_months(calculation.missing_revenue))
+		case RateProblem.MISSING_PAYROLL:
+			return _("the payroll of {0} is not informed").format(join_months(calculation.missing_payroll))
+		case RateProblem.DIFFERENT_ANNEXES:
+			return _("the services have different Simples Nacional annexes")
+		case RateProblem.NO_TABLE:
+			return _("there is no Simples Nacional table for this date")
 
 
 def uses_factor_r() -> bool:

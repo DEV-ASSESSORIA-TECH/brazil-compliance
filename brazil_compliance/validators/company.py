@@ -3,9 +3,11 @@
 import frappe
 from frappe import _
 
-from brazil_compliance.simples.situation import NOT_OPTED, SIMPLES_NACIONAL, situation_from_crt
+from brazil_compliance.core.taxes.simples import NOT_OPTED, situation_from_crt
 from brazil_compliance.validators.address import validate_ibge_municipality_code
 
+# Value of the Select `br_tax_regime`.
+SIMPLES_NACIONAL = "Simples Nacional"
 TAX_ACCOUNTS = (
 	"br_iss_expense_account",
 	"br_iss_payable_account",

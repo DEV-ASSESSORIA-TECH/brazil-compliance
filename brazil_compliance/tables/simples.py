@@ -1,44 +1,22 @@
-"""Simples Nacional tables (Anexos I to V) and the effective rates they give.
+"""Simples Nacional tables (Anexos I to V) in the packaged snapshot.
 
-The rates are calculated from the packaged snapshot; `BR Simples Nacional Table` shows it in the desk.
+The calculations read the snapshot; `BR Simples Nacional Table` shows it in the desk.
 """
 
 import json
-from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
 import frappe
 from frappe.utils import cstr, getdate
 
+from brazil_compliance.core.taxes.simples import ANNEXES, BRACKETS, EffectiveRate, calculate_effective_rate
+
 DOCTYPE = "BR Simples Nacional Table"
 SNAPSHOT_PATH = Path(__file__).parents[1] / "data" / "simples_nacional_tables.json"
 
-ANNEXES = ("I", "II", "III", "IV", "V")
-BRACKETS = 6
-# Paid out of the Simples Nacional above the sublimit, which is the end of the 5th bracket.
-SUBLIMIT_TAXES = ("ICMS", "ISS", "IBS")
+TAXES = ("ICMS", "ISS", "IBS")
 TAXES = ("IRPJ", "CSLL", "COFINS", "PIS", "CBS", "CPP", "IPI", "ICMS", "ISS", "IBS")
-
-
-@dataclass(frozen=True)
-class EffectiveRate:
-	"""Rates in percent, without rounding."""
-
-	annex: str
-	bracket: int
-	nominal_rate: float
-	taxes: dict[str, float]
-	"""Effective rate of each tax."""
-
-	@property
-	def rate(self) -> float:
-		"""(RBT12 x nominal rate - deduction) / RBT12, plus the taxes that follow the 5th bracket."""
-		return sum(self.taxes.values())
-
-	@property
-	def iss(self) -> float:
-		return self.taxes.get("ISS", 0)
 
 
 @cache
@@ -71,45 +49,15 @@ def get_table(annex: str, on_date) -> dict | None:
 	return None
 
 
+def get_tables(on_date) -> dict[str, dict]:
+	"""Table of each annex in force on `on_date`."""
+	return {annex: table for annex in ANNEXES if (table := get_table(annex, on_date))}
+
+
 def get_effective_rate(annex: str, rbt12: float, on_date) -> EffectiveRate | None:
-	"""Effective rate for the gross revenue of 12 months; None without a table on `on_date`.
-
-	CGSN Resolution 140/2018, art. 21. Above the sublimit, ICMS, ISS and IBS follow the 5th bracket.
-	"""
+	"""Effective rate for the gross revenue of 12 months; None without a table on `on_date`."""
 	table = get_table(annex, on_date)
-	if not table:
-		return None
-	rbt12 = max(rbt12, 1)
-	brackets = table["brackets"]
-	number = next((i for i, bracket in enumerate(brackets) if rbt12 <= bracket["up_to"]), BRACKETS - 1)
-	bracket = brackets[number]
-	rate = calculate_rate(bracket, rbt12)
-	taxes = {tax: rate * share / 100 for tax, share in bracket["shares"].items()}
-	if number == BRACKETS - 1:
-		fifth = brackets[number - 1]
-		fifth_rate = calculate_rate(fifth, rbt12)
-		taxes |= {
-			tax: fifth_rate * share / 100 for tax, share in fifth["shares"].items() if tax in SUBLIMIT_TAXES
-		}
-		if "ISS" in taxes:
-			taxes["ISS"] = min(taxes["ISS"], table["max_iss_rate"])
-	else:
-		limit_iss(taxes, table["max_iss_rate"])
-	return EffectiveRate(annex, number + 1, bracket["rate"], taxes)
-
-
-def calculate_rate(bracket: dict, rbt12: float) -> float:
-	return (rbt12 * bracket["rate"] / 100 - bracket["deduction"]) / rbt12 * 100
-
-
-def limit_iss(taxes: dict[str, float], maximum: float) -> None:
-	"""What passes the maximum of the ISS goes to the other taxes, in proportion."""
-	excess = taxes.get("ISS", 0) - maximum
-	if excess <= 0:
-		return
-	others = sum(rate for tax, rate in taxes.items() if tax != "ISS")
-	for tax in taxes:
-		taxes[tax] = maximum if tax == "ISS" else taxes[tax] * (1 + excess / others)
+	return calculate_effective_rate(table, rbt12) if table else None
 
 
 def get_name(table: dict) -> str:

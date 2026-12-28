@@ -6,8 +6,8 @@ from pathlib import Path
 import frappe
 from frappe.query_builder import Case
 
+from brazil_compliance.core.formats.address import UF_BY_IBGE_CODE, normalize_ibge_municipality_code
 from brazil_compliance.tables.catalog import sync_records
-from brazil_compliance.validators.address import UF_BY_IBGE_CODE, normalize_ibge_municipality_code
 
 DOCTYPE = "BR Municipality"
 SNAPSHOT_PATH = Path(__file__).parents[1] / "data" / "ibge_municipalities.json"

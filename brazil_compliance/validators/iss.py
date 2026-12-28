@@ -4,9 +4,18 @@ import frappe
 from frappe import _
 from frappe.utils import flt, fmt_money, nowdate
 
+from brazil_compliance.core.taxes import calculate_amount
+from brazil_compliance.core.taxes.iss import (
+	MAX_RATE,
+	WithholdingProblem,
+	get_account_amounts,
+	get_withholding_problem,
+	has_rate_in_invoice,
+	is_due_by_rate,
+)
+from brazil_compliance.core.taxes.simples import ME_EPP, situation_from_crt
 from brazil_compliance.simples.months import get_withholding_rate
-from brazil_compliance.simples.situation import ME_EPP, MEI, situation_from_crt
-from brazil_compliance.tables.iss_rates import MAX_RATE, get_iss_rate
+from brazil_compliance.tables.iss_rates import get_iss_rate
 from brazil_compliance.tables.services import format_service
 
 # Values of the Select `br_iss_taxation`.
@@ -184,16 +193,17 @@ def validate_withholding(doc, company, situation, taxable: bool) -> None:
 	"""The cases in which the NFS-e refuses withholding."""
 	if not doc.br_iss_withheld:
 		return
-	if not taxable:
-		reason = _("the taxation of the ISS is {0}").format(frappe.bold(_(doc.br_iss_taxation)))
-	elif situation and situation.option == MEI:
-		reason = _("{0} is a MEI").format(frappe.bold(doc.company))
-	elif company.get("br_special_tax_regime"):
-		reason = _("{0} has the special tax regime {1}").format(
-			frappe.bold(doc.company), frappe.bold(_(company.br_special_tax_regime))
-		)
-	else:
-		return
+	match get_withholding_problem(taxable, situation, bool(company.get("br_special_tax_regime"))):
+		case None:
+			return
+		case WithholdingProblem.NOT_TAXABLE:
+			reason = _("the taxation of the ISS is {0}").format(frappe.bold(_(doc.br_iss_taxation)))
+		case WithholdingProblem.MEI:
+			reason = _("{0} is a MEI").format(frappe.bold(doc.company))
+		case WithholdingProblem.SPECIAL_REGIME:
+			reason = _("{0} has the special tax regime {1}").format(
+				frappe.bold(doc.company), frappe.bold(_(company.br_special_tax_regime))
+			)
 	frappe.throw(_("The ISS cannot be withheld: {0}").format(reason), title=_("Invalid ISS Withholding"))
 
 
@@ -247,10 +257,10 @@ def get_address_municipality(address: str | None) -> str | None:
 def set_amounts(doc, company, situation, services: list[str], taxable: bool, warnings: list[str]) -> None:
 	"""Rate, base and amount of the ISS, and warnings about what is missing or differs from the taxes."""
 	in_simples = bool(situation and situation.iss_in_simples)
-	# A special regime has its own way to calculate the ISS.
-	due_by_rate = taxable and len(services) == 1 and not company.get("br_special_tax_regime")
+	has_special_regime = bool(company.get("br_special_tax_regime"))
+	due_by_rate = len(services) == 1 and is_due_by_rate(taxable, has_special_regime)
 	rate_is_known = True
-	if due_by_rate and (not in_simples or doc.br_iss_withheld):
+	if due_by_rate and has_rate_in_invoice(in_simples, bool(doc.br_iss_withheld)):
 		rate_is_known = set_rate(doc, services[0], in_simples, warnings)
 	else:
 		doc.br_iss_rate = doc.br_iss_rate_from_table = 0
@@ -259,14 +269,15 @@ def set_amounts(doc, company, situation, services: list[str], taxable: bool, war
 	doc.flags.br_iss_is_unknown = not rate_is_known
 
 	if situation and rate_is_known and not doc.br_iss_suspension:
-		if len(services) == 1 and not company.get("br_special_tax_regime"):
+		if len(services) == 1 and not has_special_regime:
 			compare_with_taxes(doc, company, in_simples, warnings)
 
 
 def set_base_and_amount(doc, has_base: bool) -> None:
 	base = sum(flt(row.base_net_amount) for row in doc.items if row.get("br_national_service"))
 	doc.br_iss_base = flt(base, doc.precision("br_iss_base")) if has_base else 0
-	doc.br_iss_amount = flt(doc.br_iss_base * flt(doc.br_iss_rate) / 100, doc.precision("br_iss_amount"))
+	amount = calculate_amount(doc.br_iss_base, flt(doc.br_iss_rate))
+	doc.br_iss_amount = flt(amount, doc.precision("br_iss_amount"))
 
 
 def set_rate(doc, service: str, in_simples: bool, warnings: list[str]) -> bool:
@@ -326,11 +337,8 @@ def clear_previous_rate(doc) -> None:
 
 def compare_with_taxes(doc, company, in_simples: bool, warnings: list[str]) -> None:
 	"""Warn when the taxes in the ISS accounts of the Company differ from the ISS calculated."""
-	amount = flt(doc.br_iss_amount)
-	expected = {
-		"br_iss_expense_account": -amount,
-		"br_iss_payable_account": 0 if in_simples or doc.br_iss_withheld else amount,
-	}
+	expense, payable = get_account_amounts(flt(doc.br_iss_amount), in_simples, bool(doc.br_iss_withheld))
+	expected = {"br_iss_expense_account": expense, "br_iss_payable_account": payable}
 	message = _(
 		"Account {0} has {1} in the taxes, but the ISS of this invoice requires {2}. Check the taxes template."
 	)

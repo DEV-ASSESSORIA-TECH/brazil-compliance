@@ -4,7 +4,7 @@ import frappe
 from erpbrasil.base.fiscal import ie
 from frappe.tests import IntegrationTestCase, UnitTestCase
 
-from brazil_compliance.validators.address import STATES
+from brazil_compliance.core.formats.address import STATES
 from brazil_compliance.validators.state_registration import (
 	TAXPAYER_INDICATORS,
 	get_state_registration_state,
