@@ -24,13 +24,13 @@ A seção **ISS** aparece quando a empresa é do Brasil e um item tem código de
 
 ## O que você pode mudar
 
-| Campo                   | O que o app faz                                                                                         | Quando mudar                                                          |
-| ----------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Tributação do ISS       | Começa como `Tributável`                                                                                | Imunidade, exportação de serviço ou não incidência                    |
-| Município da Prestação  | Usa o do endereço do cliente nos serviços devidos no local da prestação; nos demais, o da empresa       | O serviço foi prestado em outro lugar                                 |
-| ISS Suspenso por        | Fica vazio                                                                                              | Há decisão judicial ou processo administrativo                        |
-| ISS Retido pelo Cliente | Fica desmarcado                                                                                         | A lei do município manda o cliente reter                              |
-| Alíquota do ISS         | Usa a do município ou, no CRT 1 com retenção, o [ISS efetivo](simples-nacional.md#iss-retido-na-fatura) | A alíquota digitada vale enquanto o município e o serviço não mudarem |
+| Campo                   | O que o app faz                                                                                         | Quando mudar                                                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Tributação do ISS       | Começa como `Tributável`                                                                                | Imunidade, exportação de serviço ou não incidência                                                                              |
+| Município da Prestação  | Usa o do endereço do cliente nos serviços devidos no local da prestação; nos demais, o da empresa       | O serviço foi prestado em outro lugar                                                                                           |
+| ISS Suspenso por        | Fica vazio                                                                                              | Há decisão judicial ou processo administrativo                                                                                  |
+| ISS Retido pelo Cliente | Fica desmarcado                                                                                         | A lei do município manda o cliente reter                                                                                        |
+| Alíquota do ISS         | Usa a do município ou, no CRT 1 com retenção, o [ISS efetivo](simples-nacional.md#iss-retido-na-fatura) | Corrija o [cadastro](iss-rates.md); [sem alíquota ou no Simples](iss-calculation.md#municipio-e-aliquota), siga a regra própria |
 
 **ISS Devido em**, a base e o valor são calculados. Veja [como o app calcula](iss-calculation.md).
 

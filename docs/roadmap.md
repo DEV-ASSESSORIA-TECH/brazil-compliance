@@ -13,15 +13,13 @@ A coluna Dependências cita outras funcionalidades deste roadmap ou de outro pro
 
 ## Próximas versões
 
-Ordem prevista das entregas. O release-please define o número da versão pelos commits; veja [automação](automation.md). As versões publicadas estão no [changelog](changelog.md).
+Versões ainda não publicadas, em ordem prevista de entrega. O release-please define o número da versão pelos commits; veja [automação](automation.md). As versões publicadas ficam apenas no [changelog](changelog.md).
 
-| Versão  | Funcionalidades                                                                                           |
-| ------- | --------------------------------------------------------------------------------------------------------- |
-| v0.14.0 | IBS e CBS: tabelas de classificação e de alíquotas, campos no Item e na fatura                            |
-| v0.15.0 | IBS e CBS do Simples Nacional na fatura, contas do Simples Nacional, contas e lançamentos do IBS e da CBS |
-| v0.16.0 | Retenções federais em serviços e contas dos tributos retidos                                              |
-| v0.17.0 | Total aproximado de tributos                                                                              |
-| v0.18.0 | Tomador estrangeiro e tabela de países                                                                    |
+| Versão                  | Funcionalidades                                              |
+| ----------------------- | ------------------------------------------------------------ |
+| v0.16.0 (em preparação) | Retenções federais em serviços e contas dos tributos retidos |
+| v0.17.0                 | Total aproximado de tributos                                 |
+| v0.18.0                 | Tomador estrangeiro e tabela de países                       |
 
 ## Cadastro
 
@@ -91,6 +89,7 @@ Ordem prevista das entregas. O release-please define o número da versão pelos 
 | --------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Regras do ISS e configuração com os modelos de impostos nativos | Completo   | —                                                                                                  | Documenta o ISS por regime e a configuração com modelos de impostos nativos para cada situação de retenção. Veja [regras do ISS](iss-rules.md) e [configurar os impostos](iss-taxes.md).                                                                            |
 | Alíquota de ISS por município e serviço                         | Completo   | Municípios IBGE, lista nacional de serviços da NFS-e                                               | As alíquotas são importadas do CSV oficial de um estado, só dos municípios escolhidos, ou cadastradas à mão, com validade. No regime normal, a fatura usa a alíquota do município e do serviço na data; sem cadastro, avisa. Veja [alíquotas de ISS](iss-rates.md). |
+| Alíquota cadastrada de ISS somente leitura na fatura            | Pendente   | Alíquota de ISS por município e serviço                                                            | No regime normal ou CRT 2, a alíquota vigente para município, serviço e data fica somente leitura, com link para consultar o cadastro e editá-lo conforme as permissões do usuário. Sem alíquota ou no Simples, mantém as regras próprias.                          |
 | Município de prestação do serviço                               | Completo   | Municípios IBGE, lista nacional de serviços da NFS-e                                               | A fatura de serviço registra o município da prestação, com padrão pelo serviço e pelos endereços da empresa e do cliente, e calcula o município em que o ISS é devido. Veja [ISS na fatura](iss.md#na-fatura-de-venda).                                             |
 | Tributação, exigibilidade e retenção do ISS                     | Completo   | —                                                                                                  | A fatura informa se o serviço é tributável, imune, exportação ou não incidência, se a exigibilidade está suspensa e se o ISS é retido, e recusa a retenção que a NFS-e não aceita. Veja [ISS na fatura](iss.md#na-fatura-de-venda).                                 |
 | Conferência do ISS com os impostos da fatura                    | Completo   | Alíquota de ISS por município e serviço                                                            | Com as contas de ISS na Company, a fatura avisa quando os impostos não batem com o ISS calculado. Veja [conferência](iss-calculation.md#conferencia-dos-impostos).                                                                                                  |

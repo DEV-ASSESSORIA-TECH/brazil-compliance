@@ -5,7 +5,7 @@ Os [campos customizados](custom-fields.md) são declarados em JSON, em `brazil_c
 <div class="admonition tip" markdown>
 <p class="admonition-title">Em resumo</p>
 
-A instalação e todo `bench migrate` aplicam os manifestos deste app. Não há comando extra para rodar depois de atualizar o app.
+A instalação e todo `bench migrate` aplicam os manifestos deste app. Não é preciso aplicar os manifestos por outro comando.
 
 </div>
 
@@ -30,6 +30,10 @@ Cada aplicação:
 Violações, um site que não converge ou um erro do Frappe interrompem o comando. O MariaDB confirma alterações de schema no momento em que as executa, então o rollback não desfaz campos já criados. Veja [solução de problemas](troubleshooting.md#bench-migrate-falha-no-brazil_compliance).
 
 </div>
+
+## Atualizar o app e as tabelas
+
+Depois de atualizar os arquivos do app, execute `bench --site <site> migrate` em cada site e reinicie os processos web e os workers do Bench para renovar as tabelas mantidas em cache na memória.
 
 ## Comandos
 

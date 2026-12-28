@@ -25,6 +25,6 @@ Para atualizar os dados:
 
 1. Obtenha uma nova referência pela API oficial e atualize o snapshot, mantendo os códigos como texto de 7 dígitos.
 1. Atualize `snapshot_version`, `reference_date` e a contagem esperada nos testes.
-1. Execute `bench --site <site> migrate` em cada site.
+1. Siga o [procedimento de atualização](provisioning.md#atualizar-o-app-e-as-tabelas).
 
 A migração aplica a nova versão do arquivo em todos os sites. O snapshot e a data de referência permanecem no controle de versão do repositório.

@@ -28,7 +28,7 @@ As validações também rodam ao gravar pela API e pela importação de dados: o
 
 ## Razão social
 
-`get_legal_name` devolve a razão social ou, quando `br_legal_name` está vazio, o nome nativo. O valor é o do cadastro no momento da leitura: mudar a razão social muda a reimpressão de faturas antigas.
+`get_legal_name` devolve a razão social ou, quando `br_legal_name` está vazio, o nome nativo. Retorna `None` se o cadastro não existir e lança `ValueError` para DocTypes diferentes de Company, Customer e Supplier. O valor é o do cadastro no momento da leitura: mudar a razão social muda a reimpressão de faturas antigas.
 
 Num modelo de impressão Jinja:
 
@@ -45,11 +45,11 @@ from brazil_compliance.api import get_legal_name
 get_legal_name("Supplier", invoice.supplier)
 ```
 
-`get_amount_in_words(valor, "BRL")` também está disponível no Jinja e devolve o valor em reais por extenso, quando a impressão é em português.
+`get_amount_in_words(valor, "BRL")` também está disponível no Jinja e devolve o valor em reais por extenso quando a impressão é em português; retorna `None` para outra moeda ou outro idioma.
 
 ## Situação no Simples Nacional
 
-Informa a opção e se os tributos federais e o ISS são pagos no DAS, conforme a [tabela por CRT](tax-regime.md#situacao-no-simples-nacional). Retorna `None` quando a Company não tem CRT.
+Informa a opção e se os tributos federais e o ISS são pagos no DAS, conforme a [tabela por CRT](tax-regime.md#situacao-no-simples-nacional). Retorna `None` quando a Company não existe ou o CRT está vazio ou não é reconhecido.
 
 ```python
 from brazil_compliance.api import get_simples_nacional_situation
@@ -60,7 +60,7 @@ situation = get_simples_nacional_situation("Minha Empresa")
 
 ## Código do indicador de contribuinte
 
-Converte o valor gravado no [código dos documentos fiscais](state-registration.md#indicador-de-contribuinte).
+Converte o valor gravado no [código dos documentos fiscais](state-registration.md#indicador-de-contribuinte). Retorna `None` para um valor vazio ou não reconhecido.
 
 ```python
 from brazil_compliance.api import get_taxpayer_indicator_code
@@ -80,7 +80,7 @@ get_iss_rate("3550308", "010101", "2026-12-23")
 
 ## Alíquotas do Simples Nacional
 
-`get_calculation` devolve a RBT12 e o Fator R do mês da data, ou `None` antes do início de atividade. `get_rate` devolve as alíquotas efetivas de um anexo, em porcentagem.
+`get_calculation` devolve a RBT12 e o Fator R do mês da data, ou `None` antes do início de atividade. Lança `frappe.ValidationError` se alguma empresa da raiz de CNPJ não usa BRL. `calculation.get_rate` devolve as alíquotas efetivas de um anexo, em porcentagem, ou `None` se não houver tabela para o anexo na data.
 
 ```python
 from brazil_compliance.api import get_calculation
@@ -95,9 +95,9 @@ rate.taxes  # a parte de cada tributo
 
 Confira antes `calculation.missing_revenue` e `calculation.missing_payroll`, os meses sem receita ou folha informada: com eles, o Fator R é `None`, e sem a receita a RBT12 está incompleta.
 
-Para um anexo, uma RBT12 e uma data quaisquer, use `get_effective_rate("III", 600000, "2027-03-10")`.
+Para um anexo, uma RBT12 e uma data quaisquer, use `get_effective_rate("III", 600000, "2027-03-10")`; retorna `None` se não houver tabela para o anexo na data.
 
-Para as alíquotas que a NFS-e informa, com duas casas, use `get_document_rates`. O segundo valor é o motivo, quando faltam dados.
+Para as alíquotas que a NFS-e informa, com duas casas, use `get_document_rates`. Retorna `(alíquotas, None)` no sucesso ou `({}, motivo)` quando não é possível calcular, inclusive se alguma empresa da raiz não usa BRL. O motivo é texto traduzido para exibição, não um código estável para decisões da integração.
 
 ```python
 from brazil_compliance.api import get_document_rates

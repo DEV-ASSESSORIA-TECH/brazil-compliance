@@ -52,7 +52,7 @@ Na raiz ficam só os arquivos que o Frappe exige e `api.py`.
 
 O `core/` não importa o Frappe nem as outras pastas do app, e um teste garante isso. Ele recebe valores e datas e devolve o resultado:
 
-- **Sem arredondar:** quem chama arredonda, com a configuração do site.
+- **Arredondamento:** quem chama arredonda, com a configuração do site. O core só remove ruído de representação binária nas somas de centavos das devoluções e na comparação do mínimo das contribuições retidas.
 - **Sem mensagens:** o motivo de não calcular é um código, que quem chama traduz.
 - **Sem ler dados:** quem chama busca no banco e nas tabelas o que o cálculo precisa.
 

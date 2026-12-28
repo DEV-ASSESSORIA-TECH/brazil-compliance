@@ -43,7 +43,7 @@ Planilhas da [documentação técnica da NFS-e](https://www.gov.br/nfse/pt-br/bi
 
 1. Baixe as planilhas e gere `national_services.json` e `nbs.json` com os mesmos campos, atualizando `snapshot_version` e `reference_date`.
 1. Atualize as contagens nos testes e nesta página.
-1. Execute `bench --site <site> migrate` em cada site.
+1. Siga o [procedimento de atualização](provisioning.md#atualizar-o-app-e-as-tabelas).
 
 Um Item que usa um código removido da tabela só volta a ser salvo depois que o código é trocado.
 
