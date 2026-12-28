@@ -8,10 +8,9 @@ from frappe.desk.doctype.notification_log.notification_log import make_notificat
 from frappe.utils import fmt_money, getdate
 from frappe.utils.user import get_users_with_role
 
+from brazil_compliance.core.taxes.simples import EXPORT, MARKETS, get_level
 from brazil_compliance.simples.months import (
 	DOCTYPE,
-	EXPORT,
-	MARKETS,
 	MONTHS,
 	SimplesHistory,
 	get_currency_message,
@@ -21,16 +20,6 @@ from brazil_compliance.simples.months import (
 )
 
 RECIPIENTS = "Accounts Manager"
-NEAR = 0.8
-EXCESS = 1.2
-
-
-def get_level(revenue: float, sublimit: float, limit: float) -> int:
-	"""0 below 80% of the sublimit; then 1 near it, 2 above it, 3 more than 20% above it, 4 above the
-	limit and 5 more than 20% above the limit."""
-	return sum(
-		revenue > value for value in (sublimit * NEAR, sublimit, sublimit * EXCESS, limit, limit * EXCESS)
-	)
 
 
 def get_title(level: int) -> str:

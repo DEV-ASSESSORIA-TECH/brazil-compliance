@@ -4,7 +4,7 @@ import frappe
 from frappe import _
 from frappe.utils import get_link_to_form, getdate
 
-from brazil_compliance.validators.tax_id import is_valid_cnpj, normalize
+from brazil_compliance.core.formats.tax_id import is_valid_cnpj, normalize
 
 HEAD_OFFICE = "Matriz"
 BRANCH = "Filial"

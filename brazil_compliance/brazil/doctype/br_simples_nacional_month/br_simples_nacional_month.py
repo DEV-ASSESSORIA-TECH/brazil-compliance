@@ -5,21 +5,17 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, flt, get_link_to_form, getdate
 
+from brazil_compliance.core.taxes.simples import DOMESTIC, EXPORT, add_months, get_months, get_window
 from brazil_compliance.simples.alerts import get_alerts
 from brazil_compliance.simples.months import (
-	DOMESTIC,
-	EXPORT,
 	MONTHS,
 	SimplesHistory,
-	add_months,
 	can_read_payroll,
 	check_permission,
 	format_month,
 	get_establishments,
 	get_missing_messages,
-	get_months,
 	get_period,
-	get_window,
 	is_in_simples,
 	to_month,
 	uses_factor_r,

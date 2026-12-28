@@ -2,8 +2,8 @@ import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, getdate, today
 
+from brazil_compliance.core.formats.tax_id import CNPJ_WEIGHTS, check_digit, format_tax_id
 from brazil_compliance.validators.cnpj_registration import FIELDS, search_head_offices
-from brazil_compliance.validators.tax_id import CNPJ_WEIGHTS, check_digit, format_tax_id
 
 ROOT, OTHER_ROOT = "9ZTESTE1", "9ZTESTE2"
 

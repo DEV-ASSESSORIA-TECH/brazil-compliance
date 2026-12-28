@@ -2,8 +2,8 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
+from brazil_compliance.core.formats.address import UF_BY_IBGE_CODE, normalize_ibge_municipality_code
 from brazil_compliance.tables.municipalities import get_title
-from brazil_compliance.validators.address import UF_BY_IBGE_CODE, normalize_ibge_municipality_code
 
 
 class BRMunicipality(Document):

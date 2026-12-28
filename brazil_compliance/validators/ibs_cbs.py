@@ -1,6 +1,6 @@
 """IBS and CBS of sales invoices of services: classification, base, rates and amounts.
 
-The base and the rates follow the NFS-e layout. While the taxes are charged, the ones of the regular regime
+The rules are in `core/taxes/ibs_cbs.py`. While the taxes are charged, the ones of the regular regime
 are added to the total by the rows of the native template, whose rates are set here.
 """
 
@@ -8,23 +8,26 @@ import frappe
 from frappe import _
 from frappe.utils import flt, formatdate, getdate
 
+from brazil_compliance.core.taxes import calculate_amount
+from brazil_compliance.core.taxes.ibs_cbs import (
+	FIRST_DATE,
+	Classification,
+	Problem,
+	Regime,
+	get_problem,
+	get_regimes,
+	get_regular_base,
+)
+from brazil_compliance.core.taxes.ibs_cbs import get_regular_rates as calculate_regular_rates
+from brazil_compliance.core.taxes.simples import situation_from_crt
 from brazil_compliance.simples.months import get_document_rates
-from brazil_compliance.simples.situation import ME_EPP, NOT_OPTED, situation_from_crt
 from brazil_compliance.tables.ibs_cbs_rates import get_ibs_cbs_rates
-from brazil_compliance.tables.tax_classification import DOMESTIC_REVENUE, NOT_IN_SIMPLES, NOT_REVENUE
 from brazil_compliance.validators.iss import (
 	compare_accounts,
 	get_final_date,
 	get_services,
 	load_taxes_template,
 )
-
-# Before 2027 the base also excludes PIS and COFINS, which the invoice does not have.
-FIRST_DATE = getdate("2027-01-01")
-# Full and reduced taxation. The other taxed operations have rates or rules of their own.
-CALCULATED_CST = ("000", "200")
-# How a company pays each tax.
-REGULAR, IN_SIMPLES = "regular", "simples"
 
 # Field of the invoice and of its rows -> field with the default of the invoice.
 DEFAULTS = {
@@ -184,7 +187,8 @@ def get_rates(
 	situation = situation_from_crt(company.get("br_crt"))
 	if day < FIRST_DATE or not situation:
 		return None, None, []
-	cbs_regime, ibs_regime = get_regimes(company, situation, standard)
+	opted_for_regular = bool(company.get("br_ibs_cbs_regular_regime"))
+	cbs_regime, ibs_regime = get_regimes(situation, opted_for_regular, standard)
 	# `validate_iss` warns about services that need separate invoices.
 	if not ibs_regime or many_services:
 		return None, None, []
@@ -200,86 +204,100 @@ def get_rates(
 				)
 			],
 		)
-	if reason := get_problem(doc, classification, standard, day):
-		return None, None, [both.format(reason)]
+	values = get_classification_values(classification)
+	indicator_in_nfse = bool(
+		standard and frappe.get_cached_doc("BR Operation Indicator", doc.br_operation_indicator).nfse
+	)
+	if problem := get_problem(standard, values, indicator_in_nfse, day):
+		return None, None, [both.format(get_reason(problem, doc, day))]
 
 	regular = simples = None
 	warnings = []
 	mixed = cbs_regime != ibs_regime
-	if ibs_regime == REGULAR:
-		regular, reason = get_regular_rates(doc, classification, standard, has_cbs=cbs_regime == REGULAR)
+	if ibs_regime == Regime.REGULAR:
+		regular, reason = get_regular_rates(doc, values, standard, day, has_cbs=cbs_regime == Regime.REGULAR)
 		if reason:
 			warnings.append((_("The IBS was not calculated: {0}.") if mixed else both).format(reason))
-	if with_simples and cbs_regime == IN_SIMPLES:
-		simples, reason = get_simples_rates(doc, classification, day, has_ibs=ibs_regime == IN_SIMPLES)
+	if with_simples and cbs_regime == Regime.IN_SIMPLES:
+		simples, reason = get_simples_rates(doc, values, day, has_ibs=ibs_regime == Regime.IN_SIMPLES)
 		if reason:
 			warnings.append((_("The CBS was not calculated: {0}.") if mixed else both).format(reason))
 	return regular, simples, warnings
 
 
-def get_regimes(company, situation, standard) -> tuple[str | None, str | None]:
-	"""How the company pays the CBS and the IBS; None when it does not have to highlight them."""
-	if situation.option == NOT_OPTED:
-		return REGULAR, REGULAR
-	if situation.option != ME_EPP:
-		return None, None
-	if company.get("br_ibs_cbs_regular_regime"):
-		return REGULAR, REGULAR
-	# Without rates for the date it is not known, and the caller warns.
-	if standard and not standard.simples_highlight:
-		return None, None
-	# Above the sublimit only the IBS leaves the Simples Nacional.
-	return IN_SIMPLES, IN_SIMPLES if situation.iss_in_simples else REGULAR
+def get_classification_values(classification) -> Classification | None:
+	"""What the calculation needs from a `BR Tax Classification`."""
+	if not classification:
+		return None
+	return Classification(
+		cst=classification.cst,
+		nfse=bool(classification.nfse),
+		requires_taxation=bool(classification.requires_taxation),
+		rate_type=classification.rate_type,
+		ibs_reduction=flt(classification.ibs_reduction),
+		cbs_reduction=flt(classification.cbs_reduction),
+		simples_revenue=classification.simples_revenue,
+		valid_from=getdate(classification.valid_from),
+		valid_to=getdate(classification.valid_to) if classification.valid_to else None,
+	)
 
 
-def get_problem(doc, classification, standard, day) -> str | None:
-	"""Why nothing can be calculated, in any regime."""
-	if not standard:
-		return _("there are no rates for {0}").format(formatdate(day))
-	if not classification.nfse:
-		return _("the classification {0} is not accepted in the NFS-e").format(classification.name)
-	if not frappe.get_cached_doc("BR Operation Indicator", doc.br_operation_indicator).nfse:
-		return _("the operation indicator {0} is not accepted in the NFS-e").format(
-			doc.br_operation_indicator
-		)
-	if not is_valid_on(classification, day):
-		return _("the classification {0} is not valid on {1}").format(classification.name, formatdate(day))
-	return None
+def get_reason(problem: Problem, doc, day) -> str:
+	classification = doc.br_tax_classification
+	match problem:
+		case Problem.NO_RATES:
+			return _("there are no rates for {0}").format(formatdate(day))
+		case Problem.CLASSIFICATION_NOT_IN_NFSE:
+			return _("the classification {0} is not accepted in the NFS-e").format(classification)
+		case Problem.INDICATOR_NOT_IN_NFSE:
+			return _("the operation indicator {0} is not accepted in the NFS-e").format(
+				doc.br_operation_indicator
+			)
+		case Problem.CLASSIFICATION_NOT_VALID:
+			return _("the classification {0} is not valid on {1}").format(classification, formatdate(day))
+		case Problem.OWN_RULES:
+			return _("the classification {0} has its own rates or rules").format(classification)
+		case Problem.PUBLIC_ADMINISTRATION:
+			return _("sales to the public administration have reduced rates")
+		case Problem.UNKNOWN_ISS:
+			return _("the ISS, which is not part of the base, is unknown")
+		case Problem.NOT_IN_SIMPLES:
+			return _("the classification {0} is not allowed in Simples Nacional").format(classification)
 
 
 def get_regular_rates(
-	doc, classification, standard, has_cbs: bool
+	doc, classification: Classification, standard, day, has_cbs: bool
 ) -> tuple[dict[str, float] | None, str | None]:
-	"""Standard rates with the reduction of the classification, or why they do not apply."""
-	if not classification.requires_taxation:
-		return None, None
-	if classification.cst not in CALCULATED_CST or classification.rate_type != "Standard Rate":
-		return None, _("the classification {0} has its own rates or rules").format(classification.name)
-	if doc.customer and frappe.db.get_value("Customer", doc.customer, "br_public_administration"):
-		return None, _("sales to the public administration have reduced rates")
-	if doc.flags.br_iss_is_unknown:
-		return None, _("the ISS, which is not part of the base, is unknown")
-	ibs_factor, cbs_factor = (
-		1 - flt(classification.get(field)) / 100 for field in ("ibs_reduction", "cbs_reduction")
+	"""Rates of the regular regime by field, or why they are not known."""
+	public_administration = doc.customer and frappe.db.get_value(
+		"Customer", doc.customer, "br_public_administration"
 	)
+	rates, problem = calculate_regular_rates(
+		classification,
+		standard,
+		has_cbs,
+		to_public_administration=bool(public_administration),
+		iss_is_known=not doc.flags.br_iss_is_unknown,
+	)
+	if not rates:
+		return None, get_reason(problem, doc, day) if problem else None
 	return {
-		"br_cbs_rate": flt(standard.cbs_rate * cbs_factor, 6) if has_cbs else 0,
-		"br_ibs_state_rate": flt(standard.ibs_state_rate * ibs_factor, 6),
-		"br_ibs_municipal_rate": flt(standard.ibs_municipal_rate * ibs_factor, 6),
+		"br_cbs_rate": flt(rates.cbs, 6),
+		"br_ibs_state_rate": flt(rates.ibs_state, 6),
+		"br_ibs_municipal_rate": flt(rates.ibs_municipal, 6),
 	}, None
 
 
-def get_simples_rates(doc, classification, day, has_ibs: bool) -> tuple[dict[str, float] | None, str | None]:
+def get_simples_rates(
+	doc, classification: Classification, day, has_ibs: bool
+) -> tuple[dict[str, float] | None, str | None]:
 	"""Effective rates of the DAS. The reductions of the classification and of the sales to the public
 	administration do not apply (LC 214/2025, art. 472)."""
-	revenue = classification.simples_revenue
-	if revenue == NOT_IN_SIMPLES:
-		return None, _("the classification {0} is not allowed in Simples Nacional").format(
-			classification.name
-		)
-	if revenue == NOT_REVENUE:
+	if not classification.allowed_in_simples:
+		return None, get_reason(Problem.NOT_IN_SIMPLES, doc, day)
+	if not classification.is_simples_revenue:
 		return None, None
-	if revenue != DOMESTIC_REVENUE:
+	if not classification.has_simples_rates:
 		return {}, None
 	annexes = {row.get("br_simples_annex") for row in doc.items if row.get("br_national_service")}
 	rates, reason = get_document_rates(doc.company, annexes, day)
@@ -291,20 +309,14 @@ def get_simples_rates(doc, classification, day, has_ibs: bool) -> tuple[dict[str
 	}, None
 
 
-def is_valid_on(classification, day) -> bool:
-	return getdate(classification.valid_from) <= day and (
-		not classification.valid_to or day <= getdate(classification.valid_to)
-	)
-
-
 def set_amounts(doc, has_base: bool, has_revenue: bool) -> None:
 	"""In the company currency. The base is the net total of the services without the ISS; the gross revenue
 	of the Simples Nacional includes it."""
 	services = sum(flt(row.base_net_amount) for row in doc.items if row.get("br_national_service"))
-	base = services - flt(doc.get("br_iss_amount"))
+	base = get_regular_base(services, flt(doc.get("br_iss_amount")))
 	doc.br_ibs_cbs_base = flt(base, doc.precision("br_ibs_cbs_base")) if has_base else 0
 	doc.br_simples_revenue = flt(services, doc.precision("br_simples_revenue")) if has_revenue else 0
 	for fields, value in ((AMOUNTS, doc.br_ibs_cbs_base), (SIMPLES_AMOUNTS, doc.br_simples_revenue)):
 		for rate_field, amount_field in fields.items():
-			amount = value * flt(doc.get(rate_field)) / 100
+			amount = calculate_amount(value, flt(doc.get(rate_field)))
 			doc.set(amount_field, flt(amount, doc.precision(amount_field)))

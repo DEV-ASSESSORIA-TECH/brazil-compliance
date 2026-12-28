@@ -4,17 +4,13 @@ import frappe
 from frappe import _
 from frappe.utils import cint
 
+from brazil_compliance.core.taxes.simples import DOMESTIC, EXPORT, Calculation, add_months, get_months
 from brazil_compliance.simples.months import (
-	DOMESTIC,
-	EXPORT,
-	Calculation,
 	SimplesHistory,
-	add_months,
 	can_read_payroll,
 	check_permission,
 	format_month,
 	get_missing_messages,
-	get_months,
 	get_period,
 	uses_factor_r,
 )

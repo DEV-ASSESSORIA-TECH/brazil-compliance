@@ -5,7 +5,7 @@ from erpbrasil.base.fiscal import ie
 from frappe import _
 from frappe.contacts.doctype.address.address import get_default_address
 
-from brazil_compliance.validators.address import (
+from brazil_compliance.core.formats.address import (
 	UF_BY_IBGE_CODE,
 	normalize_ibge_municipality_code,
 	normalize_state,

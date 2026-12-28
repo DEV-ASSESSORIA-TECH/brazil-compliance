@@ -3,7 +3,8 @@
 import frappe
 from frappe import _
 
-from brazil_compliance.validators.tax_id import get_country, is_valid_cnpj
+from brazil_compliance.core.formats.tax_id import is_valid_cnpj
+from brazil_compliance.validators.tax_id import get_country
 
 
 def warn_missing_legal_name(doc, method=None):

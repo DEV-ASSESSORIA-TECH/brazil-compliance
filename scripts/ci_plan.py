@@ -48,6 +48,8 @@ FILES = {
 PREFIXES = (
 	(".github/workflows/", ALL),
 	(".github/", {"linters"}),
+	# Its tests run without Frappe, with the ones of the scripts.
+	("brazil_compliance/core/", {"linters", "package", "scripts", "server"}),
 	("brazil_compliance/", {"linters", "package", "server"}),
 	("docs/", {"docs"}),
 	("tests/docs/", {"linters", "docs"}),

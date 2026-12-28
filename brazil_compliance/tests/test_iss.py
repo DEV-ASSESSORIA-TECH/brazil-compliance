@@ -7,7 +7,8 @@ from frappe.utils import formatdate
 
 from brazil_compliance.brazil.doctype.br_iss_rate.br_iss_rate import get_label
 from brazil_compliance.brazil.doctype.br_iss_rate_import import br_iss_rate_import
-from brazil_compliance.tables.iss_rates import HEADER, get_iss_rate, get_state, is_valid_rate, read_rows
+from brazil_compliance.core.taxes.iss import is_valid_rate
+from brazil_compliance.tables.iss_rates import HEADER, get_iss_rate, get_state, read_rows
 from brazil_compliance.tables.services import format_service
 from brazil_compliance.validators import iss
 

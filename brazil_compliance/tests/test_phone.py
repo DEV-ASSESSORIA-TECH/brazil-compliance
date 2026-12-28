@@ -1,7 +1,7 @@
 import frappe
 from frappe.tests import IntegrationTestCase, UnitTestCase
 
-from brazil_compliance.validators.phone import format_phone
+from brazil_compliance.core.formats.phone import format_phone
 
 MOBILE = "+55 11 98765-4321"
 LANDLINE = "+55 11 3000-0000"

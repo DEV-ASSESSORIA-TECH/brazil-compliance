@@ -26,4 +26,4 @@ A fatura não é salva com **ISS Retido pelo Cliente** nos casos em que a NFS-e 
 
 ## Detalhes técnicos
 
-Código em `brazil_compliance/validators/iss.py`.
+Regras em `brazil_compliance/core/taxes/iss.py`; leitura e gravação da fatura em `brazil_compliance/validators/iss.py`.

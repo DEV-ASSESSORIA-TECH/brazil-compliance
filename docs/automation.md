@@ -12,21 +12,22 @@ O job Validation plan (`scripts/ci_plan.py`) compara o commit com a base e liga 
 | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | `docs/`, Markdown na raiz, `zensical.toml`, `requirements/docs.txt`                                  | Documentation (o `README.md` também: Package)           |
 | `brazil_compliance/`, `pyproject.toml`                                                               | Linters, Package e os dois jobs de servidor             |
+| `brazil_compliance/core/`                                                                            | Os mesmos e Repository scripts                          |
 | `requirements/server.txt`                                                                            | Os dois jobs de servidor                                |
 | `scripts/` e `tests/`                                                                                | Linters, Repository scripts e o job que o script atende |
 | `.github/workflows/`, `scripts/ci_plan.py`, `.pre-commit-config.yaml` ou um arquivo não classificado | Todos                                                   |
 
 Execuções agendadas e manuais, um push cuja base não está no histórico (depois de um force push, por exemplo) e um push sem nenhum commit aprovado antes rodam todos os jobs. O pull request do release-please que só altera a versão, o manifesto de release e o `CHANGELOG.md` não roda nenhum dos demais jobs. O push na `main` depois do merge confere o pacote antes da publicação e pula os testes de servidor, se nada além da versão mudou no código desde o último commit aprovado.
 
-| Job                | O que verifica                                                                                                   |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| Linters            | `pre-commit`: ruff, ruff-format e verificações de JSON, TOML e YAML.                                             |
-| Repository scripts | Testes dos scripts em `scripts/`, sem Frappe.                                                                    |
-| Package            | Constrói o wheel e o sdist e confere versão, licença, dependências, manifestos e traduções empacotados.          |
-| Documentation      | Formatação Markdown, links e âncoras locais e o build do site com links estritos.                                |
-| Server / embedded  | Instala o app num site novo com o frappe-provisioning só como dependência Python e roda todos os testes.         |
-| Server / app       | O mesmo, com o frappe-provisioning também instalado como app; o `bench provisioning plan` não pode ter escritas. |
-| Required checks    | Exige sucesso dos jobs que o plano ligou e que os demais tenham sido pulados.                                    |
+| Job                | O que verifica                                                                                                       |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| Linters            | `pre-commit`: ruff, ruff-format e verificações de JSON, TOML e YAML.                                                 |
+| Repository scripts | Testes dos scripts e das regras de `brazil_compliance/core/`, sem Frappe; recusa a importação do Frappe nessa pasta. |
+| Package            | Constrói o wheel e o sdist e confere versão, licença, dependências, manifestos e traduções empacotados.              |
+| Documentation      | Formatação Markdown, links e âncoras locais e o build do site com links estritos.                                    |
+| Server / embedded  | Instala o app num site novo com o frappe-provisioning só como dependência Python e roda todos os testes.             |
+| Server / app       | O mesmo, com o frappe-provisioning também instalado como app; o `bench provisioning plan` não pode ter escritas.     |
+| Required checks    | Exige sucesso dos jobs que o plano ligou e que os demais tenham sido pulados.                                        |
 
 Os jobs de servidor usam as versões de [compatibilidade](compatibility.md). A execução semanal usa a ponta das branches `version-16` do Frappe e do ERPNext. O CI também confere o relatório JUnit: erros, falhas, relatório ausente ou nenhum teste executado reprovam o job mesmo quando o comando retorna 0.
 

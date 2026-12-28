@@ -1,6 +1,6 @@
 from frappe.tests import UnitTestCase
 
-from brazil_compliance.validators.tax_id import (
+from brazil_compliance.core.formats.tax_id import (
 	format_tax_id,
 	is_valid_cnpj,
 	is_valid_cpf,

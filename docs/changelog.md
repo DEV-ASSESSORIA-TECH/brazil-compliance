@@ -4,7 +4,7 @@ O que muda para quem usa o app em cada versão. A lista técnica, gerada a parti
 
 ## 0.16.0 - em preparação
 
-O código foi reorganizado em pastas. Nada muda nas telas nem nos cálculos.
+O código foi reorganizado em pastas, com as regras e os cálculos separados do Frappe. Nada muda nas telas nem nos cálculos.
 
 ### ⚠️ Ao atualizar
 

@@ -4,30 +4,17 @@ The rates are read from the packaged snapshot; `BR IBS CBS Rate` shows it in the
 """
 
 import re
-from dataclasses import dataclass
 from datetime import date, timedelta
 from functools import cache
 
 from frappe.utils import getdate
 
+from brazil_compliance.core.taxes.ibs_cbs import IbsCbsRates
 from brazil_compliance.tables.catalog import sync_records
 from brazil_compliance.tables.services import read_snapshot
 
 DOCTYPE = "BR IBS CBS Rate"
 RATE_FIELDS = ("cbs_rate", "ibs_state_rate", "ibs_municipal_rate")
-
-
-@dataclass(frozen=True)
-class IbsCbsRates:
-	"""Standard rates in percent, before the reduction of the tax classification."""
-
-	cbs_rate: float
-	ibs_state_rate: float
-	ibs_municipal_rate: float
-	charged: bool
-	"""False while the highlight in the documents is only a test."""
-	simples_highlight: bool
-	"""Whether Simples Nacional companies out of the regular regime must highlight the taxes."""
 
 
 @cache

@@ -10,21 +10,18 @@ from brazil_compliance.brazil.doctype.br_simples_nacional_month.br_simples_nacio
 )
 from brazil_compliance.brazil.report.br_pgdas_d_revenue import br_pgdas_d_revenue
 from brazil_compliance.brazil.report.br_simples_nacional_revenue import br_simples_nacional_revenue
-from brazil_compliance.simples import alerts as simples_alerts
-from brazil_compliance.simples import months as simples_months
-from brazil_compliance.simples.months import (
+from brazil_compliance.core.taxes.simples import (
 	ANNEX_BY_FACTOR,
 	ANNEX_III,
 	ANNEX_IV,
-	MONTHS,
-	SimplesHistory,
 	add_months,
-	get_document_rates,
 	get_factor_r,
 	get_months,
 	get_window,
-	get_withholding_rate,
 )
+from brazil_compliance.simples import alerts as simples_alerts
+from brazil_compliance.simples import months as simples_months
+from brazil_compliance.simples.months import MONTHS, SimplesHistory, get_document_rates, get_withholding_rate
 from brazil_compliance.tables.simples import DOCTYPE as TABLE
 from brazil_compliance.tables.simples import get_effective_rate, get_table, read_snapshot, sync_simples_tables
 from brazil_compliance.tests.test_iss import SANTOS, SOFTWARE

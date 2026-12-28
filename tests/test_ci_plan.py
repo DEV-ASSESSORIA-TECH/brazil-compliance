@@ -20,6 +20,7 @@ class TestGroups(TestCase):
 			"CONTRIBUTING.md": {"docs"},
 			"README.md": {"docs", "package"},
 			"brazil_compliance/validators/address.py": {"linters", "package", "server"},
+			"brazil_compliance/core/taxes/iss.py": {"linters", "package", "scripts", "server"},
 			"brazil_compliance/manifests/company.json": {"linters", "package", "server"},
 			"tests/test_scripts.py": {"linters", "scripts"},
 			"tests/docs/test_links.py": {"linters", "docs"},
