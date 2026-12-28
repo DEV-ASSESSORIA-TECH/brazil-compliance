@@ -56,7 +56,7 @@ O envio não usa token, porque o repositório é público e a organização o di
 
 ## Releases
 
-1. Mensagens em [Conventional Commits](https://www.conventionalcommits.org/) alimentam um PR de release mantido pelo release-please, com a próxima versão e o `CHANGELOG.md` técnico.
+1. Mensagens em [Conventional Commits](https://www.conventionalcommits.org/) alimentam um PR de release mantido pelo release-please, com a próxima versão e o `CHANGELOG.md` técnico. Cada push na `main` o atualiza, para que o CI dele teste o código atual.
 1. O job Validation plan recusa o PR enquanto o [changelog](changelog.md) não tiver a seção da versão, com texto. A data não é exigida.
 1. O job Upgrade testa a [atualização](#teste-de-atualizacao) a partir da última versão. Espere a aprovação dele antes do merge: o CI da `main` não o repete.
 1. O merge desse PR dispara o CI na `main`.
