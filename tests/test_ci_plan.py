@@ -1,9 +1,22 @@
+import json
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import patch
 
-from scripts.ci_plan import ALL, GROUPS, RELEASE_BRANCH, check_results, groups_for, make_plan
+from scripts import ci_plan
+from scripts.ci_plan import (
+	ALL,
+	GROUPS,
+	RELEASE_BRANCH,
+	check_results,
+	find_server_run,
+	get_fingerprint,
+	groups_for,
+	make_plan,
+	reuse_server_tests,
+)
 
 REPOSITORY = "owner/brazil-compliance"
 RELEASE = {
@@ -26,7 +39,8 @@ class TestGroups(TestCase):
 			"tests/docs/test_links.py": {"linters", "docs"},
 			"scripts/release_notes.py": {"linters", "scripts"},
 			"scripts/check_package.py": {"linters", "scripts", "package"},
-			"requirements/server.txt": {"server"},
+			"requirements/server.txt": {"server", "upgrade"},
+			"scripts/check_upgrade.py": {"linters", "scripts", "upgrade"},
 			".github/ISSUE_TEMPLATE/bug_report.yml": {"linters"},
 			".github/workflows/ci.yml": ALL,
 			"scripts/ci_plan.py": ALL,
@@ -108,7 +122,7 @@ class TestPlan(TestCase):
 			"pull_request", head_ref=head_ref, head_repository=head_repository, repository=REPOSITORY
 		)
 
-	def test_release_pull_request_runs_nothing(self):
+	def test_release_pull_request_runs_only_the_upgrade(self):
 		plan = self.release(
 			{
 				"brazil_compliance/__init__.py": '__version__ = "0.2.0"\n',
@@ -116,7 +130,7 @@ class TestPlan(TestCase):
 				"CHANGELOG.md": "# Changelog\n\n## 0.2.0\n",
 			}
 		)
-		self.assertEqual(self.runs(plan), set())
+		self.assertEqual(self.runs(plan), {"upgrade"})
 
 	def test_merged_release_skips_the_server_tests(self):
 		self.repo.commit(RELEASE)
@@ -137,7 +151,7 @@ class TestPlan(TestCase):
 
 	def test_release_branch_with_code_runs_normally(self):
 		plan = self.release({"brazil_compliance/__init__.py": '__version__ = "0.2.0"\nimport os\n'})
-		self.assertEqual(self.runs(plan), {"linters", "package", "server"})
+		self.assertEqual(self.runs(plan), {"linters", "package", "server", "upgrade"})
 
 	def test_release_files_from_another_branch_run_normally(self):
 		files = {"brazil_compliance/__init__.py": '__version__ = "0.2.0"\n'}
@@ -147,6 +161,73 @@ class TestPlan(TestCase):
 		files = {"brazil_compliance/__init__.py": '__version__ = "0.2.0"\n'}
 		plan = self.release(files, head_repository="someone/brazil-compliance")
 		self.assertEqual(self.runs(plan), {"linters", "package", "server"})
+
+	def test_upgrade_runs_before_the_merge(self):
+		self.repo.git("checkout", "-q", "-b", "feature")
+		self.repo.commit({"scripts/check_upgrade.py": "pass\n"})
+		self.assertEqual(self.runs(self.plan("pull_request")), {"linters", "scripts", "upgrade"})
+		self.assertEqual(self.runs(self.plan()), {"linters", "scripts"})
+
+
+class TestServerReuse(TestCase):
+	def setUp(self):
+		self.repo = Repository(self.enterContext(TemporaryDirectory()))
+		self.base = self.repo.commit({"pyproject.toml": "[project]\n", "docs/index.md": "# Index\n"})
+
+	def test_fingerprint_follows_only_the_files_of_the_group(self):
+		first = get_fingerprint("server", self.repo.directory)
+		self.repo.commit({"docs/index.md": "# Changed\n"})
+		self.assertEqual(get_fingerprint("server", self.repo.directory), first)
+		self.repo.commit({"pyproject.toml": "[build]\n"})
+		self.assertNotEqual(get_fingerprint("server", self.repo.directory), first)
+
+	def find(self, *answers):
+		with patch.object(ci_plan.subprocess, "check_output", side_effect=answers):
+			return find_server_run("abc", REPOSITORY)
+
+	def artifacts(self, *runs, expired=False, head=1):
+		return json.dumps(
+			{
+				"artifacts": [
+					{
+						"expired": expired,
+						"workflow_run": {"id": run, "repository_id": 1, "head_repository_id": head},
+					}
+					for run in runs
+				]
+			}
+		)
+
+	def test_run_with_every_mode(self):
+		found = self.artifacts(7, 8)
+		self.assertEqual(self.find(found, self.artifacts(8, 9)), 8)
+		for other in (
+			self.artifacts(9),
+			self.artifacts(),
+			self.artifacts(8, expired=True),
+			self.artifacts(8, head=2),
+			"not json",
+			"{}",
+			subprocess.CalledProcessError(1, "gh"),
+		):
+			with self.subTest(other):
+				self.assertIsNone(self.find(found, other))
+
+	def reuse(self, event, run=8):
+		plan = make_plan(event, self.base, cwd=self.repo.directory)
+		plan["server_fingerprint"] = "abc"
+		with patch.object(ci_plan, "find_server_run", return_value=run) as find:
+			reuse_server_tests(plan, REPOSITORY)
+		return plan["groups"]["server"]["run"], plan.get("server_run"), find.called
+
+	def test_reuse(self):
+		self.assertEqual(self.reuse("push"), (False, None, False))
+		self.repo.commit({"pyproject.toml": "[build]\n"})
+		for event in ("push", "pull_request"):
+			self.assertEqual(self.reuse(event), (False, 8, True))
+			self.assertEqual(self.reuse(event, None), (True, None, True))
+		for event in ("schedule", "workflow_dispatch"):
+			self.assertEqual(self.reuse(event), (True, None, False))
 
 
 class TestCheckResults(TestCase):
