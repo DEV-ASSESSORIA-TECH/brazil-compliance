@@ -30,7 +30,7 @@ O valor escolhido na fatura é mantido. O que veio do Item acompanha o Item.
 
 ## Somar ao total { #modelo-de-impostos }
 
-Os três modelos de vendas da empresa nova já têm as linhas da CBS e do IBS. Escolha o modelo pela situação do ISS:
+Os modelos de vendas da empresa nova já têm as linhas da CBS e do IBS. Escolha o modelo pela situação do ISS:
 
 | Situação da fatura                                         | Modelo                    |
 | ---------------------------------------------------------- | ------------------------- |
@@ -38,6 +38,8 @@ Os três modelos de vendas da empresa nova já têm as linhas da CBS e do IBS. E
 | Com retenção do ISS pelo cliente                           | `ISS Retido pelo Cliente` |
 | CRT 1 com **IBS e CBS no Regime Regular**, sem ISS a reter | `IBS e CBS`               |
 | CRT 1 sem essa opção, ou MEI, sem ISS a reter              | Nenhum                    |
+
+Se o cliente também retém tributos federais, use o [modelo com as retenções](federal-withholdings.md#modelo-de-impostos).
 
 As linhas vêm com taxa 0, e o app põe a alíquota ao salvar a fatura:
 

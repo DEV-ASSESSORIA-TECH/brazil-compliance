@@ -8,20 +8,21 @@ Uma empresa criada com base em outra, ou com empresa controladora, copia o plano
 
 ## Contas padrão
 
-| Campo                       | Conta                                                |
-| --------------------------- | ---------------------------------------------------- |
-| Contas a receber            | `Clientes`                                           |
-| Contas a pagar              | `Fornecedores`                                       |
-| Conta bancária              | `Bancos`                                             |
-| Conta caixa                 | `Caixa`, que passa ao tipo Cash                      |
-| Conta de receita            | `Receita da Prestação de Serviços – Mercado Interno` |
-| Conta de despesa            | `Custos dos Produtos Vendidos em Geral`              |
-| Conta de despesa de serviço | `Custo dos Serviços Prestados em Geral`              |
-| Conta de arredondamento     | `Arredondamentos`, criada pelo app                   |
-| Conta de ISS sobre Serviços | `(-) ISS 1`, que passa ao tipo Tax                   |
-| Conta de ISS a Recolher     | `ISS a Recolher`, criada pelo app                    |
-| Conta de CBS a Recolher     | `CBS a Recolher`, criada pelo app                    |
-| Conta de IBS a Recolher     | `IBS a Recolher`, criada pelo app                    |
+| Campo                         | Conta                                                                   |
+| ----------------------------- | ----------------------------------------------------------------------- |
+| Contas a receber              | `Clientes`                                                              |
+| Contas a pagar                | `Fornecedores`                                                          |
+| Conta bancária                | `Bancos`                                                                |
+| Conta caixa                   | `Caixa`, que passa ao tipo Cash                                         |
+| Conta de receita              | `Receita da Prestação de Serviços – Mercado Interno`                    |
+| Conta de despesa              | `Custos dos Produtos Vendidos em Geral`                                 |
+| Conta de despesa de serviço   | `Custo dos Serviços Prestados em Geral`                                 |
+| Conta de arredondamento       | `Arredondamentos`, criada pelo app                                      |
+| Conta de ISS sobre Serviços   | `(-) ISS 1`, que passa ao tipo Tax                                      |
+| Conta de ISS a Recolher       | `ISS a Recolher`, criada pelo app                                       |
+| Conta de CBS a Recolher       | `CBS a Recolher`, criada pelo app                                       |
+| Conta de IBS a Recolher       | `IBS a Recolher`, criada pelo app                                       |
+| Contas das Retenções Federais | As [contas dos tributos retidos](#contas-de-tributos), criadas pelo app |
 
 As contas de baixa e de variação cambial ficam vazias: o ERPNext exige uma conta de despesa para a baixa, e as despesas operacionais do plano brasileiro ficam no grupo de resultado. Defina-as quando precisar.
 
@@ -29,15 +30,17 @@ As contas de baixa e de variação cambial ficam vazias: o ERPNext exige uma con
 
 O app também cria estas contas, todas do tipo Tax, para os tributos que o plano brasileiro não tem:
 
-| Conta                                | Grupo                         | Uso                                     |
-| ------------------------------------ | ----------------------------- | --------------------------------------- |
-| `ISS Retido de Terceiros a Recolher` | `OBRIGAÇÕES DE CURTO PRAZO`   | ISS retido nas compras                  |
-| `Simples Nacional a Recolher`        | `OBRIGAÇÕES DE CURTO PRAZO`   | DAS do mês, até o pagamento             |
-| `(-) Simples Nacional`               | `DEDUÇÕES DA RECEITA BRUTA 2` | DAS do mês, que reduz a receita         |
-| `IBS a Recolher`, `CBS a Recolher`   | `OBRIGAÇÕES DE CURTO PRAZO`   | IBS e CBS das vendas, no regime regular |
-| `IBS a Recuperar`, `CBS a Recuperar` | `CRÉDITOS`                    | Créditos das compras, no regime regular |
+| Conta                                                                                                                              | Grupo                         | Uso                                                         |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ----------------------------------------------------------- |
+| `ISS Retido de Terceiros a Recolher`                                                                                               | `OBRIGAÇÕES DE CURTO PRAZO`   | ISS retido nas compras                                      |
+| `Simples Nacional a Recolher`                                                                                                      | `OBRIGAÇÕES DE CURTO PRAZO`   | DAS do mês, até o pagamento                                 |
+| `(-) Simples Nacional`                                                                                                             | `DEDUÇÕES DA RECEITA BRUTA 2` | DAS do mês, que reduz a receita                             |
+| `IBS a Recolher`, `CBS a Recolher`                                                                                                 | `OBRIGAÇÕES DE CURTO PRAZO`   | IBS e CBS das vendas, no regime regular                     |
+| `IBS a Recuperar`, `CBS a Recuperar`                                                                                               | `CRÉDITOS`                    | Créditos das compras, no regime regular                     |
+| `IRRF a Compensar`, `PIS Retido a Compensar`, `COFINS Retida a Compensar`, `CSLL Retida a Compensar`, `INSS Retido a Compensar`    | `CRÉDITOS`                    | Retenções dos clientes nas vendas                           |
+| `IRRF Retido de Terceiros a Recolher`, `PIS, COFINS e CSLL Retidos de Terceiros a Recolher`, `INSS Retido de Terceiros a Recolher` | `OBRIGAÇÕES DE CURTO PRAZO`   | [Retenções](federal-withholdings.md) da empresa nas compras |
 
-Toda empresa nova com o plano brasileiro recebe as mesmas contas, qualquer que seja o CRT, porque o regime pode mudar. O `CBS a Recolher` e o `IBS a Recolher` recebem os valores das faturas de venda pelos [modelos de impostos](iss-taxes.md); nas demais, o app não lança nada. Veja como [lançar o DAS](simples-nacional.md#lancar-o-das).
+Toda empresa nova com o plano brasileiro recebe as mesmas contas, qualquer que seja o CRT, porque o regime pode mudar. O `CBS a Recolher` e o `IBS a Recolher` recebem os valores das faturas de venda pelos [modelos de impostos](iss-taxes.md), e as contas das retenções, os das vendas e das compras; nas demais, o app não lança nada. Veja como [lançar o DAS](simples-nacional.md#lancar-o-das).
 
 ### Empresas já cadastradas
 

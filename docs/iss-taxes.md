@@ -1,6 +1,6 @@
 # Configurar os impostos da fatura
 
-O app calcula o ISS, o IBS e a CBS, mas não cria linhas de imposto. Os lançamentos contábeis vêm dos modelos de impostos do ERPNext, que uma empresa nova com o plano de contas brasileiro já recebe prontos. Com outro plano, o app só cria os modelos cujas contas existem nele; crie os demais com as [linhas abaixo](#vendas).
+O app calcula o ISS, o IBS, a CBS e as retenções federais, mas não cria linhas de imposto. Os lançamentos contábeis vêm dos modelos de impostos do ERPNext, que uma empresa nova com o plano de contas brasileiro já recebe prontos. Com outro plano, o app só cria os modelos cujas contas existem nele; crie os demais com as [linhas abaixo](#vendas).
 
 ## Modelos prontos
 
@@ -12,9 +12,11 @@ O app calcula o ISS, o IBS e a CBS, mas não cria linhas de imposto. Os lançame
 | CRT 1 no regime regular do IBS e da CBS, sem retenção | `IBS e CBS`               | Preço do serviço |
 | Compra com retenção do ISS do fornecedor              | `ISS Retido de Terceiros` | Valor líquido    |
 
+Quando há [retenções federais](federal-withholdings.md#modelo-de-impostos), use o modelo equivalente com **Retenções Federais** no nome.
+
 ![Modelo ISS a Recolher: a linha 1 desconta o ISS, a CBS e o IBS vêm com taxa 0 e a linha 4 devolve o ISS ao total](assets/screenshots/taxes-template.png){ .br-shot width="700" }
 
-Os três modelos de vendas também têm as linhas da CBS e do IBS, que ficam em 0 até o início da cobrança, em 01/03/2027. Depois, no regime regular, o cliente paga também os dois. Veja [IBS e CBS na fatura](ibs-cbs.md#modelo-de-impostos).
+Os modelos de vendas também têm as linhas da CBS e do IBS, que ficam em 0 até o início da cobrança, em 01/03/2027. Depois, no regime regular, o cliente paga também os dois. Veja [IBS e CBS na fatura](ibs-cbs.md#modelo-de-impostos).
 
 ## Ajustar a taxa
 
@@ -24,7 +26,7 @@ As linhas do ISS vêm com 5%, o máximo da lei, e não com a alíquota do seu mu
 
 - **CRT 1 com retenção:** deixe como está. Ao salvar a fatura, o app corrige a linha. Se o aviso disser que a alíquota não foi calculada, a linha continua com 5%: preencha o que falta, ou digite a alíquota, antes de enviar.
 
-- **IBS e CBS:** deixe como está. O app põe a alíquota em cada fatura.
+- **IBS, CBS e retenções federais:** deixe como está. O app põe a alíquota em cada fatura.
 
 Nenhum modelo é padrão, e a fatura nova começa sem impostos. Se a maioria das suas faturas usa o mesmo, marque **Padrão** nele. Confirme as contas com a contabilidade; o app não muda os modelos de novo.
 
@@ -44,6 +46,12 @@ Para o IBS e a CBS:
 1. No plano de contas, crie `CBS a Recolher` e `IBS a Recolher`, do tipo Tax.
 1. Na empresa, aba **Contas**, preencha **Conta de CBS a Recolher** e **Conta de IBS a Recolher**.
 1. Acrescente as duas [linhas](#linhas-do-ibs-e-da-cbs) aos modelos de vendas.
+
+Para as retenções federais:
+
+1. No plano de contas, crie as [contas](company-defaults.md#contas-de-tributos) que usar, do tipo Tax.
+1. Na empresa, aba **Contas**, preencha-as em **Contas das Retenções Federais**.
+1. Acrescente as [linhas](#linhas-das-retencoes-federais) aos modelos.
 
 ## Regras
 
@@ -89,6 +97,12 @@ Sem ISS na fatura, a CBS e o IBS são as únicas linhas, do tipo **Sobre o Total
 ### Compras
 
 O modelo de compras tem uma linha que deduz, na conta ISS retido de terceiros a recolher, com a alíquota informada na NFS-e do prestador. O total fica com o valor a pagar ao fornecedor, e o valor retido é recolhido em guia do município.
+
+O PIS, a COFINS e a CSLL retidos do fornecedor ficam numa linha só, com as outras [retenções federais](#linhas-das-retencoes-federais).
+
+### Linhas das retenções federais { #linhas-das-retencoes-federais }
+
+Uma linha para cada conta, depois das demais, do tipo **Sobre o Total Líquido** e com taxa 0. Nas compras, a linha deve deduzir. Nas vendas, o INSS leva a descrição `Retenção para a Previdência Social`, que a nota deve mostrar (IN RFB 2.110/2022, art. 121).
 
 ### Modelos que o ERPNext criaria
 

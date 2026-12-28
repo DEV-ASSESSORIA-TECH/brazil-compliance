@@ -32,7 +32,7 @@ Com o CRT 1, o app calcula as alíquotas e acompanha os limites; veja [Simples N
 
 Integrações leem a situação em Python; veja [integrações](integrations.md#situacao-no-simples-nacional).
 
-O Supplier informa a própria opção no campo **Opção pelo Simples Nacional** (`br_simples_nacional_option`), com os mesmos valores. Ela é declarada pelo fornecedor e não é validada.
+O Customer e o Supplier têm a própria opção no campo **Opção pelo Simples Nacional** (`br_simples_nacional_option`), com os mesmos valores. Ela decide as [retenções federais](federal-withholdings.md#quem-retem) e não é validada.
 
 ## Regime especial de tributação
 

@@ -14,6 +14,7 @@ O cabeçalho vem do cadastro da empresa. O modelo não usa o papel timbrado esco
 ## O que muda na impressão
 
 - Sem retenção, as linhas de ISS se anulam e não aparecem nos totais: o cliente vê o ISS só na seção própria. Com retenção, a linha aparece e diminui o total.
+- Cada [retenção federal](federal-withholdings.md) aparece em uma linha, com o valor descontado.
 - O total mantém os centavos: veja [arredondamento](company-defaults.md#arredondamento).
 - Um imposto já incluído no preço do item é identificado como incluído.
 - O valor devido sai na moeda da conta do cliente, que pode ser diferente da moeda da fatura.

@@ -26,32 +26,33 @@ Ao aplicar, **Origem da Consulta** (`br_lookup_source`) e **Data da Consulta** (
 1. A janela mostra a situação cadastral, em vermelho quando não é `ATIVA`, a opção pelo Simples Nacional e pelo MEI, e o valor atual e o encontrado de cada campo.
 1. Marque o que deve ser aplicado, clique em **Aplicar Selecionados** e salve.
 
-| Linha                    | Campo                                                                              |
-| ------------------------ | ---------------------------------------------------------------------------------- |
-| Razão Social             | `br_legal_name`                                                                    |
-| Nome Fantasia            | `br_trade_name`                                                                    |
-| Tipo de Estabelecimento  | `br_establishment_type`, só no Customer; veja [cartão CNPJ](cnpj-registration.md)  |
-| Data de Abertura         | `br_opening_date` no Customer; `date_of_establishment` na Company                  |
-| Situação Cadastral       | `br_registration_status` e `br_registration_status_date`, só no Customer           |
-| CNAE Principal           | `br_main_cnae`                                                                     |
-| CNAEs Secundários        | `br_secondary_cnaes`; a lista inteira é substituída, ou limpa se não houver nenhum |
-| Código IBGE do Município | `br_ibge_municipality_code`, só na Company                                         |
-| Inscrição Estadual       | `br_state_registration`, só na Company                                             |
-| Nome da Empresa          | `company_name`, só numa Company nova e sem nome                                    |
-| Telefone                 | `phone_no`, só na Company                                                          |
-| E-mail                   | `br_fiscal_email` em Customer e Supplier; `email` na Company                       |
+| Linha                       | Campo                                                                              |
+| --------------------------- | ---------------------------------------------------------------------------------- |
+| Razão Social                | `br_legal_name`                                                                    |
+| Nome Fantasia               | `br_trade_name`                                                                    |
+| Tipo de Estabelecimento     | `br_establishment_type`, só no Customer; veja [cartão CNPJ](cnpj-registration.md)  |
+| Data de Abertura            | `br_opening_date` no Customer; `date_of_establishment` na Company                  |
+| Situação Cadastral          | `br_registration_status` e `br_registration_status_date`, só no Customer           |
+| CNAE Principal              | `br_main_cnae`                                                                     |
+| CNAEs Secundários           | `br_secondary_cnaes`; a lista inteira é substituída, ou limpa se não houver nenhum |
+| Código IBGE do Município    | `br_ibge_municipality_code`, só na Company                                         |
+| Inscrição Estadual          | `br_state_registration`, só na Company                                             |
+| Opção pelo Simples Nacional | `br_simples_nacional_option`, em Customer e Supplier, quando o provedor a informa  |
+| Nome da Empresa             | `company_name`, só numa Company nova e sem nome                                    |
+| Telefone                    | `phone_no`, só na Company                                                          |
+| E-mail                      | `br_fiscal_email` em Customer e Supplier; `email` na Company                       |
 
 - O e-mail e o telefone nunca vêm marcados: no cadastro da Receita, costumam ser os do contador. O telefone também preenche o endereço criado; um número inválido é aceito com um aviso, veja [telefones](phone.md#numero-invalido).
 - O nome comum (`customer_name`, `supplier_name`, `company_name`) de um cadastro existente não é alterado; num cadastro novo, ele é [sugerido](names.md#nome-comum).
 - CNAEs que não existem na [tabela](cnae.md) são ignorados. A janela não aplica uma seleção que deixe o mesmo CNAE como principal e secundário.
-- Simples Nacional e MEI são só informação: a consulta não altera o CRT, o [regime tributário](tax-regime.md) nem a opção do fornecedor.
+- Na Company, o Simples Nacional e o MEI são só informação: a consulta não altera o CRT nem o [regime tributário](tax-regime.md).
 - A Inscrição Estadual vem só na Company, do CNPJ.ws, e só quando há uma única inscrição ativa e válida na UF do endereço. Se essa consulta falhar, os demais dados aparecem normalmente. A Inscrição Municipal não é consultada: nenhum provedor a informa.
 
 Num cadastro novo, o endereço encontrado abre sozinho depois do primeiro salvamento, no [diálogo de endereço](address.md#cadastrar-um-endereco). Num cadastro já salvo, **Criar Endereço** abre o mesmo diálogo. A ação aparece quando há endereço encontrado, o usuário pode criar Address e o cadastro não tem alterações pendentes: depois de aplicar os dados, salve e clique em **Buscar CNPJ** outra vez.
 
 Na [criação de Customer e Supplier](customers-suppliers.md), a consulta preenche o próprio diálogo, sem a etapa de seleção: só os campos vazios recebem dados, e tudo pode ser revisto antes de salvar. Os CNAEs e, no Customer, os dados do cartão CNPJ também são gravados.
 
-**Aplicar Selecionados** registra a origem e a data no cadastro; **Criar Endereço**, no endereço criado. Alterar o **CPF/CNPJ** limpa a origem e a data do cadastro e, no Customer, os dados do cartão CNPJ, porque eles se referem ao CNPJ anterior.
+**Aplicar Selecionados** registra a origem e a data no cadastro; **Criar Endereço**, no endereço criado. Alterar o **CPF/CNPJ** limpa a origem e a data do cadastro e, no Customer, os dados do cartão CNPJ, porque eles se referem ao CNPJ anterior. A troca da raiz do CNPJ também limpa a **Opção pelo Simples Nacional** do Customer e do Supplier, se ela não mudou no mesmo salvamento nem veio de uma consulta do CNPJ novo.
 
 ## Provedores
 

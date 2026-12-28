@@ -5,6 +5,7 @@ from frappe import _
 
 from brazil_compliance.core.taxes.simples import NOT_OPTED, situation_from_crt
 from brazil_compliance.validators.address import validate_ibge_municipality_code
+from brazil_compliance.validators.withholdings import TAX_ACCOUNTS as WITHHOLDING_ACCOUNTS
 
 # Value of the Select `br_tax_regime`.
 SIMPLES_NACIONAL = "Simples Nacional"
@@ -13,6 +14,7 @@ TAX_ACCOUNTS = (
 	"br_iss_payable_account",
 	"br_cbs_payable_account",
 	"br_ibs_payable_account",
+	*WITHHOLDING_ACCOUNTS,
 )
 
 

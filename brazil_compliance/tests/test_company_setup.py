@@ -24,6 +24,14 @@ TAX_ACCOUNTS = {
 	"CBS a Recolher": LIABILITIES,
 	"IBS a Recuperar": CREDITS,
 	"CBS a Recuperar": CREDITS,
+	"IRRF a Compensar": CREDITS,
+	"PIS Retido a Compensar": CREDITS,
+	"COFINS Retida a Compensar": CREDITS,
+	"CSLL Retida a Compensar": CREDITS,
+	"INSS Retido a Compensar": CREDITS,
+	"IRRF Retido de Terceiros a Recolher": LIABILITIES,
+	"PIS, COFINS e CSLL Retidos de Terceiros a Recolher": LIABILITIES,
+	"INSS Retido de Terceiros a Recolher": LIABILITIES,
 }
 
 
@@ -41,8 +49,11 @@ class TestCompanySetup(IntegrationTestCase):
 		if not frappe.db.exists("Warehouse Type", "Transit"):
 			frappe.get_doc({"doctype": "Warehouse Type", "name": "Transit"}).insert()
 
-	def assert_brazilian_accounts(self, company):
+	def assert_brazilian_accounts(self, company, missing=()):
 		for field, account_name in DEFAULT_ACCOUNTS.items():
+			if account_name in missing:
+				self.assertFalse(company.get(field), field)
+				continue
 			self.assertEqual(
 				frappe.db.get_value("Account", company.get(field), ["account_name", "company", "is_group"]),
 				(account_name, company.name, 0),
@@ -105,7 +116,8 @@ class TestCompanySetup(IntegrationTestCase):
 		# Without the account that tells the group of the credits, only the credits are not created.
 		frappe.delete_doc("Account", get_account(company, "Tributos Municipais a Recuperar"))
 		subsidiary = new_company("Brazil Accounts Branch", "BAB", parent_company=company).insert()
-		self.assert_brazilian_accounts(subsidiary.reload())
+		credits = [name for name, values in TAX_ACCOUNTS.items() if values == CREDITS]
+		self.assert_brazilian_accounts(subsidiary.reload(), missing=credits)
 		self.assertEqual(
 			self.get_tax_accounts(subsidiary.name),
 			{name: values for name, values in TAX_ACCOUNTS.items() if values != CREDITS},
@@ -126,7 +138,11 @@ class TestCompanySetup(IntegrationTestCase):
 			(SALES_TEMPLATE, "ISS Retido pelo Cliente"): 0,
 			(SALES_TEMPLATE, "ISS a Recolher"): 0,
 			(SALES_TEMPLATE, "IBS e CBS"): 0,
+			(SALES_TEMPLATE, "ISS Retido pelo Cliente e Retenções Federais"): 0,
+			(SALES_TEMPLATE, "ISS a Recolher e Retenções Federais"): 0,
 			(PURCHASE_TEMPLATE, "ISS Retido de Terceiros"): 0,
+			(PURCHASE_TEMPLATE, "Retenções Federais de Terceiros"): 0,
+			(PURCHASE_TEMPLATE, "ISS e Retenções Federais de Terceiros"): 0,
 		}
 		self.assertEqual(self.get_templates(company), templates)
 		self.assertFalse(frappe.get_all("Item Tax Template", {"company": company}))

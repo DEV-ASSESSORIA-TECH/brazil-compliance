@@ -17,6 +17,7 @@ nav = [
     { "Serviços" = "services.md" },
     { "ISS na fatura" = "iss.md" },
     { "IBS e CBS na fatura" = "ibs-cbs.md" },
+    { "Retenções federais" = "federal-withholdings.md" },
     { "Alíquotas de ISS" = "iss-rates.md" },
     { "Impostos da fatura" = "iss-taxes.md" },
     { "Impressão da fatura" = "invoice-print.md" },

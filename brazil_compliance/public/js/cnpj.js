@@ -84,6 +84,7 @@ brazil_compliance.lookup_cnpj = async function (frm) {
 				label: __("Registration Status"),
 				fields: ["br_registration_status", "br_registration_status_date"],
 			},
+			{ label: __("Simples Nacional Option"), fields: ["br_simples_nacional_option"] },
 			{ label: __("Main CNAE"), fields: ["br_main_cnae"] },
 			{ label: __("Secondary CNAEs"), fields: ["br_secondary_cnaes"] },
 			{ label: __("IBGE Municipality Code"), fields: ["br_ibge_municipality_code"] },

@@ -1,6 +1,6 @@
 # Serviços
 
-Classifique cada serviço uma vez, no Item, com os códigos oficiais da NFS-e. A fatura usa essa classificação para calcular o ISS, o IBS e a CBS.
+Classifique cada serviço uma vez, no Item, com os códigos oficiais da NFS-e. A fatura usa essa classificação para calcular o ISS, o IBS, a CBS e as retenções federais.
 
 ## Classificar um serviço { #no-item }
 
@@ -10,6 +10,7 @@ Classifique cada serviço uma vez, no Item, com os códigos oficiais da NFS-e. A
 1. Escolha a **NBS**. As primeiras da lista são as relacionadas ao serviço.
 1. Digite o **Código de Tributação Municipal**, definido pela prefeitura.
 1. Escolha a **Classificação Tributária do IBS e da CBS** e o **Indicador da Operação**; veja [IBS e CBS](ibs-cbs.md).
+1. Se empresas retêm IRRF, PIS, COFINS e CSLL nesse serviço, escolha o **Tipo de Retenção Federal**. Marque **Retenção de INSS** só na cessão de mão de obra ou empreitada; veja [retenções federais](federal-withholdings.md#preparar-os-cadastros).
 1. Salve.
 
 ![Códigos de um serviço preenchidos no Item](assets/screenshots/item-service-codes.png){ .br-shot width="438" }

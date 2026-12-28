@@ -25,6 +25,7 @@ O **Brazil Compliance** é a localização brasileira para o ERPNext: cadastros 
 - **[Endereços](https://dev-assessoria-tech.github.io/brazil-compliance/address/)** — busca pelo CEP, com UF e município conferidos.
 - **[Serviços](https://dev-assessoria-tech.github.io/brazil-compliance/services/)** — códigos oficiais da NFS-e, da LC 116 e da NBS no Item.
 - **[ISS na fatura](https://dev-assessoria-tech.github.io/brazil-compliance/iss/)** — município, alíquota, retenção e valor do ISS.
+- **[Retenções federais](https://dev-assessoria-tech.github.io/brazil-compliance/federal-withholdings/)** — IRRF, PIS, COFINS, CSLL e INSS nas vendas e nas compras.
 - **[Impressão](https://dev-assessoria-tech.github.io/brazil-compliance/invoice-print/)** — fatura de venda em português, com os dados fiscais e o valor por extenso.
 - **[Simples Nacional](https://dev-assessoria-tech.github.io/brazil-compliance/simples-nacional/)** — receita acumulada, Fator R, alíquota efetiva, avisos de limite e a receita separada para o PGDAS-D.
 
