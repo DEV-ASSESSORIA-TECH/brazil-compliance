@@ -2,6 +2,14 @@
 
 O que muda para quem usa o app em cada versão. A lista técnica, gerada a partir dos commits, fica no [CHANGELOG.md](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/blob/main/CHANGELOG.md).
 
+## 0.17.0 - em preparação
+
+Outros apps passam a validar CPF e CNPJ e a consultar CEP e CNPJ pela API pública em Python.
+
+### ✨ Novidades
+
+- **Cadastro na API pública:** `brazil_compliance.api` passa a ter as funções de CPF e CNPJ, de endereço e UF e as consultas de CEP, CNPJ e Inscrição Estadual. [Ver as funções](integrations.md)
+
 ## 0.16.0 - 28/12/2026
 
 As faturas de serviço calculam as retenções federais, nas vendas e nas compras, e as descontam do total.

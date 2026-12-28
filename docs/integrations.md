@@ -8,17 +8,19 @@ Como modelos de impressão, integrações fiscais e outros apps leem os dados do
 | [Razão social](#razao-social)                                               | Python e modelo de impressão                                               |
 | [Situação no Simples Nacional](#situacao-no-simples-nacional)               | Python                                                                     |
 | [Código do indicador de contribuinte](#codigo-do-indicador-de-contribuinte) | Python                                                                     |
+| [CPF e CNPJ](#cpf-e-cnpj)                                                   | Python                                                                     |
+| [Endereço e UF do cadastro](#endereco-e-uf-do-cadastro)                     | Python                                                                     |
 | [Alíquota de ISS](#aliquota-de-iss)                                         | Python                                                                     |
 | [Alíquotas do Simples Nacional](#aliquotas-do-simples-nacional)             | Python                                                                     |
 | [Alíquotas do IBS e da CBS](#aliquotas-do-ibs-e-da-cbs)                     | Python                                                                     |
 | [Dados do cartão CNPJ](#dados-do-cartao-cnpj)                               | API REST do Frappe                                                         |
-| [Consultas de CEP e CNPJ](#consultas-de-cep-e-cnpj)                         | API REST do app                                                            |
+| [Consultas de CEP e CNPJ](#consultas-de-cep-e-cnpj)                         | Python e API REST do app                                                   |
 | [Itens no menu BR](#itens-no-menu-br)                                       | Hook do Frappe                                                             |
 
 <div class="admonition warning" markdown>
 <p class="admonition-title">Permissões</p>
 
-As funções Python não verificam permissões: quem as chama verifica. As chamadas REST usam as permissões do usuário da API.
+As funções Python não verificam permissões: quem as chama verifica. A exceção são `lookup_cep` e `lookup_cnpj`, que exigem as mesmas permissões das chamadas REST. As chamadas REST usam as permissões do usuário da API.
 
 </div>
 
@@ -66,6 +68,41 @@ Converte o valor gravado no [código dos documentos fiscais](state-registration.
 from brazil_compliance.api import get_taxpayer_indicator_code
 
 get_taxpayer_indicator_code(customer.br_taxpayer_indicator)  # "9"
+```
+
+## CPF e CNPJ
+
+Aplicam as [regras de CPF e CNPJ](tax-id.md#regras) a um texto, com ou sem separadores, sem ler o banco.
+
+```python
+from brazil_compliance.api import format_tax_id, is_valid_cnpj, is_valid_cpf, normalize_tax_id
+
+is_valid_cnpj("11222333000181")  # True
+is_valid_cpf("11222333000181")  # False
+format_tax_id("11222333000181")  # "11.222.333/0001-81"
+normalize_tax_id("11.222.333/0001-81")  # "11222333000181"
+```
+
+`format_tax_id` devolve sem alteração um valor inválido. `normalize_tax_id` só retira os separadores e passa as letras para maiúsculas: não valida.
+
+Para procurar um cadastro pelo `tax_id`, compare com o valor formatado e com o normalizado: só os cadastros brasileiros são gravados formatados.
+
+## Endereço e UF do cadastro
+
+| Função                              | Retorno                                                                                                                                    |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `get_customer_address(doc)`         | `country` e `state` do endereço que [decide as validações](tax-id.md#endereco-do-customer) do Customer, ou `None` sem endereço             |
+| `get_state_registration_state(doc)` | O estado que valida a [Inscrição Estadual](state-registration.md) de Company, Customer ou Supplier, como está gravado, ou `None`           |
+| `normalize_state(texto)`            | A sigla da UF, a partir da sigla ou do nome, ou `None` se não for uma UF                                                                   |
+| `find_municipality(cidade, uf)`     | O registro de [BR Municipality](municipalities.md) com esse nome na UF, com `name` (código IBGE), `municipality_name` e `state`, ou `None` |
+
+As duas primeiras recebem o documento, que pode ainda não estar gravado. `find_municipality` espera a sigla da UF e ignora acentos e maiúsculas no nome da cidade.
+
+```python
+from brazil_compliance.api import find_municipality, normalize_state
+
+uf = normalize_state("Mato Grosso")  # "MT"
+find_municipality("cuiaba", uf).name  # "5103403"
 ```
 
 ## Alíquota de ISS
@@ -134,11 +171,25 @@ Para listar as filiais de uma matriz, acrescente `filters=[["br_head_office","="
 
 ## Consultas de CEP e CNPJ
 
-As duas chamadas devolvem o que os [provedores](lookups.md#provedores) informam e seguem os mesmos limites de uso dos botões.
+As duas consultas devolvem o que os [provedores](lookups.md#provedores) informam e seguem os mesmos limites de uso dos botões.
 
 `POST /api/method/brazil_compliance.lookups.cep.lookup_cep` com `cep` devolve `values` (os campos encontrados), `source` e `date`, sem gravar nada. Exige permissão de criar ou alterar Address.
 
 `POST /api/method/brazil_compliance.lookups.cnpj.lookup_cnpj` com `cnpj` e `doctype` (`Company`, `Customer` ou `Supplier`) devolve também `status`, `active`, `simples` e `mei` (`null` quando não informados) e `address`, com os campos de um Address. Exige permissão de criar ou alterar o DocType.
+
+Em Python, as mesmas consultas são funções, com os mesmos parâmetros, retornos, permissões e limites:
+
+```python
+from brazil_compliance.api import find_state_registration, is_lookup_enabled, lookup_cep, lookup_cnpj
+
+if is_lookup_enabled():
+    address = lookup_cep("78005-000")["values"]
+    company = lookup_cnpj("11.222.333/0001-81", "Customer")
+    registration = find_state_registration("11222333000181", "MT")
+```
+
+- `is_lookup_enabled` informa se as consultas estão ativas em **BR Lookup Settings**. Com elas desativadas, `lookup_cep` e `lookup_cnpj` lançam `frappe.ValidationError`, como quando nada é encontrado ou nenhum provedor responde.
+- `find_state_registration` recebe o CNPJ normalizado e a sigla da UF e devolve a inscrição ativa, ou `None` quando não há uma única inscrição válida na UF, a fonte falha ou essa consulta está desativada. Ela não depende de `is_lookup_enabled`.
 
 ## Itens no menu BR
 
