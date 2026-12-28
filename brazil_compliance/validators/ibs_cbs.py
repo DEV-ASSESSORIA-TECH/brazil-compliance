@@ -22,11 +22,12 @@ from brazil_compliance.core.taxes.ibs_cbs import get_regular_rates as calculate_
 from brazil_compliance.core.taxes.simples import situation_from_crt
 from brazil_compliance.simples.months import get_document_rates
 from brazil_compliance.tables.ibs_cbs_rates import get_ibs_cbs_rates
-from brazil_compliance.validators.iss import (
+from brazil_compliance.validators.invoice import (
 	compare_accounts,
 	get_final_date,
 	get_services,
 	load_taxes_template,
+	show_warnings,
 )
 
 # Field of the invoice and of its rows -> field with the default of the invoice.
@@ -123,13 +124,7 @@ def validate_ibs_cbs(doc, method=None):
 	set_amounts(doc, has_base=regular is not None, has_revenue=simples is not None)
 	if not warnings and not many_services and situation_from_crt(company.get("br_crt")):
 		compare_with_taxes(doc, company, warnings)
-	if warnings:
-		frappe.msgprint(
-			warnings if len(warnings) > 1 else warnings[0],
-			title=_("Check the IBS and CBS"),
-			indicator="orange",
-			as_list=len(warnings) > 1,
-		)
+	show_warnings(warnings, _("Check the IBS and CBS"))
 
 
 def compare_with_taxes(doc, company, warnings: list[str]) -> None:

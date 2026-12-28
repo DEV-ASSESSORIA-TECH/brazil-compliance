@@ -21,7 +21,12 @@ from brazil_compliance.core.taxes.withholdings import (
 	get_rates,
 )
 from brazil_compliance.validators.customer import get_customer_address
-from brazil_compliance.validators.iss import compare_accounts, get_final_date, load_taxes_template
+from brazil_compliance.validators.invoice import (
+	compare_accounts,
+	get_final_date,
+	load_taxes_template,
+	show_warnings,
+)
 
 SALES = "Sales Invoice"
 TAXES = ("irrf", "pis", "cofins", "csll", "inss")
@@ -158,7 +163,7 @@ def validate_withholdings(doc, method=None):
 	if rates != Withholdings():
 		warn_missing_option(doc, warnings)
 	compare_with_taxes(doc, company, unknown, warnings)
-	show_warnings(warnings)
+	show_warnings(warnings, _("Check the Federal Withholdings"))
 
 
 def validate_return(doc) -> None:
@@ -169,17 +174,7 @@ def validate_return(doc) -> None:
 	company = frappe.get_cached_doc("Company", doc.company)
 	warnings = []
 	compare_with_taxes(doc, company, get_typed_taxes(doc, company), warnings)
-	show_warnings(warnings)
-
-
-def show_warnings(warnings: list[str]) -> None:
-	if warnings:
-		frappe.msgprint(
-			warnings if len(warnings) > 1 else warnings[0],
-			title=_("Check the Federal Withholdings"),
-			indicator="orange",
-			as_list=len(warnings) > 1,
-		)
+	show_warnings(warnings, _("Check the Federal Withholdings"))
 
 
 def get_company(doc):

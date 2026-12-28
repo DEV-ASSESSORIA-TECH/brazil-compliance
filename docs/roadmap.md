@@ -15,11 +15,10 @@ A coluna Dependências cita outras funcionalidades deste roadmap ou de outro pro
 
 Versões ainda não publicadas, em ordem prevista de entrega. O release-please define o número da versão pelos commits; veja [automação](automation.md). As versões publicadas ficam apenas no [changelog](changelog.md).
 
-| Versão                  | Funcionalidades                                              |
-| ----------------------- | ------------------------------------------------------------ |
-| v0.16.0 (em preparação) | Retenções federais em serviços e contas dos tributos retidos |
-| v0.17.0                 | Total aproximado de tributos                                 |
-| v0.18.0                 | Tomador estrangeiro e tabela de países                       |
+| Versão  | Funcionalidades                        |
+| ------- | -------------------------------------- |
+| v0.17.0 | Total aproximado de tributos           |
+| v0.18.0 | Tomador estrangeiro e tabela de países |
 
 ## Cadastro
 
