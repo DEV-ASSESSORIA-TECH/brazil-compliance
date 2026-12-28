@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.15.0](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/compare/v0.14.0...v0.15.0) (2026-12-27)
+
+
+### Features
+
+* create the Simples Nacional, IBS and CBS accounts of new companies ([f5495c2](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/f5495c2294b0d34f1f8907098c7405a7cb432add))
+* create the Simples Nacional, IBS and CBS accounts of new companies ([d4eb6bb](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/d4eb6bba70f13fb057b4f947f48c9ccf28a97289))
+* show the IBS and CBS paid in the Simples Nacional in the sales invoice ([c0e412b](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/c0e412b4c36f484571fbd647b805e3bedede33ba))
+
+
+### Bug Fixes
+
+* set up copied charts that miss the group of a tax account ([930eada](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/930eada9c7c07a88bdf5b1b5a52581f670226a10))
+
+
+### Documentation
+
+* add the IBS and CBS of Simples Nacional to the glossary ([3d0593e](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/3d0593e1484f8def89e37db49d77c0babbd52242))
+
 ## [0.14.0](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/compare/v0.13.1...v0.14.0) (2026-12-27)
 
 
