@@ -15,10 +15,10 @@ A coluna Dependências cita outras funcionalidades deste roadmap ou de outro pro
 
 Versões ainda não publicadas, em ordem prevista de entrega. O release-please define o número da versão pelos commits; veja [automação](automation.md). As versões publicadas ficam apenas no [changelog](changelog.md).
 
-| Versão  | Funcionalidades                        |
-| ------- | -------------------------------------- |
-| v0.17.0 | Total aproximado de tributos           |
-| v0.18.0 | Tomador estrangeiro e tabela de países |
+| Versão  | Funcionalidades                                                  |
+| ------- | ---------------------------------------------------------------- |
+| v0.17.0 | Cadastro na API pública em Python e total aproximado de tributos |
+| v0.18.0 | Tomador estrangeiro e tabela de países                           |
 
 ## Cadastro
 
@@ -57,6 +57,7 @@ Versões ainda não publicadas, em ordem prevista de entrega. O release-please d
 | Consulta cadastral: Inscrição Estadual                                          | Completo   | Consulta cadastral: CNPJ                                              | A consulta de CNPJ da Company traz a inscrição ativa da UF do endereço; a falha do provedor não impede os demais dados. Veja [consultas](lookups.md#buscar-os-dados-de-um-cnpj).                                                                                                                                                                                      |
 | Item BR na barra do ERPNext                                                     | Completo   | —                                                                     | O último item da barra abre as tabelas e configurações do app.                                                                                                                                                                                                                                                                                                        |
 | Itens de outros apps no menu BR                                                 | Em revisão | Item BR na barra do ERPNext                                           | Os itens declarados por um app no hook `brazil_menu_items` aparecem no menu BR para quem tem acesso a eles, e saem quando o app é desinstalado, sem mudança neste app. Veja [itens no menu BR](integrations.md#itens-no-menu-br).                                                                                                                                     |
+| Cadastro na API pública em Python                                               | Em revisão | Validação de CPF e CNPJ, consultas cadastrais                         | Outro app valida e formata CPF e CNPJ, lê o endereço e a UF que decidem as validações e faz as consultas de CEP, CNPJ e Inscrição Estadual só com `brazil_compliance.api`. Veja [integrações](integrations.md).                                                                                                                                                       |
 
 ## Tabelas de referência
 
