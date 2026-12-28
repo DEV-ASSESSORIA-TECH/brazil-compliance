@@ -122,7 +122,7 @@ class TestWithholdings(IntegrationTestCase):
 	def row(self, sales, company, service_type, price, has_inss=0):
 		return {
 			"item_name": "Serviço",
-			"description": "Serviço",
+			"description": f"{service_type} {price}",
 			"uom": self.uom,
 			"conversion_factor": 1,
 			"qty": 2,
