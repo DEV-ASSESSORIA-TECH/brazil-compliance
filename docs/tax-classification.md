@@ -55,7 +55,7 @@ A versão da classificação é a data da publicação mais recente entre os có
 1. No Portal da Conformidade Fácil, exporte a tabela em JSON; na página da NFS-e, baixe o Anexo VII.
 1. Gere `tax_classifications.json` e `operation_indicators.json` com os mesmos campos, atualizando `snapshot_version` e `reference_date`.
 1. Atualize as contagens nos testes e nesta página.
-1. Execute `bench --site <site> migrate` em cada site.
+1. Siga o [procedimento de atualização](provisioning.md#atualizar-o-app-e-as-tabelas).
 
 ## Detalhes técnicos
 

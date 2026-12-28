@@ -57,7 +57,7 @@ Numa empresa já cadastrada, [crie as contas e as linhas](iss-taxes.md#empresas-
 
 ## Se aparecer um aviso { #se-aparecer-um-aviso }
 
-Os avisos não impedem o salvamento. Exceto na diferença dos impostos, os valores da seção **IBS e CBS** ficam zerados.
+Os avisos não impedem o salvamento. Exceto na diferença dos impostos, ficam zerados os valores dos tributos que não puderam ser calculados. No CRT 2, a falta de dados do Simples Nacional pode impedir o cálculo da CBS no DAS sem impedir o do IBS no regime regular.
 
 | Aviso                                                                                     | O que fazer                                                                                                    |
 | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -113,5 +113,7 @@ Esses valores já estão no preço: não aumentam o total da nota.
 - **Compras:** o crédito do IBS e da CBS das compras não é calculado.
 
 ## Detalhes técnicos
+
+A [conferência dos impostos](iss-calculation.md#conferencia-dos-impostos) segue a regra compartilhada.
 
 Regras em `brazil_compliance/core/taxes/ibs_cbs.py`; leitura e gravação da fatura em `brazil_compliance/validators/ibs_cbs.py`. A taxa das linhas de imposto é posta no `before_validate` da Sales Invoice, antes de o ERPNext calcular o total; os demais valores, no `validate`, depois do ISS. As linhas são reconhecidas pela **Conta de CBS a Recolher** e pela **Conta de IBS a Recolher** da Company; sem as contas, nada é somado nem comparado. Os identificadores estão em [campos customizados](custom-fields.md#sales-invoice). As fórmulas são as dos campos `vBC`, `vTotNF`, `vReceitaBrutaSN`, `vCBSSN` e `vIBSSN` do Anexo VI da [documentação técnica da NFS-e](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc).

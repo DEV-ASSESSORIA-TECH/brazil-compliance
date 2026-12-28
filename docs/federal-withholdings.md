@@ -11,6 +11,8 @@ O tipo de retenção de cada serviço, as dispensas e as deduções do INSS são
 
 ## Preparar os cadastros
 
+Informe o [CRT da empresa](tax-regime.md); sem ele, as retenções não são calculadas.
+
 1. No Item do [serviço](services.md), aba **Imposto**, seção **Brasil**, escolha o **Tipo de Retenção Federal**:
 
    | Tipo                                          | IRRF | PIS, COFINS e CSLL |
@@ -88,7 +90,7 @@ Os avisos não impedem o salvamento.
 | Tomador ME/EPP ou MEI               | Não, desde 01/01/2027 | Não                | Sim            |
 | Pessoa física ou outro país         | Não                   | Não                | Não            |
 
-A opção da sua empresa vem do [CRT](tax-regime.md). O país do cliente vem do endereço da fatura; o do fornecedor, do cadastro. O anexo do serviço vem do **Anexo do Simples Nacional** do Item. Numa fatura de ME/EPP com anexos diferentes, só os itens do Anexo IV entram na base do INSS.
+A opção da sua empresa vem do [CRT](tax-regime.md). O país do cliente vem do endereço da fatura ou, sem esse endereço, do [endereço do cliente](tax-id.md#endereco-do-customer); o do fornecedor, do cadastro. Sem país informado, o app assume Brasil. O anexo do serviço vem do **Anexo do Simples Nacional** do Item. Numa fatura de ME/EPP com anexos diferentes, só os itens do Anexo IV entram na base do INSS.
 
 ### Fim do PIS e da COFINS { #fim-do-pis-e-da-cofins }
 
@@ -112,6 +114,8 @@ Repete as alíquotas e as dispensas da fatura original, na proporção dos itens
 O app não emite guias nem entrega declarações. Veja as [contas de tributos](company-defaults.md#contas-de-tributos).
 
 ## Detalhes técnicos
+
+A [conferência dos impostos](iss-calculation.md#conferencia-dos-impostos) segue a regra compartilhada.
 
 Regras em `brazil_compliance/core/taxes/withholdings.py`; leitura e gravação das faturas em `brazil_compliance/validators/withholdings.py`. As linhas são preenchidas no `before_validate` da Sales Invoice e da Purchase Invoice, antes de o ERPNext calcular o total; os demais valores, no `validate`. As linhas são reconhecidas pelas contas da Company: sem elas, nada é descontado nem comparado. Tributos com a mesma conta dividem a linha. Cada conta deve ter uma só linha, do tipo **Sobre o Total Líquido** ou **Real** e, nas compras, que deduza.
 

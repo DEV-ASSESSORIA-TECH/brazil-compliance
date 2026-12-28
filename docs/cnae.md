@@ -35,7 +35,7 @@ A tabela é somente leitura na interface. A instalação e todo `bench migrate` 
 
 1. Gere o arquivo com o `id` e a `descricao` de cada subclasse da API e atualize `cnae_version`, `snapshot_version` e `reference_date`.
 1. Atualize a versão e a contagem nos testes e nesta página.
-1. Execute `bench --site <site> migrate` em cada site.
+1. Siga o [procedimento de atualização](provisioning.md#atualizar-o-app-e-as-tabelas).
 
 Um cadastro que usa um código removido da tabela só volta a ser salvo depois que o código é trocado. Corrija os cadastros junto com a mudança de versão.
 

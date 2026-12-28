@@ -29,7 +29,7 @@ A obrigação de emitir cada documento fiscal com o destaque segue o [cronograma
 
 1. Altere os períodos em `brazil_compliance/data/ibs_cbs_rates.json`, sem intervalo nem sobreposição entre eles, com `snapshot_version` e `reference_date`.
 1. Atualize os testes e esta página.
-1. Execute `bench --site <site> migrate` em cada site.
+1. Siga o [procedimento de atualização](provisioning.md#atualizar-o-app-e-as-tabelas).
 
 Se só a data da cobrança mudar, basta alterar o fim de um período e o início do seguinte.
 
