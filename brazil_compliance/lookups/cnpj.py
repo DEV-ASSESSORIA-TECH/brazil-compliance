@@ -310,9 +310,18 @@ def clear_outdated_lookup(doc, method=None):
 	"""`validate` hook for Company, Customer and Supplier.
 
 	The source and date of a lookup describe the CNPJ looked up, so they do not survive a change of tax ID.
+	Nor does the Simples Nacional option, which belongs to the company, that is, to the root of the CNPJ.
 	"""
 	before = doc.get_doc_before_save()
-	if not before or not doc.get("br_lookup_date") or normalize(before.tax_id) == normalize(doc.tax_id):
+	tax_id, previous = normalize(doc.tax_id), normalize(before.tax_id) if before else ""
+	if not before or previous == tax_id:
 		return
-	if before.br_lookup_date and get_datetime(before.br_lookup_date) == get_datetime(doc.br_lookup_date):
+	if doc.get("br_lookup_date"):
+		if not before.br_lookup_date or get_datetime(before.br_lookup_date) != get_datetime(
+			doc.br_lookup_date
+		):
+			return
 		doc.br_lookup_source = doc.br_lookup_date = None
+	option = "br_simples_nacional_option"
+	if previous and previous[:8] != tax_id[:8] and doc.get(option) == before.get(option):
+		doc.set(option, None)

@@ -114,13 +114,13 @@ def calculate_amounts(rates: Withholdings, base: float, inss_base: float) -> Wit
 	)
 
 
-def apply_minimum(rates: Withholdings, base: float, inss_base: float) -> Withholdings:
-	"""Rates without the ones whose amount is too small to be withheld."""
-	amounts = calculate_amounts(rates, base, inss_base)
-	if round(amounts.irrf, 2) <= MINIMUM:
+def apply_minimum(rates: Withholdings, amounts: Withholdings) -> Withholdings:
+	"""Rates without the ones whose amount, already rounded by the caller, is too small to be withheld."""
+	if amounts.irrf <= MINIMUM:
 		rates = replace(rates, irrf=0)
+	# A sum of cents: `round` only removes the error of the binary fractions.
 	if round(amounts.social_contributions, 2) <= MINIMUM:
 		rates = replace(rates, pis=0, cofins=0, csll=0)
-	if round(amounts.inss, 2) < MINIMUM:
+	if amounts.inss < MINIMUM:
 		rates = replace(rates, inss=0)
 	return rates

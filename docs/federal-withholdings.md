@@ -48,7 +48,7 @@ A empresa nova com o plano de contas brasileiro já tem os modelos:
 | Compra | Só retenções federais                     | `Retenções Federais de Terceiros`              |
 | Compra | A empresa também retém o ISS do prestador | `ISS e Retenções Federais de Terceiros`        |
 
-As linhas das retenções vêm com taxa 0, e o app as preenche ao salvar. Quando a retenção incide sobre a fatura inteira, a linha recebe a alíquota. Numa fatura com outros itens, ou com deduções no INSS, a linha passa ao tipo **Real** e recebe o valor, porque o ERPNext aplicaria a taxa a todos os itens e a arredondaria.
+As linhas das retenções vêm com taxa 0, e o app as preenche ao salvar. Quando a retenção incide sobre a fatura inteira, a linha recebe a alíquota. Numa fatura com outros itens, com deduções no INSS ou com diferença de centavos, a linha passa ao tipo **Real** e recebe o valor, porque o ERPNext aplicaria a taxa a todos os itens e a arredondaria.
 
 - **Simples Nacional, Anexo IV, com INSS e sem retenção do ISS:** use `ISS Retido pelo Cliente e Retenções Federais` com taxa 0 na linha do ISS.
 - **Empresa já cadastrada:** [crie as contas e as linhas](iss-taxes.md#empresas-ja-cadastradas).
@@ -57,12 +57,12 @@ As linhas das retenções vêm com taxa 0, e o app as preenche ao salvar. Quando
 
 Os avisos não impedem o salvamento.
 
-| Aviso                                              | O que fazer                                                                                                                          |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Preencha a Opção pelo Simples Nacional             | Preencha no cliente ou no fornecedor. Sem ela, o app calcula como se fosse não optante                                               |
-| Os serviços têm tipos de retenção diferentes       | Faça uma fatura para cada tipo                                                                                                       |
-| Órgãos públicos retêm por uma tabela própria       | Digite as taxas nas linhas dos impostos: elas são mantidas. O INSS é calculado. Veja [administração pública](#administracao-publica) |
-| A conta tem um valor, mas as retenções pedem outro | Escolha o [modelo de impostos](#modelo-de-impostos) certo, ou corrija a linha                                                        |
+| Aviso                                              | O que fazer                                                                                                                                                       |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Preencha a Opção pelo Simples Nacional             | Preencha no cliente ou no fornecedor. Sem ela, o app calcula como se fosse não optante                                                                            |
+| Os serviços têm tipos de retenção diferentes       | Faça uma fatura para cada tipo                                                                                                                                    |
+| Órgãos públicos retêm por uma tabela própria       | Digite as taxas nas linhas dos impostos, com sinal de menos (`-4,8`): elas são mantidas. O INSS é calculado. Veja [administração pública](#administracao-publica) |
+| A conta tem um valor, mas as retenções pedem outro | Escolha o [modelo de impostos](#modelo-de-impostos) certo, ou corrija a linha                                                                                     |
 
 ## Regras
 
@@ -88,7 +88,7 @@ Os avisos não impedem o salvamento.
 | Tomador ME/EPP ou MEI               | Não, desde 01/01/2027 | Não                | Sim            |
 | Pessoa física ou outro país         | Não                   | Não                | Não            |
 
-A opção da sua empresa vem do [CRT](tax-regime.md). O país do cliente vem do endereço da fatura; o do fornecedor, do cadastro. Nas compras, o anexo do serviço vem do **Anexo do Simples Nacional** do Item.
+A opção da sua empresa vem do [CRT](tax-regime.md). O país do cliente vem do endereço da fatura; o do fornecedor, do cadastro. O anexo do serviço vem do **Anexo do Simples Nacional** do Item. Numa fatura de ME/EPP com anexos diferentes, só os itens do Anexo IV entram na base do INSS.
 
 ### Fim do PIS e da COFINS { #fim-do-pis-e-da-cofins }
 
@@ -98,11 +98,11 @@ A retenção é feita no pagamento. Por isso, o app usa o último vencimento da 
 
 ### Administração pública { #administracao-publica }
 
-Órgãos públicos retêm por uma tabela própria, que depende do ente e do que é fornecido. Com **Administração Pública** marcado no cliente, o app calcula só o INSS e mantém as taxas digitadas nas outras linhas.
+Órgãos públicos retêm por uma tabela própria, que depende do ente e do que é fornecido. Com **Administração Pública** marcado no cliente, o app calcula só o INSS e mantém as taxas digitadas nas outras linhas. Na venda, uma taxa positiva somaria ao total: digite-a com sinal de menos.
 
 ### Devolução
 
-Repete as alíquotas e as dispensas da fatura original, na proporção dos itens devolvidos, qualquer que seja a data.
+Repete as alíquotas e as dispensas da fatura original, na proporção dos itens devolvidos, qualquer que seja a data. Se as contas da Company mudaram depois da fatura, o app avisa: as linhas copiadas têm as contas antigas, e o valor delas deve ser conferido à mão.
 
 ## Recolher e compensar
 
@@ -113,6 +113,6 @@ O app não emite guias nem entrega declarações. Veja as [contas de tributos](c
 
 ## Detalhes técnicos
 
-Regras em `brazil_compliance/core/taxes/withholdings.py`; leitura e gravação das faturas em `brazil_compliance/validators/withholdings.py`. As linhas são preenchidas no `before_validate` da Sales Invoice e da Purchase Invoice, antes de o ERPNext calcular o total; os demais valores, no `validate`. As linhas são reconhecidas pelas contas da Company: sem elas, nada é descontado nem comparado. Cada conta deve ter uma só linha, do tipo **Sobre o Total Líquido** ou **Real** e, nas compras, que deduza.
+Regras em `brazil_compliance/core/taxes/withholdings.py`; leitura e gravação das faturas em `brazil_compliance/validators/withholdings.py`. As linhas são preenchidas no `before_validate` da Sales Invoice e da Purchase Invoice, antes de o ERPNext calcular o total; os demais valores, no `validate`. As linhas são reconhecidas pelas contas da Company: sem elas, nada é descontado nem comparado. Tributos com a mesma conta dividem a linha. Cada conta deve ter uma só linha, do tipo **Sobre o Total Líquido** ou **Real** e, nas compras, que deduza.
 
 A **Categoria de Retenção Fiscal** do ERPNext não é usada: nas vendas, ela soma o imposto ao total em vez de descontar, e aceita uma só categoria por item. Os identificadores estão em [campos customizados](custom-fields.md#sales-invoice).

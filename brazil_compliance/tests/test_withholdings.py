@@ -240,6 +240,51 @@ class TestWithholdings(IntegrationTestCase):
 				self.assertEqual(self.amounts(doc), (0, 0, 0, 0, expected))
 				self.assertEqual(doc.grand_total, 1000 - expected)
 
+	def test_only_the_annex_iv_has_inss_in_simples_nacional(self):
+		frappe.db.set_value("Company", self.company, "br_crt", SIMPLES)
+		frappe.clear_document_cache("Company", self.company)
+		doc = self.invoice((LABOR, 1000, 1), (LABOR, 600, 1))
+		doc.items[0].br_simples_annex, doc.items[1].br_simples_annex = "Anexo IV", "Anexo III"
+		doc.save()
+		self.assertEqual((doc.br_inss_base, self.amounts(doc)), (1000, (0, 0, 0, 0, 110)))
+		self.assertEqual(doc.grand_total, 1490)
+		doc.submit()
+		frappe.db.set_value("Company", self.company, "br_crt", NORMAL)
+		frappe.clear_document_cache("Company", self.company)
+		credit_note = make_sales_return(doc.name)
+		credit_note.update({"set_posting_time": 1, "posting_date": WITHOUT_PIS_AND_COFINS})
+		credit_note.insert()
+		self.assertEqual((credit_note.br_inss_base, credit_note.grand_total), (-1000, -1490))
+
+	def set_company_account(self, field, account_name):
+		account = frappe.db.get_value("Account", {"company": self.company, "account_name": account_name})
+		frappe.db.set_value("Company", self.company, field, account)
+		frappe.clear_document_cache("Company", self.company)
+
+	def test_taxes_with_the_same_account_share_the_row(self):
+		self.set_company_account("br_pis_recoverable_account", "COFINS Retida a Compensar")
+		doc = self.invoice((PROFESSIONAL, 1000))
+		row = next(tax for tax in doc.taxes if tax.account_head == "COFINS Retida a Compensar - BWH")
+		self.assertEqual((row.rate, row.tax_amount), (-3.65, -36.5))
+		self.assertEqual(doc.grand_total, 938.5)
+		self.assertNotIn("withholdings of this invoice", self.messages())
+
+	def test_the_shared_row_has_the_sum_of_the_rounded_amounts(self):
+		doc = self.invoice((LABOR, 1000.51), doctype="Purchase Invoice", bill_no="1")
+		self.assertEqual(self.amounts(doc), (10.01, 6.5, 30.02, 10.01, 0))
+		row = next(tax for tax in doc.taxes if tax.account_head.startswith("PIS, COFINS e CSLL"))
+		self.assertEqual((row.charge_type, row.tax_amount), ("Actual", 46.53))
+
+	def test_return_warns_when_the_accounts_changed(self):
+		doc = self.invoice((LABOR, 5000, 1), br_inss_deductions=1000).submit()
+		self.set_company_account("br_inss_recoverable_account", "Clientes")
+		credit_note = make_sales_return(doc.name)
+		credit_note.update({"set_posting_time": 1, "posting_date": WITHOUT_PIS_AND_COFINS})
+		credit_note.items[0].qty = -1
+		frappe.clear_messages()
+		credit_note.insert()
+		self.assertIn("withholdings of this invoice", self.messages())
+
 	def test_waivers(self):
 		doc = self.invoice((LABOR, 1000.51, 1), br_irrf_waived=1, br_inss_waived=1)
 		self.assertEqual(self.amounts(doc), (0, 6.5, 30.02, 10.01, 0))

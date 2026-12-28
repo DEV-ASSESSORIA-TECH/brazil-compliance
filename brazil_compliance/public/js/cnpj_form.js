@@ -13,8 +13,12 @@ for (const doctype of ["Company", "Customer", "Supplier"]) {
 		tax_id(frm) {
 			const tax_id = brazil_compliance.normalize_tax_id(frm.doc.tax_id);
 			if (tax_id === frm.br_tax_id) return;
+			const previous = frm.br_tax_id;
 			frm.br_tax_id = tax_id;
-			const filled = brazil_compliance.CNPJ_FIELDS.filter((field) => frm.doc[field]);
+			const fields = [...brazil_compliance.CNPJ_FIELDS];
+			// The option belongs to the company: its branches have the same CNPJ root.
+			if (previous && previous.slice(0, 8) !== tax_id.slice(0, 8)) fields.push("br_simples_nacional_option");
+			const filled = fields.filter((field) => frm.doc[field]);
 			if (filled.length) frm.set_value(Object.fromEntries(filled.map((field) => [field, ""])));
 		},
 		before_save(frm) {

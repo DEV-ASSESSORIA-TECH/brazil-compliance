@@ -52,7 +52,7 @@ Num cadastro novo, o endereço encontrado abre sozinho depois do primeiro salvam
 
 Na [criação de Customer e Supplier](customers-suppliers.md), a consulta preenche o próprio diálogo, sem a etapa de seleção: só os campos vazios recebem dados, e tudo pode ser revisto antes de salvar. Os CNAEs e, no Customer, os dados do cartão CNPJ também são gravados.
 
-**Aplicar Selecionados** registra a origem e a data no cadastro; **Criar Endereço**, no endereço criado. Alterar o **CPF/CNPJ** limpa a origem e a data do cadastro e, no Customer, os dados do cartão CNPJ, porque eles se referem ao CNPJ anterior.
+**Aplicar Selecionados** registra a origem e a data no cadastro; **Criar Endereço**, no endereço criado. Alterar o **CPF/CNPJ** limpa a origem e a data do cadastro e, no Customer, os dados do cartão CNPJ, porque eles se referem ao CNPJ anterior. A troca da raiz do CNPJ também limpa a **Opção pelo Simples Nacional** do Customer e do Supplier, se ela não mudou no mesmo salvamento nem veio de uma consulta do CNPJ novo.
 
 ## Provedores
 

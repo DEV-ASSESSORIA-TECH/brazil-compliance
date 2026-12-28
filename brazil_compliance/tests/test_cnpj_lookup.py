@@ -304,6 +304,22 @@ class TestCNPJLookup(IntegrationTestCase):
 		customer.save()
 		self.assertFalse(customer.br_lookup_source or customer.br_lookup_date)
 
+	def test_simples_option_does_not_survive_another_company(self):
+		option = "br_simples_nacional_option"
+		customer = frappe.get_doc(
+			{"doctype": "Customer", "customer_name": frappe.generate_hash(length=8), option: "ME/EPP"}
+		).insert()
+		# The first CNPJ describes the same customer, and a branch has the same option.
+		for tax_id in (CNPJ, "12ABC34501DE35", "19.131.243/0001-97"):
+			with self.subTest(tax_id=tax_id):
+				expected = None if tax_id.startswith("19") else "ME/EPP"
+				customer.tax_id = tax_id
+				customer.save()
+				self.assertEqual(customer.get(option), expected)
+		customer.update({"tax_id": CNPJ, option: "MEI"})
+		customer.save()
+		self.assertEqual(customer.get(option), "MEI")
+
 	def test_invalid_phone_found_is_kept_when_saved(self):
 		phone = self.lookup({**MINHA_RECEITA, "ddd_telefone_1": "1100 12345"})["address"]["phone"]
 		self.assertEqual(phone, "110012345")

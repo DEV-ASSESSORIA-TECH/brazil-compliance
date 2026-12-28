@@ -28,7 +28,7 @@ Abra o cadastro e vá à aba **Imposto**. **Outros Dados Fiscais** vem recolhida
 
 - **Cliente que é órgão público:** marque [Administração Pública](pgdas-d.md#administracao-publica).
 - **Cliente que é filial:** o app procura a matriz entre os clientes; veja [cartão CNPJ](cnpj-registration.md).
-- **Simples Nacional:** confira a opção do cliente e do fornecedor, preenchida pela busca. Ela decide as [retenções federais](federal-withholdings.md#quem-retem).
+- **Simples Nacional:** confira a opção do cliente e do fornecedor. Se a busca não a preencher, preencha à mão: vazia, vale como não optante. Ela decide as [retenções federais](federal-withholdings.md#quem-retem).
 
 ## O que você precisa saber
 

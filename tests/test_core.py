@@ -339,8 +339,12 @@ class TestWithholdings(TestCase):
 			(215.20, 1000, {"irrf": 0}),
 		):
 			with self.subTest(base=base):
+				amounts = withholdings.calculate_amounts(rates, base, inss_base)
+				amounts = Withholdings(
+					**{tax: round(value, 2) for tax, value in dataclasses.asdict(amounts).items()}
+				)
 				self.assertEqual(
-					withholdings.apply_minimum(rates, base, inss_base), dataclasses.replace(rates, **expected)
+					withholdings.apply_minimum(rates, amounts), dataclasses.replace(rates, **expected)
 				)
 
 	def test_amounts(self):

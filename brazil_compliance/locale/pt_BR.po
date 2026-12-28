@@ -1754,8 +1754,8 @@ msgid "The invoice has services with different types of federal withholding. Use
 msgstr "A fatura tem serviços com tipos de retenção federal diferentes. Use uma fatura para cada um: o IRRF, o PIS, a COFINS e a CSLL não foram calculados."
 
 #: brazil_compliance/validators/withholdings.py
-msgid "The IRRF, the PIS, the COFINS and the CSLL were not calculated: public bodies withhold by their own table. Type the rates in the taxes of the invoice."
-msgstr "O IRRF, o PIS, a COFINS e a CSLL não foram calculados: órgãos públicos retêm por uma tabela própria. Digite as taxas nos impostos da fatura."
+msgid "The IRRF, the PIS, the COFINS and the CSLL were not calculated: public bodies withhold by their own table. Type the rates in the taxes of the invoice, with a minus sign."
+msgstr "O IRRF, o PIS, a COFINS e a CSLL não foram calculados: órgãos públicos retêm por uma tabela própria. Digite as taxas nos impostos da fatura, com sinal de menos."
 
 #: brazil_compliance/validators/withholdings.py
 msgid "Check the Federal Withholdings"
