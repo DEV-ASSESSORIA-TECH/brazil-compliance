@@ -4,10 +4,10 @@ import json
 import re
 from pathlib import Path
 
-from brazil_compliance.catalog import sync_records
+from brazil_compliance.tables.catalog import sync_records
 
 DOCTYPE = "BR CNAE"
-SNAPSHOT_PATH = Path(__file__).parent / "data" / "cnae_subclasses.json"
+SNAPSHOT_PATH = Path(__file__).parents[1] / "data" / "cnae_subclasses.json"
 CODE_PATTERN = re.compile(r"[0-9]{7}")
 
 

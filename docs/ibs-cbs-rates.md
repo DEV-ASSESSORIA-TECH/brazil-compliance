@@ -35,4 +35,4 @@ Se só a data da cobrança mudar, basta alterar o fim de um período e o início
 
 ## Detalhes técnicos
 
-Código em `brazil_compliance/ibs_cbs_rates.py`. O cálculo lê o arquivo do app, e `BR IBS CBS Rate` o mostra na interface. Outros apps usam [`get_ibs_cbs_rates`](integrations.md#aliquotas-do-ibs-e-da-cbs).
+Código em `brazil_compliance/tables/ibs_cbs_rates.py`. O cálculo lê o arquivo do app, e `BR IBS CBS Rate` o mostra na interface. Outros apps usam [`get_ibs_cbs_rates`](integrations.md#aliquotas-do-ibs-e-da-cbs).

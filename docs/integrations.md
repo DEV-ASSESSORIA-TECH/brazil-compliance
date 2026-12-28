@@ -22,6 +22,8 @@ As funções Python não verificam permissões: quem as chama verifica. As chama
 
 </div>
 
+As funções Python são importadas de `brazil_compliance.api`. Não importe dos outros módulos: eles podem mudar de lugar.
+
 As validações também rodam ao gravar pela API e pela importação de dados: o valor gravado pode voltar formatado, como em [CPF e CNPJ](tax-id.md#regras) e [endereços](address-rules.md#quando-valida).
 
 ## Razão social
@@ -38,7 +40,7 @@ Num modelo de impressão Jinja:
 Em Python:
 
 ```python
-from brazil_compliance.legal_name import get_legal_name
+from brazil_compliance.api import get_legal_name
 
 get_legal_name("Supplier", invoice.supplier)
 ```
@@ -50,7 +52,7 @@ get_legal_name("Supplier", invoice.supplier)
 Informa a opção e se os tributos federais e o ISS são pagos no DAS, conforme a [tabela por CRT](tax-regime.md#situacao-no-simples-nacional). Retorna `None` quando a Company não tem CRT.
 
 ```python
-from brazil_compliance.simples_nacional import get_simples_nacional_situation
+from brazil_compliance.api import get_simples_nacional_situation
 
 situation = get_simples_nacional_situation("Minha Empresa")
 # SimplesNacionalSituation(option='ME/EPP', federal_taxes_in_simples=True, iss_in_simples=True)
@@ -61,7 +63,7 @@ situation = get_simples_nacional_situation("Minha Empresa")
 Converte o valor gravado no [código dos documentos fiscais](state-registration.md#indicador-de-contribuinte).
 
 ```python
-from brazil_compliance.validators.state_registration import get_taxpayer_indicator_code
+from brazil_compliance.api import get_taxpayer_indicator_code
 
 get_taxpayer_indicator_code(customer.br_taxpayer_indicator)  # "9"
 ```
@@ -71,7 +73,7 @@ get_taxpayer_indicator_code(customer.br_taxpayer_indicator)  # "9"
 Devolve a [alíquota que vale](iss-rates.md#qual-aliquota-vale) na data, ou `None` quando não há. O município é o código IBGE; o serviço, o código nacional sem pontos.
 
 ```python
-from brazil_compliance.iss_rates import get_iss_rate
+from brazil_compliance.api import get_iss_rate
 
 get_iss_rate("3550308", "010101", "2026-12-23")
 ```
@@ -81,7 +83,7 @@ get_iss_rate("3550308", "010101", "2026-12-23")
 `get_calculation` devolve a RBT12 e o Fator R do mês da data, ou `None` antes do início de atividade. `get_rate` devolve as alíquotas efetivas de um anexo, em porcentagem.
 
 ```python
-from brazil_compliance.simples_months import get_calculation
+from brazil_compliance.api import get_calculation
 
 calculation = get_calculation("Minha Empresa", "2027-03-10")
 calculation.rbt12  # {'domestic': 600000.0, 'export': 0.0}
@@ -93,12 +95,12 @@ rate.taxes  # a parte de cada tributo
 
 Confira antes `calculation.missing_revenue` e `calculation.missing_payroll`, os meses sem receita ou folha informada: com eles, o Fator R é `None`, e sem a receita a RBT12 está incompleta.
 
-Para um anexo, uma RBT12 e uma data quaisquer, use `get_effective_rate("III", 600000, "2027-03-10")`, de `brazil_compliance.simples_tables`.
+Para um anexo, uma RBT12 e uma data quaisquer, use `get_effective_rate("III", 600000, "2027-03-10")`.
 
 Para as alíquotas que a NFS-e informa, com duas casas, use `get_document_rates`. O segundo valor é o motivo, quando faltam dados.
 
 ```python
-from brazil_compliance.simples_months import get_document_rates
+from brazil_compliance.api import get_document_rates
 
 get_document_rates("Minha Empresa", ["Anexo III"], "2027-03-10")
 # ({'CBS': 1.73, 'IBS': 0.02}, None)
@@ -109,7 +111,7 @@ get_document_rates("Minha Empresa", ["Anexo III"], "2027-03-10")
 Devolve as [alíquotas padrão](ibs-cbs-rates.md) em vigor na data, em porcentagem, ou `None` fora dos períodos da tabela.
 
 ```python
-from brazil_compliance.ibs_cbs_rates import get_ibs_cbs_rates
+from brazil_compliance.api import get_ibs_cbs_rates
 
 rates = get_ibs_cbs_rates("2027-03-10")
 rates.cbs_rate  # 10.4

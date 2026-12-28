@@ -3,7 +3,7 @@
 import frappe
 from frappe import _
 
-from brazil_compliance.simples_nacional import NOT_OPTED, SIMPLES_NACIONAL, situation_from_crt
+from brazil_compliance.simples.situation import NOT_OPTED, SIMPLES_NACIONAL, situation_from_crt
 from brazil_compliance.validators.address import validate_ibge_municipality_code
 
 TAX_ACCOUNTS = (

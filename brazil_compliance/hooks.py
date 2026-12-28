@@ -9,19 +9,19 @@ required_apps = ["frappe/erpnext"]
 
 # frappe_provisioning is a Python dependency (pyproject.toml), not a required app.
 after_install = [
-	"brazil_compliance.provisioning.apply",
-	"brazil_compliance.printing.set_default_print_format",
-	"brazil_compliance.site_defaults.set_site_defaults",
-	"brazil_compliance.site_defaults.unset_default_tax_templates",
+	"brazil_compliance.setup.provisioning.apply",
+	"brazil_compliance.documents.printing.set_default_print_format",
+	"brazil_compliance.setup.site_defaults.set_site_defaults",
+	"brazil_compliance.setup.site_defaults.unset_default_tax_templates",
 ]
-after_migrate = ["brazil_compliance.provisioning.apply", "brazil_compliance.menu.sync_menu"]
+after_migrate = ["brazil_compliance.setup.provisioning.apply", "brazil_compliance.setup.menu.sync_menu"]
 
 # Other apps add items to the BR menu with the `brazil_menu_items` hook. These also run for this app.
-after_app_install = "brazil_compliance.menu.sync_menu"
-after_app_uninstall = "brazil_compliance.menu.sync_menu_after_uninstall"
+after_app_install = "brazil_compliance.setup.menu.sync_menu"
+after_app_uninstall = "brazil_compliance.setup.menu.sync_menu_after_uninstall"
 
 # Search of the municipalities in every link field: the exact name comes first.
-standard_queries = {"BR Municipality": "brazil_compliance.municipalities.search_municipalities"}
+standard_queries = {"BR Municipality": "brazil_compliance.tables.municipalities.search_municipalities"}
 
 provisioning_manifests = ["manifests"]
 
@@ -35,8 +35,8 @@ app_include_icons = ["/assets/brazil_compliance/icons/icons.svg"]
 # Available in print formats and other Jinja templates.
 jinja = {
 	"methods": [
-		"brazil_compliance.legal_name.get_legal_name",
-		"brazil_compliance.printing.get_amount_in_words",
+		"brazil_compliance.documents.legal_name.get_legal_name",
+		"brazil_compliance.documents.printing.get_amount_in_words",
 	]
 }
 
@@ -57,7 +57,7 @@ doctype_js = {
 doc_events = {
 	"Company": {
 		"before_validate": [
-			"brazil_compliance.company_setup.set_defaults",
+			"brazil_compliance.setup.company.set_defaults",
 			"brazil_compliance.validators.phone.validate_phones",
 		],
 		"validate": [
@@ -67,22 +67,22 @@ doc_events = {
 			"brazil_compliance.validators.cnae.validate_cnaes",
 			"brazil_compliance.lookups.cnpj.clear_outdated_lookup",
 			"brazil_compliance.validators.company.validate_company",
-			"brazil_compliance.simples_months.validate_cnpj_root",
+			"brazil_compliance.simples.months.validate_cnpj_root",
 		],
-		"on_update": "brazil_compliance.company_setup.set_up_company",
+		"on_update": "brazil_compliance.setup.company.set_up_company",
 	},
 	"Address": {
 		"before_validate": "brazil_compliance.validators.phone.validate_phones",
 		"validate": "brazil_compliance.validators.address.validate_address",
 	},
 	"Contact": {"before_validate": "brazil_compliance.validators.phone.validate_contact_phones"},
-	"Item": {"validate": "brazil_compliance.services.set_service_item"},
+	"Item": {"validate": "brazil_compliance.tables.services.set_service_item"},
 	"Lead": {"before_validate": "brazil_compliance.validators.phone.validate_phones"},
 	"Sales Taxes and Charges Template": {
-		"before_insert": "brazil_compliance.company_setup.unset_default_template"
+		"before_insert": "brazil_compliance.setup.company.unset_default_template"
 	},
 	"Purchase Taxes and Charges Template": {
-		"before_insert": "brazil_compliance.company_setup.unset_default_template"
+		"before_insert": "brazil_compliance.setup.company.unset_default_template"
 	},
 	"Sales Invoice": {
 		"before_validate": [
@@ -119,4 +119,4 @@ doc_events = {
 	},
 }
 
-scheduler_events = {"daily_long": ["brazil_compliance.simples_alerts.notify"]}
+scheduler_events = {"daily_long": ["brazil_compliance.simples.alerts.notify"]}

@@ -1,7 +1,7 @@
 import frappe
 from frappe.tests import IntegrationTestCase
 
-from brazil_compliance.addresses import set_primary_address
+from brazil_compliance.documents.addresses import set_primary_address
 from brazil_compliance.tests.test_validation import ensure_default_address_template
 from brazil_compliance.validators.address import find_ibge_municipality_code
 

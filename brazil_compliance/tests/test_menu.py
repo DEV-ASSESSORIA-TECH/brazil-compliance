@@ -4,7 +4,7 @@ import frappe
 from frappe.boot import get_module_sidebars
 from frappe.tests import IntegrationTestCase
 
-from brazil_compliance import menu
+from brazil_compliance.setup import menu
 
 SECTION = {
 	"label": "Test Section",
@@ -75,8 +75,8 @@ class TestMenu(IntegrationTestCase):
 		self.assertNotIn("Restricted Link", items)
 
 	def test_hooks(self):
-		self.assertIn("brazil_compliance.menu.sync_menu", frappe.get_hooks("after_migrate"))
-		self.assertIn("brazil_compliance.menu.sync_menu", frappe.get_hooks("after_app_install"))
+		self.assertIn("brazil_compliance.setup.menu.sync_menu", frappe.get_hooks("after_migrate"))
+		self.assertIn("brazil_compliance.setup.menu.sync_menu", frappe.get_hooks("after_app_install"))
 		self.assertIn(
-			"brazil_compliance.menu.sync_menu_after_uninstall", frappe.get_hooks("after_app_uninstall")
+			"brazil_compliance.setup.menu.sync_menu_after_uninstall", frappe.get_hooks("after_app_uninstall")
 		)

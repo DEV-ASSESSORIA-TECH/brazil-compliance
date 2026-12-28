@@ -1,7 +1,7 @@
 import frappe
 from frappe.tests import IntegrationTestCase, UnitTestCase
 
-from brazil_compliance.tax_classification import (
+from brazil_compliance.tables.tax_classification import (
 	get_indicator_title,
 	read_classifications,
 	read_indicators,

@@ -3,7 +3,8 @@ from erpnext.controllers.accounts_controller import get_default_taxes_and_charge
 from frappe.tests import IntegrationTestCase
 from frappe.utils import getdate
 
-from brazil_compliance.company_setup import (
+from brazil_compliance.patches.v0_10.name_taxpayer_indicators import execute as name_taxpayer_indicators
+from brazil_compliance.setup.company import (
 	CHART,
 	DEFAULT_ACCOUNTS,
 	PURCHASE_TEMPLATE,
@@ -12,7 +13,6 @@ from brazil_compliance.company_setup import (
 	get_holiday_list,
 	set_defaults,
 )
-from brazil_compliance.patches.v0_10.name_taxpayer_indicators import execute as name_taxpayer_indicators
 
 # Account created for the taxes: root type, type, group.
 LIABILITIES = ("Liability", "Tax", "OBRIGAÇÕES DE CURTO PRAZO")

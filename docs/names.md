@@ -30,4 +30,4 @@ A [impressão da fatura de venda](invoice-print.md) do app usa a razão social. 
 
 ## Detalhes técnicos
 
-Código em `brazil_compliance/legal_name.py` e `brazil_compliance/validators/legal_name.py`.
+Código em `brazil_compliance/documents/legal_name.py` e `brazil_compliance/validators/legal_name.py`.

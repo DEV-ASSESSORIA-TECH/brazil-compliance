@@ -9,7 +9,7 @@ import json
 import frappe
 from frappe.contacts.doctype.address_template.address_template import get_default_address_template
 
-from brazil_compliance.company_setup import ERPNEXT_TEMPLATES, PURCHASE_TEMPLATE, SALES_TEMPLATE
+from brazil_compliance.setup.company import ERPNEXT_TEMPLATES, PURCHASE_TEMPLATE, SALES_TEMPLATE
 
 CURRENCY = "BRL"
 SMALLEST_FRACTION = 0.01

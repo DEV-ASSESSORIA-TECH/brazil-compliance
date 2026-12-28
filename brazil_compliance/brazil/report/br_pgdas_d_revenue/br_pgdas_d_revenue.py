@@ -6,7 +6,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt, fmt_money
 
-from brazil_compliance.simples_months import (
+from brazil_compliance.simples.months import (
 	ANNEX_BY_FACTOR,
 	ANNEX_OPTIONS,
 	EXPORT,

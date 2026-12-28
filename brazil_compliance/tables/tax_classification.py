@@ -2,8 +2,8 @@
 
 import re
 
-from brazil_compliance.catalog import sync_records
-from brazil_compliance.services import read_snapshot
+from brazil_compliance.tables.catalog import sync_records
+from brazil_compliance.tables.services import read_snapshot
 
 CLASSIFICATION_DOCTYPE = "BR Tax Classification"
 INDICATOR_DOCTYPE = "BR Operation Indicator"

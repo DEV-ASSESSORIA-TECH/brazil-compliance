@@ -802,43 +802,43 @@ msgstr "Só as primeiras {0} linhas são mostradas."
 msgid "The import failed and no rate was changed. Try again; the cause is in the Error Log."
 msgstr "A importação falhou e nenhuma alíquota foi alterada. Tente de novo; a causa está no Error Log."
 
-#: brazil_compliance/iss_rates.py
+#: brazil_compliance/tables/iss_rates.py
 msgid "This is not a rates file of the NFS-e portal. Extract the ZIP file and upload the CSV of a state."
 msgstr "Este não é um arquivo de alíquotas do portal da NFS-e. Extraia o arquivo ZIP e envie o CSV de um estado."
 
-#: brazil_compliance/iss_rates.py
+#: brazil_compliance/tables/iss_rates.py
 msgid "The file must have the rates of a single state. Upload the CSV of a state, not the TXT file."
 msgstr "O arquivo deve ter as alíquotas de um só estado. Envie o CSV de um estado, não o arquivo TXT."
 
-#: brazil_compliance/iss_rates.py
+#: brazil_compliance/tables/iss_rates.py
 msgid "Wrong number of columns"
 msgstr "Número de colunas errado"
 
-#: brazil_compliance/iss_rates.py
+#: brazil_compliance/tables/iss_rates.py
 msgid "Service code is not in the national list"
 msgstr "Código de serviço fora da lista nacional"
 
-#: brazil_compliance/iss_rates.py
+#: brazil_compliance/tables/iss_rates.py
 msgid "No rate"
 msgstr "Sem alíquota"
 
-#: brazil_compliance/iss_rates.py
+#: brazil_compliance/tables/iss_rates.py
 msgid "Invalid rate"
 msgstr "Alíquota inválida"
 
-#: brazil_compliance/iss_rates.py
+#: brazil_compliance/tables/iss_rates.py
 msgid "Rate outside the limits of LC 116"
 msgstr "Alíquota fora dos limites da LC 116"
 
-#: brazil_compliance/iss_rates.py
+#: brazil_compliance/tables/iss_rates.py
 msgid "Invalid date"
 msgstr "Data inválida"
 
-#: brazil_compliance/iss_rates.py
+#: brazil_compliance/tables/iss_rates.py
 msgid "Municipality is not in the IBGE table"
 msgstr "Município fora da tabela do IBGE"
 
-#: brazil_compliance/iss_rates.py
+#: brazil_compliance/tables/iss_rates.py
 msgid "Repeated start date for the same service"
 msgstr "Data de início repetida para o mesmo serviço"
 

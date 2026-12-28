@@ -2,7 +2,7 @@
 frappe.ui.form.on("Item", {
 	setup(frm) {
 		frm.set_query("br_nbs", () => ({
-			query: "brazil_compliance.services.search_nbs",
+			query: "brazil_compliance.tables.services.search_nbs",
 			filters: { service_item: frm.doc.br_service_code },
 		}));
 		// Replaces the native "Filtered by", which would be wrong: the item only orders the list.

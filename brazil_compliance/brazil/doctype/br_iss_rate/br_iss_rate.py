@@ -3,7 +3,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import flt, fmt_money, formatdate, get_link_to_form, getdate
 
-from brazil_compliance.iss_rates import MANUAL, MAX_RATE, MIN_RATE, is_valid_rate
+from brazil_compliance.tables.iss_rates import MANUAL, MAX_RATE, MIN_RATE, is_valid_rate
 
 
 class BRISSRate(Document):

@@ -10,8 +10,8 @@ from functools import cache
 
 from frappe.utils import getdate
 
-from brazil_compliance.catalog import sync_records
-from brazil_compliance.services import read_snapshot
+from brazil_compliance.tables.catalog import sync_records
+from brazil_compliance.tables.services import read_snapshot
 
 DOCTYPE = "BR IBS CBS Rate"
 RATE_FIELDS = ("cbs_rate", "ibs_state_rate", "ibs_municipal_rate")

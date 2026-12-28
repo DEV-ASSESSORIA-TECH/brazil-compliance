@@ -12,7 +12,7 @@ import frappe
 from frappe.utils import cstr, getdate
 
 DOCTYPE = "BR Simples Nacional Table"
-SNAPSHOT_PATH = Path(__file__).parent / "data" / "simples_nacional_tables.json"
+SNAPSHOT_PATH = Path(__file__).parents[1] / "data" / "simples_nacional_tables.json"
 
 ANNEXES = ("I", "II", "III", "IV", "V")
 BRACKETS = 6

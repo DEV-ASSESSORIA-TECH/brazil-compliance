@@ -3,7 +3,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils.background_jobs import is_job_enqueued
 
-from brazil_compliance.iss_rates import get_state, import_rates, read_rows, suggest_municipalities
+from brazil_compliance.tables.iss_rates import get_state, import_rates, read_rows, suggest_municipalities
 
 PENDING, IN_PROGRESS, COMPLETED, FAILED = "Pending", "In Progress", "Completed", "Failed"
 # More municipalities than this are imported in the background.

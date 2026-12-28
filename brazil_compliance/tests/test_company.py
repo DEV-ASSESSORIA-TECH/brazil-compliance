@@ -1,7 +1,7 @@
 import frappe
 from frappe.tests import IntegrationTestCase, UnitTestCase
 
-from brazil_compliance.simples_nacional import ME_EPP, MEI, NOT_OPTED, situation_from_crt
+from brazil_compliance.simples.situation import ME_EPP, MEI, NOT_OPTED, situation_from_crt
 from brazil_compliance.validators.company import validate_company
 
 CRT_SIMPLES = "1 - Simples Nacional"

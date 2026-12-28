@@ -33,10 +33,10 @@ Violações, um site que não converge ou um erro do Frappe interrompem o comand
 
 ## Comandos
 
-| Ação                                                         | Comando                                                            |
-| ------------------------------------------------------------ | ------------------------------------------------------------------ |
-| Ver as diferenças entre os manifestos e o site, sem escrever | `bench --site <site> execute brazil_compliance.provisioning.plan`  |
-| Aplicar sem rodar o `migrate`                                | `bench --site <site> execute brazil_compliance.provisioning.apply` |
+| Ação                                                         | Comando                                                                  |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| Ver as diferenças entre os manifestos e o site, sem escrever | `bench --site <site> execute brazil_compliance.setup.provisioning.plan`  |
+| Aplicar sem rodar o `migrate`                                | `bench --site <site> execute brazil_compliance.setup.provisioning.apply` |
 
 ## Com o frappe-provisioning instalado como app
 
