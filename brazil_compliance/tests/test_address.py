@@ -102,3 +102,22 @@ class TestAddressValidation(IntegrationTestCase):
 		self.assertIn("Bela Vista<br>", display)
 		self.assertIn("São Paulo - SP<br>", display)
 		self.assertIn("CEP 01310-100<br>", display)
+
+	def test_brazilian_template_escapes_every_value(self):
+		fields = (
+			"address_line1",
+			"br_address_number",
+			"address_line2",
+			"br_neighborhood",
+			"city",
+			"state",
+			"pincode",
+			"phone",
+			"email_id",
+		)
+		# The tag has no end: the next line break of the template would complete it.
+		for field in fields:
+			with self.subTest(field=field):
+				display = get_address_display(new_address(**{field: "<b title=1 "}).as_dict())
+				self.assertIn("&lt;b title=1 ", display)
+				self.assertNotIn("<b title", display)
