@@ -13,6 +13,7 @@ from frappe.utils import get_datetime
 from brazil_compliance.core.formats.address import fold, format_cep, normalize_state
 from brazil_compliance.core.formats.phone import format_phone
 from brazil_compliance.core.formats.tax_id import is_valid_cnpj, normalize
+from brazil_compliance.core.taxes.simples import ME_EPP, MEI, NOT_OPTED
 from brazil_compliance.lookups import CACHE_SECONDS, SETTINGS, get_json, run_lookup
 from brazil_compliance.lookups.cep import get_address
 from brazil_compliance.validators.phone import accept_found_phone
@@ -33,8 +34,13 @@ FIELDS = {
 		"opening_date": "br_opening_date",
 		"registration_status": "br_registration_status",
 		"status_date": "br_registration_status_date",
+		"simples_option": "br_simples_nacional_option",
 	},
-	"Supplier": {**COMMON_FIELDS, "email": "br_fiscal_email"},
+	"Supplier": {
+		**COMMON_FIELDS,
+		"email": "br_fiscal_email",
+		"simples_option": "br_simples_nacional_option",
+	},
 }
 ESTABLISHMENT_TYPES = ("Matriz", "Filial")
 REGISTRATION_STATUSES = ("Ativa", "Suspensa", "Inapta", "Baixada", "Nula")
@@ -178,6 +184,7 @@ def get_record(
 		"opening_date": get_date(opening_date),
 		"simples": simples,
 		"mei": mei,
+		"simples_option": get_simples_option(simples, mei),
 		# Providers may send the code as a number, without the leading zero.
 		"main_cnae": str(main_cnae or "").zfill(7),
 		"secondary_cnaes": [str(code).zfill(7) for code in secondary_cnaes if int(code)],
@@ -189,6 +196,15 @@ def get_option(value, options: tuple[str, ...]) -> str:
 	"""`value` as one of `options`, whatever its case; empty when it is not one of them."""
 	option = clean(value).capitalize()
 	return option if option in options else ""
+
+
+def get_simples_option(simples, mei) -> str:
+	"""Empty when the provider does not know it."""
+	if mei:
+		return MEI
+	if simples:
+		return ME_EPP
+	return NOT_OPTED if simples is False else ""
 
 
 def get_date(value) -> str:

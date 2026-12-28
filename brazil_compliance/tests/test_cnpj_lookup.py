@@ -118,6 +118,7 @@ class TestCNPJLookup(IntegrationTestCase):
 				"br_opening_date": "1966-08-01",
 				"br_registration_status": "Ativa",
 				"br_registration_status_date": "2005-11-03",
+				"br_simples_nacional_option": "ME/EPP",
 				"br_main_cnae": "0113000",
 				"br_secondary_cnaes": [{"cnae": "6920601"}],
 			},
@@ -142,6 +143,7 @@ class TestCNPJLookup(IntegrationTestCase):
 					{
 						"br_legal_name": "EMPRESA DE TESTE LTDA",
 						"br_fiscal_email": "contato@exemplo.com.br",
+						"br_simples_nacional_option": "Não optante",
 						"br_main_cnae": "0113000",
 						"br_secondary_cnaes": [],
 					},

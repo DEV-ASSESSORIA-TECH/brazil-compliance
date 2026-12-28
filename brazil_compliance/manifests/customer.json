@@ -102,9 +102,25 @@
 		},
 		{
 			"type": "custom_field",
-			"id": "customer.br_public_administration",
+			"id": "customer.br_simples_nacional_option",
 			"depends_on": [
 				"customer.br_municipal_registration"
+			],
+			"spec": {
+				"dt": "Customer",
+				"fieldname": "br_simples_nacional_option",
+				"fieldtype": "Select",
+				"label": "Simples Nacional Option",
+				"insert_after": "br_municipal_registration",
+				"options": "\nNão optante\nME/EPP\nMEI",
+				"depends_on": "eval:doc.customer_type != 'Individual'"
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "customer.br_public_administration",
+			"depends_on": [
+				"customer.br_simples_nacional_option"
 			],
 			"spec": {
 				"dt": "Customer",
@@ -112,7 +128,7 @@
 				"fieldtype": "Check",
 				"label": "Public Administration",
 				"default": "0",
-				"insert_after": "br_municipal_registration",
+				"insert_after": "br_simples_nacional_option",
 				"description": "Government bodies and public agencies and foundations. Not for state-owned companies."
 			}
 		},

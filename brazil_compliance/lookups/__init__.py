@@ -58,7 +58,7 @@ def run_lookup(kind: str, key: str, providers: dict[str, Callable[[str], dict | 
 	unavailable = False
 	for name in chosen:
 		# Change the version when the records change, so that an update does not read the old ones.
-		cache_key = f"br_lookup:v2:{kind}:{name}:{key}"
+		cache_key = f"br_lookup:v3:{kind}:{name}:{key}"
 		if cached := frappe.cache.get_value(cache_key):
 			return cached
 		try:

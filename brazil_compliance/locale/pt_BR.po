@@ -1684,3 +1684,163 @@ msgstr "A CBS não foi calculada: {0}."
 #: brazil_compliance/validators/ibs_cbs.py
 msgid "the classification {0} is not allowed in Simples Nacional"
 msgstr "a classificação {0} não é permitida no Simples Nacional"
+
+#: brazil_compliance/manifests/item.json
+msgid "Federal Withholding Type"
+msgstr "Tipo de Retenção Federal"
+
+#: brazil_compliance/manifests/item.json
+msgid "INSS Withholding"
+msgstr "Retenção de INSS"
+
+#: brazil_compliance/manifests/item.json
+msgid "Decides the IRRF, the PIS, the COFINS and the CSLL that a company withholds. Empty: no withholding. Confirm with the accountant."
+msgstr "Define o IRRF, o PIS, a COFINS e a CSLL que uma empresa retém. Vazio: sem retenção. Confirme com o contador."
+
+#: brazil_compliance/manifests/item.json
+msgid "Labor assignment or contract work listed in IN RFB 2.110/2022."
+msgstr "Cessão de mão de obra ou empreitada, nos serviços listados na IN RFB 2.110/2022."
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "Federal Withholdings"
+msgstr "Retenções Federais"
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "The taxes template deducts them from the total."
+msgstr "O modelo de impostos desconta as retenções do total."
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "Do Not Withhold IRRF"
+msgstr "Não Reter IRRF"
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "Do Not Withhold PIS, COFINS and CSLL"
+msgstr "Não Reter PIS, COFINS e CSLL"
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "Do Not Withhold INSS"
+msgstr "Não Reter INSS"
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "INSS Base Deductions (Company Currency)"
+msgstr "Deduções da Base do INSS (Moeda da Empresa)"
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "Materials, equipment and other amounts itemized in the contract and in the NFS-e."
+msgstr "Materiais, equipamentos e outros valores discriminados no contrato e na NFS-e."
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "IRRF, PIS, COFINS and CSLL Base (Company Currency)"
+msgstr "Base do IRRF, PIS, COFINS e CSLL (Moeda da Empresa)"
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "INSS Base (Company Currency)"
+msgstr "Base do INSS (Moeda da Empresa)"
+
+#: brazil_compliance/manifests/company.json
+msgid "Federal Withholding Accounts"
+msgstr "Contas das Retenções Federais"
+
+#: brazil_compliance/manifests/company.json
+msgid "The tax rows in these accounts receive the rates of each invoice."
+msgstr "As linhas de imposto nestas contas recebem as alíquotas de cada fatura."
+
+#: brazil_compliance/manifests/company.json
+msgid "PIS, COFINS and CSLL Withheld from Suppliers Account"
+msgstr "Conta de PIS, COFINS e CSLL Retidos de Fornecedores"
+
+#: brazil_compliance/validators/withholdings.py
+msgid "The invoice has services with different types of federal withholding. Use an invoice for each one: the IRRF, the PIS, the COFINS and the CSLL were not calculated."
+msgstr "A fatura tem serviços com tipos de retenção federal diferentes. Use uma fatura para cada um: o IRRF, o PIS, a COFINS e a CSLL não foram calculados."
+
+#: brazil_compliance/validators/withholdings.py
+msgid "The IRRF, the PIS, the COFINS and the CSLL were not calculated: public bodies withhold by their own table. Type the rates in the taxes of the invoice."
+msgstr "O IRRF, o PIS, a COFINS e a CSLL não foram calculados: órgãos públicos retêm por uma tabela própria. Digite as taxas nos impostos da fatura."
+
+#: brazil_compliance/validators/withholdings.py
+msgid "Check the Federal Withholdings"
+msgstr "Confira as Retenções Federais"
+
+#: brazil_compliance/validators/withholdings.py
+msgid "The deductions of the INSS base must be between zero and the price of the services"
+msgstr "As deduções da base do INSS devem ficar entre zero e o preço dos serviços"
+
+#: brazil_compliance/validators/withholdings.py
+msgid "Invalid INSS Deductions"
+msgstr "Deduções do INSS Inválidas"
+
+#: brazil_compliance/validators/withholdings.py
+msgid "Fill in the Simples Nacional Option of {0}: without it, {0} is treated as not opted."
+msgstr "Preencha a Opção pelo Simples Nacional de {0}: sem ela, o cadastro é tratado como não optante."
+
+#: brazil_compliance/validators/withholdings.py
+msgid "Account {0} has {1} in the taxes, but the withholdings of this invoice require {2}. Check the taxes template."
+msgstr "A conta {0} tem {1} nos impostos, mas as retenções desta fatura exigem {2}. Confira o modelo de impostos."
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "Withheld IRRF Rate"
+msgstr "Alíquota do IRRF Retido"
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "Withheld IRRF (Company Currency)"
+msgstr "IRRF Retido (Moeda da Empresa)"
+
+#: brazil_compliance/manifests/company.json
+msgid "IRRF Withheld by Customers Account"
+msgstr "Conta de IRRF Retido por Clientes"
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "Withheld PIS Rate"
+msgstr "Alíquota do PIS Retido"
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "Withheld PIS (Company Currency)"
+msgstr "PIS Retido (Moeda da Empresa)"
+
+#: brazil_compliance/manifests/company.json
+msgid "PIS Withheld by Customers Account"
+msgstr "Conta de PIS Retido por Clientes"
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "Withheld COFINS Rate"
+msgstr "Alíquota da COFINS Retida"
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "Withheld COFINS (Company Currency)"
+msgstr "COFINS Retida (Moeda da Empresa)"
+
+#: brazil_compliance/manifests/company.json
+msgid "COFINS Withheld by Customers Account"
+msgstr "Conta de COFINS Retida por Clientes"
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "Withheld CSLL Rate"
+msgstr "Alíquota da CSLL Retida"
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "Withheld CSLL (Company Currency)"
+msgstr "CSLL Retida (Moeda da Empresa)"
+
+#: brazil_compliance/manifests/company.json
+msgid "CSLL Withheld by Customers Account"
+msgstr "Conta de CSLL Retida por Clientes"
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "Withheld INSS Rate"
+msgstr "Alíquota do INSS Retido"
+
+#: brazil_compliance/manifests/sales_invoice.json
+msgid "Withheld INSS (Company Currency)"
+msgstr "INSS Retido (Moeda da Empresa)"
+
+#: brazil_compliance/manifests/company.json
+msgid "INSS Withheld by Customers Account"
+msgstr "Conta de INSS Retido por Clientes"
+
+#: brazil_compliance/manifests/company.json
+msgid "IRRF Withheld from Suppliers Account"
+msgstr "Conta de IRRF Retido de Fornecedores"
+
+#: brazil_compliance/manifests/company.json
+msgid "INSS Withheld from Suppliers Account"
+msgstr "Conta de INSS Retido de Fornecedores"

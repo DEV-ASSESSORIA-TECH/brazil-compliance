@@ -8,7 +8,7 @@ from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass, field
 from enum import Enum, auto
 
-# Values of the Select `br_simples_nacional_option` of Supplier.
+# Values of the Select `br_simples_nacional_option` of Customer and Supplier.
 NOT_OPTED = "Não optante"
 ME_EPP = "ME/EPP"
 MEI = "MEI"

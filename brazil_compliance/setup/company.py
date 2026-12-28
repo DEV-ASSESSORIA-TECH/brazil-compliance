@@ -25,6 +25,14 @@ DEFAULT_ACCOUNTS = {
 	"br_iss_payable_account": "ISS a Recolher",
 	"br_cbs_payable_account": "CBS a Recolher",
 	"br_ibs_payable_account": "IBS a Recolher",
+	"br_irrf_recoverable_account": "IRRF a Compensar",
+	"br_pis_recoverable_account": "PIS Retido a Compensar",
+	"br_cofins_recoverable_account": "COFINS Retida a Compensar",
+	"br_csll_recoverable_account": "CSLL Retida a Compensar",
+	"br_inss_recoverable_account": "INSS Retido a Compensar",
+	"br_irrf_payable_account": "IRRF Retido de Terceiros a Recolher",
+	"br_social_contributions_payable_account": "PIS, COFINS e CSLL Retidos de Terceiros a Recolher",
+	"br_inss_payable_account": "INSS Retido de Terceiros a Recolher",
 }
 # Type the chart leaves empty or, for the cash account, sets as Bank.
 ACCOUNT_TYPES = {"Caixa": "Cash", "(-) ISS 1": "Tax"}
@@ -41,6 +49,14 @@ NEW_ACCOUNTS = {
 	"CBS a Recolher": ("Tributos Municipais a Recolher", "Tax"),
 	"IBS a Recuperar": ("Tributos Municipais a Recuperar", "Tax"),
 	"CBS a Recuperar": ("Tributos Municipais a Recuperar", "Tax"),
+	"IRRF a Compensar": ("Tributos Municipais a Recuperar", "Tax"),
+	"PIS Retido a Compensar": ("Tributos Municipais a Recuperar", "Tax"),
+	"COFINS Retida a Compensar": ("Tributos Municipais a Recuperar", "Tax"),
+	"CSLL Retida a Compensar": ("Tributos Municipais a Recuperar", "Tax"),
+	"INSS Retido a Compensar": ("Tributos Municipais a Recuperar", "Tax"),
+	"IRRF Retido de Terceiros a Recolher": ("Tributos Municipais a Recolher", "Tax"),
+	"PIS, COFINS e CSLL Retidos de Terceiros a Recolher": ("Tributos Municipais a Recolher", "Tax"),
+	"INSS Retido de Terceiros a Recolher": ("Tributos Municipais a Recolher", "Tax"),
 }
 
 SALES_TEMPLATE = "Sales Taxes and Charges Template"
@@ -51,13 +67,51 @@ ERPNEXT_TEMPLATES = "Brazil "
 ISS_RATE = 5
 # Added to the price. `validators.ibs_cbs` sets the rates in each invoice.
 IBS_CBS = {"CBS a Recolher": 0, "IBS a Recolher": 0}
-DESCRIPTIONS = {"CBS a Recolher": "CBS", "IBS a Recolher": "IBS"}
+# Deducted from the price. `validators.withholdings` sets the rates in each invoice.
+WITHHELD_BY_CUSTOMER = {
+	"IRRF a Compensar": 0,
+	"PIS Retido a Compensar": 0,
+	"COFINS Retida a Compensar": 0,
+	"CSLL Retida a Compensar": 0,
+	"INSS Retido a Compensar": 0,
+}
+WITHHELD_FROM_SUPPLIER = {
+	"IRRF Retido de Terceiros a Recolher": 0,
+	"PIS, COFINS e CSLL Retidos de Terceiros a Recolher": 0,
+	"INSS Retido de Terceiros a Recolher": 0,
+}
+DESCRIPTIONS = {
+	"CBS a Recolher": "CBS",
+	"IBS a Recolher": "IBS",
+	"IRRF a Compensar": "IRRF retido",
+	"PIS Retido a Compensar": "PIS retido",
+	"COFINS Retida a Compensar": "COFINS retida",
+	"CSLL Retida a Compensar": "CSLL retida",
+	# The name that the invoice must show (IN RFB 2.110/2022, art. 121).
+	"INSS Retido a Compensar": "Retenção para a Previdência Social",
+}
 # DocType, title: rate by account. None is a default: the right one depends on each transaction.
 TAX_TEMPLATES = {
 	(SALES_TEMPLATE, "ISS Retido pelo Cliente"): {"(-) ISS 1": -ISS_RATE, **IBS_CBS},
 	(SALES_TEMPLATE, "ISS a Recolher"): {"(-) ISS 1": -ISS_RATE, **IBS_CBS, "ISS a Recolher": ISS_RATE},
 	(SALES_TEMPLATE, "IBS e CBS"): IBS_CBS,
+	(SALES_TEMPLATE, "ISS Retido pelo Cliente e Retenções Federais"): {
+		"(-) ISS 1": -ISS_RATE,
+		**IBS_CBS,
+		**WITHHELD_BY_CUSTOMER,
+	},
+	(SALES_TEMPLATE, "ISS a Recolher e Retenções Federais"): {
+		"(-) ISS 1": -ISS_RATE,
+		**IBS_CBS,
+		"ISS a Recolher": ISS_RATE,
+		**WITHHELD_BY_CUSTOMER,
+	},
 	(PURCHASE_TEMPLATE, "ISS Retido de Terceiros"): {"ISS Retido de Terceiros a Recolher": ISS_RATE},
+	(PURCHASE_TEMPLATE, "Retenções Federais de Terceiros"): WITHHELD_FROM_SUPPLIER,
+	(PURCHASE_TEMPLATE, "ISS e Retenções Federais de Terceiros"): {
+		"ISS Retido de Terceiros a Recolher": ISS_RATE,
+		**WITHHELD_FROM_SUPPLIER,
+	},
 }
 
 HOLIDAY_LIST = "Feriados Nacionais do Brasil"

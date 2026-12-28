@@ -1,0 +1,344 @@
+{
+	"$schema": "https://raw.githubusercontent.com/DEV-ASSESSORIA-TECH/frappe-provisioning/v0.6.0/frappe_provisioning/schemas/manifest-v1.schema.json",
+	"policy": "managed",
+	"resources": [
+		{
+			"type": "custom_field",
+			"id": "purchase_invoice.br_withholdings_section",
+			"spec": {
+				"dt": "Purchase Invoice",
+				"fieldname": "br_withholdings_section",
+				"fieldtype": "Section Break",
+				"label": "Federal Withholdings",
+				"insert_after": "total_taxes_and_charges",
+				"depends_on": "eval:(doc.items || []).some((row) => row.br_withholding_type || row.br_has_inss_withholding)",
+				"description": "The taxes template deducts them from the total."
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "purchase_invoice.br_irrf_waived",
+			"depends_on": [
+				"purchase_invoice.br_withholdings_section"
+			],
+			"spec": {
+				"dt": "Purchase Invoice",
+				"fieldname": "br_irrf_waived",
+				"fieldtype": "Check",
+				"label": "Do Not Withhold IRRF",
+				"insert_after": "br_withholdings_section"
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "purchase_invoice.br_social_contributions_waived",
+			"depends_on": [
+				"purchase_invoice.br_irrf_waived"
+			],
+			"spec": {
+				"dt": "Purchase Invoice",
+				"fieldname": "br_social_contributions_waived",
+				"fieldtype": "Check",
+				"label": "Do Not Withhold PIS, COFINS and CSLL",
+				"insert_after": "br_irrf_waived"
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "purchase_invoice.br_inss_waived",
+			"depends_on": [
+				"purchase_invoice.br_social_contributions_waived"
+			],
+			"spec": {
+				"dt": "Purchase Invoice",
+				"fieldname": "br_inss_waived",
+				"fieldtype": "Check",
+				"label": "Do Not Withhold INSS",
+				"insert_after": "br_social_contributions_waived"
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "purchase_invoice.br_inss_deductions",
+			"depends_on": [
+				"purchase_invoice.br_inss_waived"
+			],
+			"spec": {
+				"dt": "Purchase Invoice",
+				"fieldname": "br_inss_deductions",
+				"fieldtype": "Currency",
+				"label": "INSS Base Deductions (Company Currency)",
+				"insert_after": "br_inss_waived",
+				"depends_on": "eval:(doc.items || []).some((row) => row.br_has_inss_withholding)",
+				"options": "Company:company:default_currency",
+				"no_copy": 1,
+				"description": "Materials, equipment and other amounts itemized in the contract and in the NFS-e."
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "purchase_invoice.br_withholding_base",
+			"depends_on": [
+				"purchase_invoice.br_inss_deductions"
+			],
+			"spec": {
+				"dt": "Purchase Invoice",
+				"fieldname": "br_withholding_base",
+				"fieldtype": "Currency",
+				"label": "IRRF, PIS, COFINS and CSLL Base (Company Currency)",
+				"insert_after": "br_inss_deductions",
+				"options": "Company:company:default_currency",
+				"read_only": 1,
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "purchase_invoice.br_inss_base",
+			"depends_on": [
+				"purchase_invoice.br_withholding_base"
+			],
+			"spec": {
+				"dt": "Purchase Invoice",
+				"fieldname": "br_inss_base",
+				"fieldtype": "Currency",
+				"label": "INSS Base (Company Currency)",
+				"insert_after": "br_withholding_base",
+				"options": "Company:company:default_currency",
+				"read_only": 1,
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "purchase_invoice.br_withholdings_column",
+			"depends_on": [
+				"purchase_invoice.br_inss_base"
+			],
+			"spec": {
+				"dt": "Purchase Invoice",
+				"fieldname": "br_withholdings_column",
+				"fieldtype": "Column Break",
+				"insert_after": "br_inss_base"
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "purchase_invoice.br_irrf_withheld_rate",
+			"depends_on": [
+				"purchase_invoice.br_withholdings_column"
+			],
+			"spec": {
+				"dt": "Purchase Invoice",
+				"fieldname": "br_irrf_withheld_rate",
+				"fieldtype": "Percent",
+				"label": "Withheld IRRF Rate",
+				"insert_after": "br_withholdings_column",
+				"precision": "4",
+				"read_only": 1,
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "purchase_invoice.br_irrf_withheld_amount",
+			"depends_on": [
+				"purchase_invoice.br_irrf_withheld_rate"
+			],
+			"spec": {
+				"dt": "Purchase Invoice",
+				"fieldname": "br_irrf_withheld_amount",
+				"fieldtype": "Currency",
+				"label": "Withheld IRRF (Company Currency)",
+				"insert_after": "br_irrf_withheld_rate",
+				"options": "Company:company:default_currency",
+				"read_only": 1,
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "purchase_invoice.br_pis_withheld_rate",
+			"depends_on": [
+				"purchase_invoice.br_irrf_withheld_amount"
+			],
+			"spec": {
+				"dt": "Purchase Invoice",
+				"fieldname": "br_pis_withheld_rate",
+				"fieldtype": "Percent",
+				"label": "Withheld PIS Rate",
+				"insert_after": "br_irrf_withheld_amount",
+				"precision": "4",
+				"read_only": 1,
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "purchase_invoice.br_pis_withheld_amount",
+			"depends_on": [
+				"purchase_invoice.br_pis_withheld_rate"
+			],
+			"spec": {
+				"dt": "Purchase Invoice",
+				"fieldname": "br_pis_withheld_amount",
+				"fieldtype": "Currency",
+				"label": "Withheld PIS (Company Currency)",
+				"insert_after": "br_pis_withheld_rate",
+				"options": "Company:company:default_currency",
+				"read_only": 1,
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "purchase_invoice.br_cofins_withheld_rate",
+			"depends_on": [
+				"purchase_invoice.br_pis_withheld_amount"
+			],
+			"spec": {
+				"dt": "Purchase Invoice",
+				"fieldname": "br_cofins_withheld_rate",
+				"fieldtype": "Percent",
+				"label": "Withheld COFINS Rate",
+				"insert_after": "br_pis_withheld_amount",
+				"precision": "4",
+				"read_only": 1,
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "purchase_invoice.br_cofins_withheld_amount",
+			"depends_on": [
+				"purchase_invoice.br_cofins_withheld_rate"
+			],
+			"spec": {
+				"dt": "Purchase Invoice",
+				"fieldname": "br_cofins_withheld_amount",
+				"fieldtype": "Currency",
+				"label": "Withheld COFINS (Company Currency)",
+				"insert_after": "br_cofins_withheld_rate",
+				"options": "Company:company:default_currency",
+				"read_only": 1,
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "purchase_invoice.br_csll_withheld_rate",
+			"depends_on": [
+				"purchase_invoice.br_cofins_withheld_amount"
+			],
+			"spec": {
+				"dt": "Purchase Invoice",
+				"fieldname": "br_csll_withheld_rate",
+				"fieldtype": "Percent",
+				"label": "Withheld CSLL Rate",
+				"insert_after": "br_cofins_withheld_amount",
+				"precision": "4",
+				"read_only": 1,
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "purchase_invoice.br_csll_withheld_amount",
+			"depends_on": [
+				"purchase_invoice.br_csll_withheld_rate"
+			],
+			"spec": {
+				"dt": "Purchase Invoice",
+				"fieldname": "br_csll_withheld_amount",
+				"fieldtype": "Currency",
+				"label": "Withheld CSLL (Company Currency)",
+				"insert_after": "br_csll_withheld_rate",
+				"options": "Company:company:default_currency",
+				"read_only": 1,
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "purchase_invoice.br_inss_withheld_rate",
+			"depends_on": [
+				"purchase_invoice.br_csll_withheld_amount"
+			],
+			"spec": {
+				"dt": "Purchase Invoice",
+				"fieldname": "br_inss_withheld_rate",
+				"fieldtype": "Percent",
+				"label": "Withheld INSS Rate",
+				"insert_after": "br_csll_withheld_amount",
+				"precision": "4",
+				"read_only": 1,
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "purchase_invoice.br_inss_withheld_amount",
+			"depends_on": [
+				"purchase_invoice.br_inss_withheld_rate"
+			],
+			"spec": {
+				"dt": "Purchase Invoice",
+				"fieldname": "br_inss_withheld_amount",
+				"fieldtype": "Currency",
+				"label": "Withheld INSS (Company Currency)",
+				"insert_after": "br_inss_withheld_rate",
+				"options": "Company:company:default_currency",
+				"read_only": 1,
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "purchase_invoice_item.br_simples_annex",
+			"spec": {
+				"dt": "Purchase Invoice Item",
+				"fieldname": "br_simples_annex",
+				"fieldtype": "Data",
+				"label": "Simples Nacional Annex",
+				"insert_after": "item_tax_template",
+				"fetch_from": "item_code.br_simples_annex",
+				"read_only": 1,
+				"print_hide": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "purchase_invoice_item.br_withholding_type",
+			"depends_on": [
+				"purchase_invoice_item.br_simples_annex"
+			],
+			"spec": {
+				"dt": "Purchase Invoice Item",
+				"fieldname": "br_withholding_type",
+				"fieldtype": "Data",
+				"label": "Federal Withholding Type",
+				"insert_after": "br_simples_annex",
+				"fetch_from": "item_code.br_withholding_type",
+				"read_only": 1,
+				"print_hide": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "purchase_invoice_item.br_has_inss_withholding",
+			"depends_on": [
+				"purchase_invoice_item.br_withholding_type"
+			],
+			"spec": {
+				"dt": "Purchase Invoice Item",
+				"fieldname": "br_has_inss_withholding",
+				"fieldtype": "Check",
+				"label": "INSS Withholding",
+				"insert_after": "br_withholding_type",
+				"fetch_from": "item_code.br_has_inss_withholding",
+				"read_only": 1,
+				"print_hide": 1
+			}
+		}
+	]
+}

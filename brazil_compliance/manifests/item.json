@@ -122,6 +122,37 @@
 				"options": "BR Operation Indicator",
 				"link_filters": "[[\"BR Operation Indicator\",\"nfse\",\"=\",1]]"
 			}
+		},
+		{
+			"type": "custom_field",
+			"id": "item.br_withholding_type",
+			"depends_on": [
+				"item.br_operation_indicator"
+			],
+			"spec": {
+				"dt": "Item",
+				"fieldname": "br_withholding_type",
+				"fieldtype": "Select",
+				"label": "Federal Withholding Type",
+				"insert_after": "br_operation_indicator",
+				"options": "\nLimpeza, manutenção, segurança ou mão de obra\nServiço profissional ou assessoria\nComissão, corretagem ou publicidade",
+				"description": "Decides the IRRF, the PIS, the COFINS and the CSLL that a company withholds. Empty: no withholding. Confirm with the accountant."
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "item.br_has_inss_withholding",
+			"depends_on": [
+				"item.br_withholding_type"
+			],
+			"spec": {
+				"dt": "Item",
+				"fieldname": "br_has_inss_withholding",
+				"fieldtype": "Check",
+				"label": "INSS Withholding",
+				"insert_after": "br_withholding_type",
+				"description": "Labor assignment or contract work listed in IN RFB 2.110/2022."
+			}
 		}
 	]
 }

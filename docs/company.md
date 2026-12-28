@@ -24,14 +24,14 @@ O **CRT** e a **Data de Fundação** decidem os cálculos do Simples Nacional: c
 
 Só na criação, e sem trocar a moeda, o plano de contas ou a lista de feriados que você escolher:
 
-| Dado                | Valor                                                                              |
-| ------------------- | ---------------------------------------------------------------------------------- |
-| Moeda               | `BRL`                                                                              |
-| Plano de contas     | `Brasileira - Planilha de Contas`                                                  |
-| Contas padrão       | [Contas do plano brasileiro](company-defaults.md#contas-padrao)                    |
-| Contas de tributos  | [Simples Nacional, IBS e CBS](company-defaults.md#contas-de-tributos)              |
-| Modelos de impostos | [ISS, IBS e CBS nas vendas e ISS retido nas compras](iss-taxes.md#modelos-prontos) |
-| Lista de feriados   | [Feriados nacionais](company-defaults.md#feriados-nacionais) de cinco anos         |
+| Dado                | Valor                                                                            |
+| ------------------- | -------------------------------------------------------------------------------- |
+| Moeda               | `BRL`                                                                            |
+| Plano de contas     | `Brasileira - Planilha de Contas`                                                |
+| Contas padrão       | [Contas do plano brasileiro](company-defaults.md#contas-padrao)                  |
+| Contas de tributos  | [Simples Nacional, IBS, CBS e retenções](company-defaults.md#contas-de-tributos) |
+| Modelos de impostos | [ISS, IBS, CBS e retenções](iss-taxes.md#modelos-prontos)                        |
+| Lista de feriados   | [Feriados nacionais](company-defaults.md#feriados-nacionais) de cinco anos       |
 
 As contas padrão e os modelos de impostos dependem do plano brasileiro. Com [outro plano](company-defaults.md), confira as contas e crie os modelos que faltarem.
 

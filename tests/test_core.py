@@ -1,16 +1,18 @@
 """Rules of `brazil_compliance/core`, which run without Frappe, and what that package may import."""
 
 import ast
+import dataclasses
 import datetime
 import json
 import sys
 from pathlib import Path
 from unittest import TestCase
 
-from brazil_compliance.core.taxes import calculate_amount, ibs_cbs, iss, simples
+from brazil_compliance.core.taxes import calculate_amount, ibs_cbs, iss, simples, withholdings
 from brazil_compliance.core.taxes.ibs_cbs import Classification, IbsCbsRates, Problem, Regime
 from brazil_compliance.core.taxes.iss import WithholdingProblem
 from brazil_compliance.core.taxes.simples import Month, RateProblem, situation_from_crt
+from brazil_compliance.core.taxes.withholdings import COMMISSION, LABOR, PROFESSIONAL, Party, Withholdings
 
 PACKAGE = Path(__file__).resolve().parents[1] / "brazil_compliance"
 CORE = "brazil_compliance.core"
@@ -260,3 +262,88 @@ class TestIbsCbs(TestCase):
 
 	def test_the_base_excludes_the_iss(self):
 		self.assertEqual(ibs_cbs.get_regular_base(1000, 50), 950)
+
+
+class TestWithholdings(TestCase):
+	def rates(
+		self, service_type=PROFESSIONAL, provider=None, payer=None, invoice=None, payment=None, **values
+	):
+		invoice = invoice or day(2027, 1)
+		parties = (Party(**(provider or {})), Party(**(payer or {})))
+		return withholdings.get_rates(service_type, *parties, invoice, payment or invoice, **values)
+
+	def test_rates_by_type_of_service(self):
+		for service_type, expected in (
+			(LABOR, Withholdings(irrf=1, pis=0.65, cofins=3, csll=1)),
+			(PROFESSIONAL, Withholdings(irrf=1.5, pis=0.65, cofins=3, csll=1)),
+			(COMMISSION, Withholdings(irrf=1.5)),
+			(None, Withholdings()),
+		):
+			with self.subTest(service_type=service_type):
+				self.assertEqual(self.rates(service_type), expected)
+
+	def test_pis_and_cofins_end_by_the_day_of_the_payment(self):
+		for payment, total in ((day(2027, 2, 28), 4.65), (day(2027, 3), 1)):
+			with self.subTest(payment=payment):
+				rates = self.rates(invoice=day(2027, 2), payment=payment)
+				self.assertAlmostEqual(rates.social_contributions, total)
+				self.assertEqual(rates.irrf, 1.5)
+
+	def test_simples_nacional(self):
+		for option in (simples.ME_EPP, simples.MEI):
+			with self.subTest(option=option):
+				self.assertEqual(self.rates(provider={"simples_option": option}), Withholdings())
+				self.assertEqual(self.rates(payer={"simples_option": option}), Withholdings())
+				# Until 2026 only the PIS, the COFINS and the CSLL were waived for the payer.
+				self.assertEqual(
+					self.rates(payer={"simples_option": option}, invoice=day(2026, 12, 31)),
+					Withholdings(irrf=1.5),
+				)
+		self.assertEqual(self.rates(provider={"simples_option": simples.NOT_OPTED}), self.rates())
+
+	def test_inss(self):
+		option = "simples_option"
+		for expected, values in (
+			(11, {}),
+			(11, {"payer": {option: simples.ME_EPP}}),
+			(11, {"payer": {"is_public_administration": True}}),
+			(0, {"provider": {option: simples.ME_EPP}, "annex": simples.ANNEX_III}),
+			(11, {"provider": {option: simples.ME_EPP}, "annex": simples.ANNEX_IV}),
+			(0, {"provider": {option: simples.MEI}, "annex": simples.ANNEX_IV}),
+			(0, {"payer": {"is_brazilian_company": False}}),
+		):
+			with self.subTest(values=values):
+				self.assertEqual(self.rates(None, has_inss=True, **values).inss, expected)
+
+	def test_who_does_not_withhold(self):
+		for party in ("provider", "payer"):
+			self.assertEqual(self.rates(**{party: {"is_brazilian_company": False}}), Withholdings())
+		public = {"is_public_administration": True}
+		self.assertEqual(self.rates(payer=public), Withholdings())
+		for service_type, provider, expected in (
+			(LABOR, Party(), withholdings.Problem.PUBLIC_ADMINISTRATION),
+			(LABOR, Party(simples.ME_EPP), None),
+			(None, Party(), None),
+		):
+			with self.subTest(service_type=service_type, provider=provider):
+				self.assertEqual(withholdings.get_problem(service_type, provider, Party(**public)), expected)
+		self.assertIsNone(withholdings.get_problem(LABOR, Party(), Party()))
+
+	def test_minimum(self):
+		rates = self.rates(LABOR, has_inss=True)
+		for base, inss_base, expected in (
+			# 1% of 1,000.00 is 10.00, which is not withheld; 4.65% is.
+			(1000, 90.85, {"irrf": 0, "inss": 0}),
+			(1000.51, 90.91, {}),
+			(215.05, 1000, {"irrf": 0, "pis": 0, "cofins": 0, "csll": 0}),
+			(215.20, 1000, {"irrf": 0}),
+		):
+			with self.subTest(base=base):
+				self.assertEqual(
+					withholdings.apply_minimum(rates, base, inss_base), dataclasses.replace(rates, **expected)
+				)
+
+	def test_amounts(self):
+		amounts = withholdings.calculate_amounts(self.rates(LABOR, has_inss=True), 2000, 1000)
+		self.assertEqual(amounts, Withholdings(irrf=20, pis=13, cofins=60, csll=20, inss=110))
+		self.assertEqual(amounts.social_contributions, 93)

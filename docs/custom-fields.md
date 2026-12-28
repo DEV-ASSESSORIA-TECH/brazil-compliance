@@ -2,7 +2,7 @@
 
 Campos que o app acrescenta aos DocTypes do ERPNext, para consulta em integrações, relatórios e importação de dados. CPF, CNPJ e CEP usam os campos nativos `tax_id` e `pincode`.
 
-[Company](#company) · [Customer](#customer) · [Supplier](#supplier) · [Address](#address) · [Item](#item) · [Sales Invoice](#sales-invoice) · [Sales Invoice Item](#sales-invoice-item)
+[Company](#company) · [Customer](#customer) · [Supplier](#supplier) · [Address](#address) · [Item](#item) · [Sales Invoice](#sales-invoice) · [Sales Invoice Item](#sales-invoice-item) · [Purchase Invoice](#purchase-invoice) · [Purchase Invoice Item](#purchase-invoice-item)
 
 Valem para todos os cadastros que os têm:
 
@@ -14,27 +14,35 @@ Valem para todos os cadastros que os têm:
 
 ## Company
 
-| Campo                       | Tipo              | Rótulo                            | Posição                                      |
-| --------------------------- | ----------------- | --------------------------------- | -------------------------------------------- |
-| `br_lookup_cnpj`            | Button            | Buscar CNPJ                       | após `tax_id`                                |
-| `br_legal_name`             | Data              | Razão Social                      | início da segunda coluna                     |
-| `br_trade_name`             | Data              | Nome Fantasia                     | após `br_legal_name`                         |
-| `br_state_registration`     | Data              | Inscrição Estadual                | após `br_ibge_municipality_code`             |
-| `br_taxpayer_indicator`     | Select            | Indicador de Contribuinte do ICMS | segunda coluna de Cadastro Fiscal            |
-| `br_municipal_registration` | Data              | Inscrição Municipal               | após `br_taxpayer_indicator`                 |
-| `br_crt`                    | Select            | CRT                               | seção Tributação                             |
-| `br_tax_regime`             | Select            | Regime Tributário                 | após `br_crt`                                |
-| `br_ibge_municipality_code` | Data (7)          | Código IBGE do Município          | seção Cadastro Fiscal                        |
-| `br_special_tax_regime`     | Select            | Regime Especial de Tributação     | segunda coluna de Tributação                 |
-| `br_ibs_cbs_regular_regime` | Check             | IBS e CBS no Regime Regular       | após `br_special_tax_regime`; com CRT 1 ou 2 |
-| `br_main_cnae`              | Link (`BR CNAE`)  | CNAE Principal                    | seção Atividades Econômicas                  |
-| `br_secondary_cnaes`        | Table MultiSelect | CNAEs Secundários                 | segunda coluna de Atividades                 |
-| `br_lookup_source`          | Data              | Origem da Consulta                | após `br_lookup_cnpj`; só leitura            |
-| `br_lookup_date`            | Datetime          | Data da Consulta                  | após `br_lookup_source`; só leitura          |
-| `br_iss_expense_account`    | Link (`Account`)  | Conta de ISS sobre Serviços       | aba Contas, seção Contas de ISS, IBS e CBS   |
-| `br_iss_payable_account`    | Link (`Account`)  | Conta de ISS a Recolher           | após `br_iss_expense_account`                |
-| `br_cbs_payable_account`    | Link (`Account`)  | Conta de CBS a Recolher           | após `br_iss_payable_account`                |
-| `br_ibs_payable_account`    | Link (`Account`)  | Conta de IBS a Recolher           | após `br_cbs_payable_account`                |
+| Campo                                     | Tipo              | Rótulo                                              | Posição                                        |
+| ----------------------------------------- | ----------------- | --------------------------------------------------- | ---------------------------------------------- |
+| `br_lookup_cnpj`                          | Button            | Buscar CNPJ                                         | após `tax_id`                                  |
+| `br_legal_name`                           | Data              | Razão Social                                        | início da segunda coluna                       |
+| `br_trade_name`                           | Data              | Nome Fantasia                                       | após `br_legal_name`                           |
+| `br_state_registration`                   | Data              | Inscrição Estadual                                  | após `br_ibge_municipality_code`               |
+| `br_taxpayer_indicator`                   | Select            | Indicador de Contribuinte do ICMS                   | segunda coluna de Cadastro Fiscal              |
+| `br_municipal_registration`               | Data              | Inscrição Municipal                                 | após `br_taxpayer_indicator`                   |
+| `br_crt`                                  | Select            | CRT                                                 | seção Tributação                               |
+| `br_tax_regime`                           | Select            | Regime Tributário                                   | após `br_crt`                                  |
+| `br_ibge_municipality_code`               | Data (7)          | Código IBGE do Município                            | seção Cadastro Fiscal                          |
+| `br_special_tax_regime`                   | Select            | Regime Especial de Tributação                       | segunda coluna de Tributação                   |
+| `br_ibs_cbs_regular_regime`               | Check             | IBS e CBS no Regime Regular                         | após `br_special_tax_regime`; com CRT 1 ou 2   |
+| `br_main_cnae`                            | Link (`BR CNAE`)  | CNAE Principal                                      | seção Atividades Econômicas                    |
+| `br_secondary_cnaes`                      | Table MultiSelect | CNAEs Secundários                                   | segunda coluna de Atividades                   |
+| `br_lookup_source`                        | Data              | Origem da Consulta                                  | após `br_lookup_cnpj`; só leitura              |
+| `br_lookup_date`                          | Datetime          | Data da Consulta                                    | após `br_lookup_source`; só leitura            |
+| `br_iss_expense_account`                  | Link (`Account`)  | Conta de ISS sobre Serviços                         | aba Contas, seção Contas de ISS, IBS e CBS     |
+| `br_iss_payable_account`                  | Link (`Account`)  | Conta de ISS a Recolher                             | após `br_iss_expense_account`                  |
+| `br_cbs_payable_account`                  | Link (`Account`)  | Conta de CBS a Recolher                             | após `br_iss_payable_account`                  |
+| `br_ibs_payable_account`                  | Link (`Account`)  | Conta de IBS a Recolher                             | após `br_cbs_payable_account`                  |
+| `br_irrf_recoverable_account`             | Link (`Account`)  | Conta de IRRF Retido por Clientes                   | após `br_withholding_accounts_section`         |
+| `br_pis_recoverable_account`              | Link (`Account`)  | Conta de PIS Retido por Clientes                    | após `br_irrf_recoverable_account`             |
+| `br_cofins_recoverable_account`           | Link (`Account`)  | Conta de COFINS Retida por Clientes                 | após `br_pis_recoverable_account`              |
+| `br_csll_recoverable_account`             | Link (`Account`)  | Conta de CSLL Retida por Clientes                   | após `br_cofins_recoverable_account`           |
+| `br_inss_recoverable_account`             | Link (`Account`)  | Conta de INSS Retido por Clientes                   | após `br_csll_recoverable_account`             |
+| `br_irrf_payable_account`                 | Link (`Account`)  | Conta de IRRF Retido de Fornecedores                | após `br_withholding_accounts_column`          |
+| `br_social_contributions_payable_account` | Link (`Account`)  | Conta de PIS, COFINS e CSLL Retidos de Fornecedores | após `br_irrf_payable_account`                 |
+| `br_inss_payable_account`                 | Link (`Account`)  | Conta de INSS Retido de Fornecedores                | após `br_social_contributions_payable_account` |
 
 - Os campos aparecem só quando **País** é `Brasil` (`Brazil` na API).
 - Opções de CRT: 1 - Simples Nacional; 2 - Simples Nacional - excesso de sublimite de receita bruta; 3 - Regime Normal; 4 - Simples Nacional - Microempreendedor Individual (MEI).
@@ -59,12 +67,14 @@ Valem para todos os cadastros que os têm:
 | `br_opening_date`             | Date              | Data de Abertura                  | após `br_head_office`                  |
 | `br_registration_status`      | Select            | Situação Cadastral                | após `br_opening_date`                 |
 | `br_registration_status_date` | Date              | Data da Situação Cadastral        | após `br_registration_status`          |
-| `br_public_administration`    | Check             | Administração Pública             | após `br_registration_status_date`     |
+| `br_simples_nacional_option`  | Select            | Opção pelo Simples Nacional       | após `br_municipal_registration`       |
+| `br_public_administration`    | Check             | Administração Pública             | após `br_simples_nacional_option`      |
 | `br_lookup_source`            | Data              | Origem da Consulta                | após `br_secondary_cnaes`; só leitura  |
 | `br_lookup_date`              | Datetime          | Data da Consulta                  | após `br_lookup_source`; só leitura    |
 
 - O Customer não tem país próprio: seus campos não dependem do país.
 - O nome fantasia não aparece quando o tipo é Pessoa Física; veja [nomes](names.md).
+- Opções de opção pelo Simples Nacional: Não optante, ME/EPP, MEI. O campo não aparece quando o tipo é Pessoa Física.
 - **Administração Pública** separa a receita no [relatório para o PGDAS-D](pgdas-d.md#administracao-publica).
 - Os dados do cartão CNPJ aparecem só com um CNPJ em **CPF/CNPJ**; veja [cartão CNPJ](cnpj-registration.md).
 
@@ -103,16 +113,18 @@ Valem para todos os cadastros que os têm:
 
 ## Item
 
-| Campo                    | Tipo                            | Rótulo                                   | Posição                             |
-| ------------------------ | ------------------------------- | ---------------------------------------- | ----------------------------------- |
-| `br_section`             | Section Break                   | Brasil                                   | aba Imposto, após `taxes`           |
-| `br_national_service`    | Link (`BR National Service`)    | Código de Tributação Nacional            | após `br_section`                   |
-| `br_simples_annex`       | Select                          | Anexo do Simples Nacional                | após `br_national_service`          |
-| `br_service_code`        | Data                            | Código de Serviço (LC 116)               | após `br_simples_annex`; só leitura |
-| `br_nbs`                 | Link (`BR NBS`)                 | NBS                                      | após `br_service_code`              |
-| `br_municipal_tax_code`  | Data                            | Código de Tributação Municipal           | após `br_nbs`                       |
-| `br_tax_classification`  | Link (`BR Tax Classification`)  | Classificação Tributária do IBS e da CBS | após `br_municipal_tax_code`        |
-| `br_operation_indicator` | Link (`BR Operation Indicator`) | Indicador da Operação                    | após `br_tax_classification`        |
+| Campo                     | Tipo                            | Rótulo                                   | Posição                             |
+| ------------------------- | ------------------------------- | ---------------------------------------- | ----------------------------------- |
+| `br_section`              | Section Break                   | Brasil                                   | aba Imposto, após `taxes`           |
+| `br_national_service`     | Link (`BR National Service`)    | Código de Tributação Nacional            | após `br_section`                   |
+| `br_simples_annex`        | Select                          | Anexo do Simples Nacional                | após `br_national_service`          |
+| `br_service_code`         | Data                            | Código de Serviço (LC 116)               | após `br_simples_annex`; só leitura |
+| `br_nbs`                  | Link (`BR NBS`)                 | NBS                                      | após `br_service_code`              |
+| `br_municipal_tax_code`   | Data                            | Código de Tributação Municipal           | após `br_nbs`                       |
+| `br_tax_classification`   | Link (`BR Tax Classification`)  | Classificação Tributária do IBS e da CBS | após `br_municipal_tax_code`        |
+| `br_operation_indicator`  | Link (`BR Operation Indicator`) | Indicador da Operação                    | após `br_tax_classification`        |
+| `br_withholding_type`     | Select                          | Tipo de Retenção Federal                 | após `br_operation_indicator`       |
+| `br_has_inss_withholding` | Check                           | Retenção de INSS                         | após `br_withholding_type`          |
 
 Os campos aparecem só quando **Manter estoque** está desmarcado; veja [serviços](services.md).
 
@@ -153,17 +165,50 @@ Os campos aparecem só quando **Manter estoque** está desmarcado; veja [serviç
 | `br_simples_cbs_amount`           | Currency                        | Valor da CBS no Simples Nacional (Moeda da Empresa)  | após `br_simples_cbs_rate`; só leitura             |
 | `br_simples_ibs_rate`             | Percent                         | Alíquota do IBS no Simples Nacional                  | após `br_simples_cbs_amount`; só leitura           |
 | `br_simples_ibs_amount`           | Currency                        | Valor do IBS no Simples Nacional (Moeda da Empresa)  | após `br_simples_ibs_rate`; só leitura             |
+| `br_iss_withheld`                 | Check                           | ISS Retido pelo Cliente                              | após `br_iss_column`                               |
+| `br_withholdings_section`         | Section Break                   | Retenções Federais                                   | após `br_simples_ibs_amount`                       |
+| `br_irrf_waived`                  | Check                           | Não Reter IRRF                                       | após `br_withholdings_section`                     |
+| `br_social_contributions_waived`  | Check                           | Não Reter PIS, COFINS e CSLL                         | após `br_irrf_waived`                              |
+| `br_inss_waived`                  | Check                           | Não Reter INSS                                       | após `br_social_contributions_waived`              |
+| `br_inss_deductions`              | Currency                        | Deduções da Base do INSS (Moeda da Empresa)          | após `br_inss_waived`                              |
+| `br_withholding_base`             | Currency                        | Base do IRRF, PIS, COFINS e CSLL (Moeda da Empresa)  | após `br_inss_deductions`; só leitura              |
+| `br_inss_base`                    | Currency                        | Base do INSS (Moeda da Empresa)                      | após `br_withholding_base`; só leitura             |
+| `br_withholdings_column`          | Column Break                    | —                                                    | após `br_inss_base`                                |
+| `br_irrf_withheld_rate`           | Percent                         | Alíquota do IRRF Retido                              | após `br_withholdings_column`; só leitura          |
+| `br_irrf_withheld_amount`         | Currency                        | IRRF Retido (Moeda da Empresa)                       | após `br_irrf_withheld_rate`; só leitura           |
+| `br_pis_withheld_rate`            | Percent                         | Alíquota do PIS Retido                               | após `br_irrf_withheld_amount`; só leitura         |
+| `br_pis_withheld_amount`          | Currency                        | PIS Retido (Moeda da Empresa)                        | após `br_pis_withheld_rate`; só leitura            |
+| `br_cofins_withheld_rate`         | Percent                         | Alíquota da COFINS Retida                            | após `br_pis_withheld_amount`; só leitura          |
+| `br_cofins_withheld_amount`       | Currency                        | COFINS Retida (Moeda da Empresa)                     | após `br_cofins_withheld_rate`; só leitura         |
+| `br_csll_withheld_rate`           | Percent                         | Alíquota da CSLL Retida                              | após `br_cofins_withheld_amount`; só leitura       |
+| `br_csll_withheld_amount`         | Currency                        | CSLL Retida (Moeda da Empresa)                       | após `br_csll_withheld_rate`; só leitura           |
+| `br_inss_withheld_rate`           | Percent                         | Alíquota do INSS Retido                              | após `br_csll_withheld_amount`; só leitura         |
+| `br_inss_withheld_amount`         | Currency                        | INSS Retido (Moeda da Empresa)                       | após `br_inss_withheld_rate`; só leitura           |
 
-As seções ISS e IBS e CBS aparecem só quando um item tem código de tributação nacional; veja [ISS na fatura](iss.md#na-fatura-de-venda) e [IBS e CBS na fatura](ibs-cbs.md).
+As seções ISS e IBS e CBS aparecem só quando um item tem código de tributação nacional; veja [ISS na fatura](iss.md#na-fatura-de-venda) e [IBS e CBS na fatura](ibs-cbs.md). A seção Retenções Federais aparece quando um item tem o tipo de retenção ou a retenção de INSS; veja [retenções federais](federal-withholdings.md).
 
 ## Sales Invoice Item
 
-| Campo                    | Tipo                            | Rótulo                                   | Posição                                               |
-| ------------------------ | ------------------------------- | ---------------------------------------- | ----------------------------------------------------- |
-| `br_national_service`    | Link (`BR National Service`)    | Código de Tributação Nacional            | após `item_tax_template`; vem do Item; só leitura     |
-| `br_simples_annex`       | Data                            | Anexo do Simples Nacional                | após `br_national_service`; vem do Item; oculto       |
-| `br_tax_classification`  | Link (`BR Tax Classification`)  | Classificação Tributária do IBS e da CBS | após `br_simples_annex`; vem do Item; só leitura      |
-| `br_operation_indicator` | Link (`BR Operation Indicator`) | Indicador da Operação                    | após `br_tax_classification`; vem do Item; só leitura |
+| Campo                     | Tipo                            | Rótulo                                   | Posição                                                |
+| ------------------------- | ------------------------------- | ---------------------------------------- | ------------------------------------------------------ |
+| `br_national_service`     | Link (`BR National Service`)    | Código de Tributação Nacional            | após `item_tax_template`; vem do Item; só leitura      |
+| `br_simples_annex`        | Data                            | Anexo do Simples Nacional                | após `br_national_service`; vem do Item; oculto        |
+| `br_tax_classification`   | Link (`BR Tax Classification`)  | Classificação Tributária do IBS e da CBS | após `br_simples_annex`; vem do Item; só leitura       |
+| `br_operation_indicator`  | Link (`BR Operation Indicator`) | Indicador da Operação                    | após `br_tax_classification`; vem do Item; só leitura  |
+| `br_withholding_type`     | Data                            | Tipo de Retenção Federal                 | após `br_operation_indicator`; vem do Item; só leitura |
+| `br_has_inss_withholding` | Check                           | Retenção de INSS                         | após `br_withholding_type`; vem do Item; só leitura    |
+
+## Purchase Invoice
+
+A seção Retenções Federais tem os mesmos campos da [Sales Invoice](#sales-invoice), de `br_withholdings_section` a `br_inss_withheld_amount`, após `total_taxes_and_charges`.
+
+## Purchase Invoice Item
+
+| Campo                     | Tipo  | Rótulo                    | Posição                                             |
+| ------------------------- | ----- | ------------------------- | --------------------------------------------------- |
+| `br_simples_annex`        | Data  | Anexo do Simples Nacional | após `item_tax_template`; vem do Item; só leitura   |
+| `br_withholding_type`     | Data  | Tipo de Retenção Federal  | após `br_simples_annex`; vem do Item; só leitura    |
+| `br_has_inss_withholding` | Check | Retenção de INSS          | após `br_withholding_type`; vem do Item; só leitura |
 
 ## Alterações pela interface
 

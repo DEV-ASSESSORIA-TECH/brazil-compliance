@@ -4,10 +4,19 @@ O que muda para quem usa o app em cada versão. A lista técnica, gerada a parti
 
 ## 0.16.0 - em preparação
 
-O código foi reorganizado em pastas, com as regras e os cálculos separados do Frappe. Nada muda nas telas nem nos cálculos.
+As faturas de serviço calculam as retenções federais, nas vendas e nas compras, e as descontam do total.
+
+### ✨ Novidades
+
+- **Retenções federais na fatura:** IRRF, PIS, COFINS, CSLL e INSS, com as alíquotas, os limites e as dispensas do Simples Nacional. [Como usar](federal-withholdings.md)
+- **Contas e modelos de impostos na empresa nova:** o plano de contas já vem com as contas dos tributos retidos, e os modelos têm as linhas. [Qual modelo usar](federal-withholdings.md#modelo-de-impostos)
+- **Opção pelo Simples Nacional no cliente:** a busca do CNPJ a preenche, também no fornecedor. [Ver a consulta](lookups.md#buscar-os-dados-de-um-cnpj)
 
 ### ⚠️ Ao atualizar
 
+- Rode `bench --site <site> migrate` para criar os campos.
+- As empresas já cadastradas não recebem as contas nem os modelos novos: crie os que usar. [Como preparar](iss-taxes.md#empresas-ja-cadastradas)
+- O código foi reorganizado em pastas, com as regras e os cálculos separados do Frappe.
 - **Integrações em Python:** importe as funções de `brazil_compliance.api`. Os caminhos anteriores deixaram de existir. [Ver as funções](integrations.md)
 - **Comandos de provisionamento:** passaram a ser `brazil_compliance.setup.provisioning.plan` e `brazil_compliance.setup.provisioning.apply`. [Como usar](provisioning.md)
 
