@@ -1,7 +1,7 @@
 """Federal withholdings of invoices of services: IRRF, PIS, COFINS, CSLL and INSS.
 
 The rules are in `core/taxes/withholdings.py`. In sales the customer withholds and in purchases the
-company does. The rows of the native template take the taxes out of the total; only their rates are set here.
+company does. The rows of the native template take the taxes out of the total; only their values are set here.
 """
 
 from dataclasses import asdict
@@ -55,10 +55,13 @@ FIELDS = (
 
 
 def set_tax_rates(doc, method=None):
-	"""`before_validate` hook for Sales and Purchase Invoice: put the rates in the tax rows that came from
-	the template, before ERPNext calculates the total. Never creates a row; `compare_with_taxes` warns."""
+	"""`before_validate` hook for Sales and Purchase Invoice: put the withholdings in the tax rows that came
+	from the template, before ERPNext calculates the total. Never creates a row; `compare_with_taxes` warns."""
 	company = frappe.get_cached_doc("Company", doc.company) if doc.get("company") else None
-	if not company or is_return(doc) or not any(company.get(field) for field in get_accounts(doc)):
+	if not company or not any(company.get(field) for field in get_accounts(doc)):
+		return
+	if is_return(doc):
+		set_return_rows(doc, company)
 		return
 	if not get_company(doc):
 		clear_previous_rates(doc, company, TAXES)
@@ -69,17 +72,42 @@ def set_tax_rates(doc, method=None):
 	doc.calculate_taxes_and_totals()
 	rates, unknown = calculate_rates(doc, company, getdate(get_final_date(doc)))
 	clear_previous_rates(doc, company, unknown)
-	amounts = asdict(calculate_amounts(rates, *get_bases(doc)))
+	set_tax_rows(doc, company, rates, *get_bases(doc), unknown)
+
+
+def set_return_rows(doc, company) -> None:
+	"""ERPNext copies the rows of the invoice, with the whole amount in the ones without a rate."""
+	calculated = frappe.db.get_value(doc.doctype, doc.return_against, list(RATES.values()))
+	if not any(calculated or ()):
+		return
+	doc.set_missing_values(for_validate=True)
+	doc.calculate_taxes_and_totals()
+	repeat_returned_invoice(doc)
+	rates = Withholdings(**{tax: flt(doc.get(field)) for tax, field in RATES.items()})
+	# A rate that the app did not calculate was typed in the invoice.
+	typed = tuple(tax for tax, rate in asdict(rates).items() if not rate)
+	set_tax_rows(doc, company, rates, doc.br_withholding_base, doc.br_inss_base, typed)
+
+
+def set_tax_rows(doc, company, rates, base: float, inss_base: float, unknown: tuple[str, ...]) -> None:
+	"""A rate when it is over the whole invoice, otherwise the amount."""
+	amounts = calculate_amounts(rates, base, inss_base)
 	total = sum(flt(row.base_net_amount) for row in doc.items)
+	sign = -1 if doc.doctype == SALES else 1
 	for account_field, taxes in get_accounts(doc).items():
 		row = get_tax_row(doc, company.get(account_field))
-		# What is not known keeps the typed rate.
-		if not row or set(taxes) & set(unknown):
+		# What is not known keeps what was typed.
+		if not row or set(taxes) <= set(unknown):
 			continue
-		amount = sum(amounts[tax] for tax in taxes)
-		# The rate of the row applies to all the items, also to the ones without withholding.
-		rate = flt(amount / total * 100, 9) if total else 0
-		row.rate = -rate if doc.doctype == SALES else rate
+		tax_base = inss_base if "inss" in taxes else base
+		rate = sum(getattr(rates, tax) for tax in taxes)
+		if not rate or abs(tax_base - total) < 0.005:
+			row.update({"charge_type": "On Net Total", "rate": sign * flt(rate, 4)})
+			continue
+		# ERPNext rounds the rate, which would change the amount if it were over all the items.
+		amount = sum(flt(getattr(amounts, tax), doc.precision(AMOUNTS[tax])) for tax in taxes)
+		amount = flt(sign * amount / (flt(doc.conversion_rate) or 1), row.precision("tax_amount"))
+		row.update({"charge_type": "Actual", "rate": 0, "tax_amount": amount})
 
 
 def clear_previous_rates(doc, company, taxes: tuple[str, ...]) -> None:
@@ -92,8 +120,12 @@ def clear_previous_rates(doc, company, taxes: tuple[str, ...]) -> None:
 		row, previous = get_tax_row(doc, account), get_tax_row(before, account)
 		calculated = any(before.get(RATES[tax]) for tax in row_taxes)
 		if row and previous and calculated and set(row_taxes) <= set(taxes):
-			if flt(row.rate - previous.rate, 6) == 0:
-				row.rate = 0
+			field = "tax_amount" if row.charge_type == "Actual" else "rate"
+			if (
+				row.charge_type == previous.charge_type
+				and flt(flt(row.get(field)) - flt(previous.get(field)), 6) == 0
+			):
+				row.update({"charge_type": "On Net Total", "rate": 0})
 
 
 def validate_withholdings(doc, method=None):
@@ -291,7 +323,7 @@ def warn_missing_option(doc, warnings: list[str]) -> None:
 def get_tax_row(doc, account: str | None):
 	"""The row that takes the tax out of the total, when there is only one."""
 	rows = [tax for tax in doc.taxes if account and tax.account_head == account]
-	if len(rows) != 1 or rows[0].charge_type != "On Net Total":
+	if len(rows) != 1 or rows[0].charge_type not in ("On Net Total", "Actual"):
 		return None
 	return rows[0] if doc.doctype == SALES or rows[0].add_deduct_tax == "Deduct" else None
 

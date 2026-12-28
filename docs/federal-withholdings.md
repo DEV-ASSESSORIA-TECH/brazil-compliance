@@ -29,7 +29,7 @@ O tipo de retenção de cada serviço, as dispensas e as deduções do INSS são
 ## Faturar
 
 1. Crie a **Fatura de Venda** ou a **Fatura de Compra** com o serviço.
-1. Escolha o [modelo de impostos](#modelo-de-impostos) e salve. O app calcula a seção **Retenções Federais** e põe as taxas nas linhas.
+1. Escolha o [modelo de impostos](#modelo-de-impostos) e salve. O app calcula a seção **Retenções Federais** e preenche as linhas.
 1. Se uma retenção não se aplica, marque **Não Reter IRRF**, **Não Reter PIS, COFINS e CSLL** ou **Não Reter INSS** e salve de novo. Um condomínio, por exemplo, não retém o IRRF.
 1. No INSS, digite em **Deduções da Base do INSS** os materiais e equipamentos discriminados no contrato e na nota.
 
@@ -48,7 +48,7 @@ A empresa nova com o plano de contas brasileiro já tem os modelos:
 | Compra | Só retenções federais                     | `Retenções Federais de Terceiros`              |
 | Compra | A empresa também retém o ISS do prestador | `ISS e Retenções Federais de Terceiros`        |
 
-As linhas das retenções vêm com taxa 0, e o app põe a taxa de cada fatura. Numa fatura com outros itens, ou com deduções no INSS, a taxa da linha é menor do que a alíquota, porque o ERPNext a aplica ao total de todos os itens: o valor retido é o mesmo.
+As linhas das retenções vêm com taxa 0, e o app as preenche ao salvar. Quando a retenção incide sobre a fatura inteira, a linha recebe a alíquota. Numa fatura com outros itens, ou com deduções no INSS, a linha passa ao tipo **Real** e recebe o valor, porque o ERPNext aplicaria a taxa a todos os itens e a arredondaria.
 
 - **Simples Nacional, Anexo IV, com INSS e sem retenção do ISS:** use `ISS Retido pelo Cliente e Retenções Federais` com taxa 0 na linha do ISS.
 - **Empresa já cadastrada:** [crie as contas e as linhas](iss-taxes.md#empresas-ja-cadastradas).
@@ -113,6 +113,6 @@ O app não emite guias nem entrega declarações. Veja as [contas de tributos](c
 
 ## Detalhes técnicos
 
-Regras em `brazil_compliance/core/taxes/withholdings.py`; leitura e gravação das faturas em `brazil_compliance/validators/withholdings.py`. As taxas são postas no `before_validate` da Sales Invoice e da Purchase Invoice, antes de o ERPNext calcular o total; os demais valores, no `validate`. As linhas são reconhecidas pelas contas da Company: sem elas, nada é descontado nem comparado. Cada conta deve ter uma só linha, do tipo **Sobre o Total Líquido** e, nas compras, que deduza.
+Regras em `brazil_compliance/core/taxes/withholdings.py`; leitura e gravação das faturas em `brazil_compliance/validators/withholdings.py`. As linhas são preenchidas no `before_validate` da Sales Invoice e da Purchase Invoice, antes de o ERPNext calcular o total; os demais valores, no `validate`. As linhas são reconhecidas pelas contas da Company: sem elas, nada é descontado nem comparado. Cada conta deve ter uma só linha, do tipo **Sobre o Total Líquido** ou **Real** e, nas compras, que deduza.
 
 A **Categoria de Retenção Fiscal** do ERPNext não é usada: nas vendas, ela soma o imposto ao total em vez de descontar, e aceita uma só categoria por item. Os identificadores estão em [campos customizados](custom-fields.md#sales-invoice).

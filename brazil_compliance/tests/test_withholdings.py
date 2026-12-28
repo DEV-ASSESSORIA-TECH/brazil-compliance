@@ -173,6 +173,7 @@ class TestWithholdings(IntegrationTestCase):
 		self.assertEqual(self.amounts(credit_note), (-25, -16.25, -75, -25, -220))
 		self.assertEqual((credit_note.br_inss_deductions, credit_note.br_inss_base), (-500, -2000))
 		self.assertEqual(credit_note.grand_total, -2138.75)
+		self.assertNotIn("withholdings of this invoice", self.messages())
 
 	def test_purchase(self):
 		doc = self.invoice((LABOR, 5000, 1), doctype="Purchase Invoice", bill_no="1")
@@ -205,8 +206,10 @@ class TestWithholdings(IntegrationTestCase):
 		for doctype, party, services, expected in (
 			("Sales Invoice", {}, [service], (15, 6.5, 30, 10, 0)),
 			("Sales Invoice", {}, [(COMMISSION, 1000)], (15, 0, 0, 0, 0)),
-			# The rate of the row is over all the items.
+			# The row has the amount: a rate over all the items would be rounded by ERPNext.
 			("Sales Invoice", {}, [service, (None, 500)], (15, 6.5, 30, 10, 0)),
+			("Sales Invoice", {}, [(PROFESSIONAL, 100000), (None, 33333)], (1500, 650, 3000, 1000, 0)),
+			("Purchase Invoice", {}, [(PROFESSIONAL, 100000), (None, 33333)], (1500, 650, 3000, 1000, 0)),
 			# The IRRF of 7.50 is below the minimum.
 			("Sales Invoice", {}, [(PROFESSIONAL, 500)], (0, 3.25, 15, 5, 0)),
 			("Sales Invoice", {"customer_type": "Individual"}, [service], (0, 0, 0, 0, 0)),
@@ -252,6 +255,23 @@ class TestWithholdings(IntegrationTestCase):
 		doc.save()
 		self.assertEqual(doc.grand_total, 1000)
 		self.assertFalse(any(doc.get(field) for field in FIELDS))
+
+	def test_rows_follow_the_items(self):
+		doc = self.invoice((PROFESSIONAL, 1000), (None, 500))
+		irrf = next(tax for tax in doc.taxes if tax.account_head == "IRRF a Compensar - BWH")
+		self.assertEqual((irrf.charge_type, irrf.tax_amount), ("Actual", -15))
+		doc.items[0].rate = 1000
+		doc.save()
+		self.assertEqual((irrf.charge_type, irrf.tax_amount), ("Actual", -30))
+		doc.items[1].br_withholding_type = PROFESSIONAL
+		doc.save()
+		self.assertEqual((irrf.charge_type, irrf.rate, irrf.tax_amount), ("On Net Total", -1.5, -37.5))
+		doc.items[1].br_withholding_type = None
+		doc.save()
+		for row in doc.items:
+			row.br_withholding_type = None
+		doc.save()
+		self.assertEqual((irrf.charge_type, irrf.rate, doc.grand_total), ("On Net Total", 0, 2500))
 
 	def test_typed_rates_of_a_public_body_are_kept(self):
 		doc = self.invoice((LABOR, 1000, 1), party={"br_public_administration": 1})
