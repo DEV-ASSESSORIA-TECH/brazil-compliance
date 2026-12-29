@@ -265,7 +265,7 @@ brazil_compliance.add_address_edit_buttons = function (frm) {
 };
 
 // The addresses of a Company use the width of the form: one column for each part of the address, and the
-// button to edit in the header. An address abroad keeps the text of its own template.
+// button to edit in the header. An address abroad, or with a template changed by the site, keeps its text.
 brazil_compliance.show_address_columns = function (frm) {
 	const escape = frappe.utils.escape_html;
 	const addresses = frm.doc.__onload?.addr_list || [];
@@ -279,7 +279,7 @@ brazil_compliance.show_address_columns = function (frm) {
 				$box.find(".box-subtitle"),
 				$box.find(".br-edit-address").removeClass("mt-2")
 			);
-			if (address.country !== "Brazil") return;
+			if (address.country !== "Brazil" || !frm.doc.__onload.br_address_columns) return;
 			const join = (separator, ...parts) => parts.filter(Boolean).join(separator);
 			const { address_line1, address_line2, br_address_number, city, state } = address;
 			const columns = [

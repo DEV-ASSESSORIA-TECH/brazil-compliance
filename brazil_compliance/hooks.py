@@ -60,6 +60,7 @@ doctype_js = {
 
 doc_events = {
 	"Company": {
+		"onload": "brazil_compliance.setup.site_defaults.set_address_columns",
 		"before_validate": [
 			"brazil_compliance.setup.company.set_defaults",
 			"brazil_compliance.validators.phone.validate_phones",

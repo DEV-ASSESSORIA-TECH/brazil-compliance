@@ -7,7 +7,6 @@ frappe.provide("brazil_compliance.setup_wizard");
 	const ADDRESS = "br_address_";
 	const STATES =
 		"AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split(" ");
-	// The CNPJ found describes all of these: they are cleared when it changes.
 	const FOUND_FIELDS = ["br_main_cnae", "br_secondary_cnaes", "br_lookup_source", "br_lookup_date"];
 
 	const in_brazil = () =>
@@ -24,6 +23,34 @@ frappe.provide("brazil_compliance.setup_wizard");
 				if (slide.form.fields_dict[field]) await slide.form.set_value(field, value);
 			}
 		}
+	};
+
+	// What the CNPJ lookup filled in, to clear when the CNPJ changes: see `clear_found`.
+	wizard.found = {};
+
+	const get_current = (field) => {
+		const slide = Object.values(frappe.wizard.slide_dict).find(
+			(slide) => slide?.made && slide.form.fields_dict[field]
+		);
+		return cstr(slide ? slide.form.get_value(field) : frappe.wizard.values[field]);
+	};
+
+	wizard.fill_found = async function (values) {
+		await wizard.fill(values);
+		// Read back: a field may change the value it receives.
+		for (const field of Object.keys(values)) wizard.found[field] = get_current(field);
+	};
+
+	// The values belong to the previous CNPJ, except those that the user changed.
+	wizard.clear_found = async function () {
+		const fields = Object.keys(wizard.found).filter((field) => get_current(field) === wizard.found[field]);
+		wizard.found = {};
+		wizard.found_tax_id = null;
+		const values = Object.fromEntries(fields.map((field) => [field, ""]));
+		for (const field of ["company_name", "company_abbr"]) {
+			if (field in values) frappe.boot.sysdefaults[field] = "";
+		}
+		await wizard.fill(values);
 	};
 
 	// The country is chosen in a previous step, and the wizard has no conditional steps.
@@ -88,11 +115,11 @@ frappe.provide("brazil_compliance.setup_wizard");
 		// Often the accountant's: shown next to the fields, for the user to decide.
 		const { phone_no, email, br_ibge_municipality_code, br_secondary_cnaes, ...values } = result.values;
 		const lookup_data = { br_lookup_source: result.source, br_lookup_date: result.date };
-		slide.br_tax_id = brazil_compliance.normalize_tax_id(cnpj);
+		wizard.found_tax_id = brazil_compliance.normalize_tax_id(cnpj);
 		const company = { company_name: result.name, company_abbr: get_abbr(result.name) };
 		// The step of ERPNext starts with these values; `fill` changes them when it is already open.
 		Object.assign(frappe.boot.sysdefaults, company);
-		await wizard.fill({
+		await wizard.fill_found({
 			...company,
 			...prefixed(COMPANY, {
 				br_legal_name: "",
@@ -122,7 +149,7 @@ frappe.provide("brazil_compliance.setup_wizard");
 
 	wizard.fill_address = async function (address) {
 		const empty = ["address_line1", "br_address_number", "address_line2", "br_neighborhood", "pincode"];
-		await wizard.fill(
+		await wizard.fill_found(
 			prefixed(ADDRESS, {
 				...Object.fromEntries(empty.map((field) => [field, ""])),
 				br_ibge_municipality_code: "",
@@ -141,14 +168,15 @@ frappe.provide("brazil_compliance.setup_wizard");
 		const result = await lookup("brazil_compliance.lookups.cep.lookup_cep", { cep }, __("Looking up CEP..."));
 		if (!result || slide.get_value(`${ADDRESS}pincode`) !== cep) return;
 		// A CEP of a whole municipality has no street: what was typed stays.
-		await wizard.fill(
-			prefixed(ADDRESS, {
-				br_ibge_municipality_code: "",
-				...result.values,
-				br_lookup_source: result.source,
-				br_lookup_date: result.date,
-			})
-		);
+		const values = prefixed(ADDRESS, {
+			br_ibge_municipality_code: "",
+			...result.values,
+			br_lookup_source: result.source,
+			br_lookup_date: result.date,
+		});
+		await wizard.fill(values);
+		// Chosen by the user, no longer by the CNPJ.
+		for (const field of [`${ADDRESS}pincode`, ...Object.keys(values)]) delete wizard.found[field];
 		wizard.city = `${result.values.city}|${result.values.state}`;
 		slide.get_field(`${ADDRESS}br_address_number`).set_focus();
 	};
@@ -229,10 +257,10 @@ frappe.provide("brazil_compliance.setup_wizard");
 			brazil_compliance.mask_tax_id_input($tax_id, () => brazil_compliance.mask_cnpj);
 			$tax_id.on("change", () => {
 				const tax_id = brazil_compliance.normalize_tax_id($tax_id.val());
-				if (!slide.br_tax_id || tax_id === slide.br_tax_id) return;
-				slide.br_tax_id = null;
+				if (!wizard.found_tax_id || tax_id === wizard.found_tax_id) return;
 				slide.get_field("br_company_status").$wrapper.empty();
-				wizard.fill(prefixed(COMPANY, Object.fromEntries(FOUND_FIELDS.map((field) => [field, ""]))));
+				for (const field of ["phone_no", "email"]) slide.get_field(COMPANY + field).set_description("");
+				wizard.clear_found();
 			});
 		},
 		before_show() {

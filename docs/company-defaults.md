@@ -51,7 +51,11 @@ Toda empresa nova com o plano brasileiro recebe as mesmas contas, qualquer que s
 
 ### Empresas já cadastradas
 
-O app não altera as contas das empresas existentes. Na aba **Contas**, confira as contas padrão: o ERPNext pode ter escolhido `Contas Bancárias – Doações`, `Clientes 1`, `Fornecedores 1` (longo prazo) e `Receita de Locação de Bens Móveis e Imóveis`. Troque-as pelas da tabela, exceto as de ajuste de estoque e de depreciação, que a tela não aceita. `Arredondamentos`, `ISS a Recolher` e as [contas de tributos](#contas-de-tributos) que a empresa usar precisam ser criadas no plano de contas. Confira também o [modelo de impostos padrão](iss-taxes.md#empresas-ja-cadastradas).
+O app não altera as contas das empresas existentes. Na aba **Contas**, confira as contas padrão: o ERPNext pode ter escolhido `Contas Bancárias – Doações`, `Clientes 1`, `Fornecedores 1` (longo prazo) e `Receita de Locação de Bens Móveis e Imóveis`. Troque-as pelas da tabela, exceto as de ajuste de estoque e de depreciação, que a tela não aceita. `Arredondamentos`, `ISS a Recolher` e as [contas de tributos](#contas-de-tributos) que a empresa usar precisam ser criadas no plano de contas.
+
+A conta `Mercadorias Recebidas e Não Faturadas` existe nessas empresas com o nome original do plano, `Gastos incluidos en la valoración`. É a mesma conta: mantenha-a no campo ou renomeie-a no plano de contas.
+
+Confira também o [modelo de impostos padrão](iss-taxes.md#empresas-ja-cadastradas).
 
 ## Arredondamento
 

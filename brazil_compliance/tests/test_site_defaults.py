@@ -43,6 +43,17 @@ class TestSiteDefaults(IntegrationTestCase):
 	def test_address_template_changed_by_the_site_is_kept(self):
 		self.assertEqual(self.set_template("{{ city }}"), "{{ city }}")
 
+	def test_company_shows_address_columns_only_with_the_template_of_the_app(self):
+		def has_columns():
+			company = frappe.new_doc("Company")
+			company.run_method("onload")
+			return company.get_onload("br_address_columns")
+
+		self.set_template(get_default_address_template())
+		self.assertTrue(has_columns())
+		self.set_template("{{ city }}")
+		self.assertFalse(has_columns())
+
 	def test_install_unsets_the_templates_of_companies_without_entries(self):
 		def insert(doctype, name, **values):
 			frappe.get_doc({"doctype": doctype, "name": name, **values}).db_insert()

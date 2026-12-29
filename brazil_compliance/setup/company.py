@@ -266,11 +266,15 @@ def rename_account(company: str, account_name: str, new_name: str) -> None:
 	if not account or get_account(company, new_name):
 		return
 	number = frappe.db.get_value("Account", account, "account_number")
+	new_id = get_account_autoname(number, new_name, company)
+	# A group or a disabled account may have the name.
+	if frappe.db.exists("Account", new_id):
+		return
 	frappe.db.set_value("Account", account, "account_name", new_name)
 	rename_doc(
 		"Account",
 		account,
-		get_account_autoname(number, new_name, company),
+		new_id,
 		ignore_permissions=True,
 		show_alert=False,
 	)
