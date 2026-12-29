@@ -8,6 +8,7 @@ A primeira empresa já nasce com CNPJ, dados fiscais e endereço, e outros apps 
 
 ### ✨ Novidades
 
+- **Plano de contas brasileiro próprio:** numerado e enxuto, com as contas do que a empresa faz: serviços, comércio, indústria ou mais de um. Os CNAEs sugerem as atividades, e uma nova atividade acrescenta só o que falta. [Ver o plano](chart-of-accounts.md)
 - **CNPJ e endereço na configuração inicial:** o assistente que cria a primeira empresa busca o CNPJ e o CEP e grava os dados fiscais e o endereço. [Como usar](company.md#primeira-empresa)
 - **Endereços da empresa em colunas:** cada endereço usa a largura do formulário. [Ver os endereços](address.md)
 - **Aba Contas mais curta:** os campos da empresa ocupam as duas colunas, e as seções sem uso ficam recolhidas. A função que aprova exceções de orçamento fica na aba **Encerramento de contas**. [Ver a empresa](company.md)
@@ -18,13 +19,13 @@ A primeira empresa já nasce com CNPJ, dados fiscais e endereço, e outros apps 
 
 ### 🐛 Correções
 
-- **Contas de estoque e depreciação da empresa nova:** as contas padrão de ajuste de estoque e de depreciação são da atividade geral, e não da rural, e a de estoque recebido e não faturado tem nome em português. [Ver as contas](company-defaults.md#contas-padrao)
+- **Contas de estoque e depreciação com o plano do ERPNext:** as contas padrão de ajuste de estoque e de depreciação são da atividade geral, e não da rural, e a de estoque recebido e não faturado tem nome em português. [Ver as contas](company-defaults.md#plano-do-erpnext)
 
 ### ⚠️ Ao atualizar
 
 - Rode `bench --site <site> migrate` para aplicar a organização da aba **Contas**. Um site que mudou a ordem dos campos da empresa em **Personalizar Formulário** mantém a sua.
 - Uma lista com colunas salvas no site, o que o Frappe faz ao ajustar a largura de uma coluna, continua com as repetidas: [remova-as](service-tables.md#listas).
-- As contas padrão das empresas já cadastradas não mudam: [confira-as](company-defaults.md#empresas-ja-cadastradas).
+- O plano de contas e as contas padrão das empresas já cadastradas não mudam: [confira-as](company-defaults.md#empresas-ja-cadastradas).
 
 ## 0.16.0 - 28/12/2026
 

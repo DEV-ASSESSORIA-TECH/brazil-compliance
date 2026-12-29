@@ -59,7 +59,7 @@ Para as retenções federais:
 
 | Conta                              | Natureza                 | Na empresa nova                      |
 | ---------------------------------- | ------------------------ | ------------------------------------ |
-| ISS sobre serviços                 | Dedução da receita bruta | `(-) ISS 1`                          |
+| ISS sobre serviços                 | Dedução da receita bruta | `(-) ISS sobre Serviços`             |
 | ISS a recolher                     | Passivo                  | `ISS a Recolher`                     |
 | ISS retido de terceiros a recolher | Passivo                  | `ISS Retido de Terceiros a Recolher` |
 | CBS a recolher                     | Passivo                  | `CBS a Recolher`                     |

@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from unittest import TestCase
 
+from brazil_compliance.core import activities
 from brazil_compliance.core.taxes import calculate_amount, ibs_cbs, iss, simples, withholdings
 from brazil_compliance.core.taxes.ibs_cbs import Classification, IbsCbsRates, Problem, Regime
 from brazil_compliance.core.taxes.iss import WithholdingProblem
@@ -351,3 +352,28 @@ class TestWithholdings(TestCase):
 		amounts = withholdings.calculate_amounts(self.rates(LABOR, has_inss=True), 2000, 1000)
 		self.assertEqual(amounts, Withholdings(irrf=20, pis=13, cofins=60, csll=20, inss=110))
 		self.assertEqual(amounts.social_contributions, 93)
+
+
+class TestActivities(TestCase):
+	def test_suggestions(self):
+		services, trade, manufacturing = activities.SERVICES, activities.TRADE, activities.MANUFACTURING
+		for cnaes, expected in (
+			(["6204000"], [services]),
+			(["4781400"], [trade]),
+			(["4781400", "6204000", "4751201"], [trade, services]),
+			(["2511000", "3311200"], [manufacturing, services]),
+			# Vehicle repair and commercial agents are services in the divisions of the trade.
+			(["4520001"], [services]),
+			(["4619200"], [services]),
+			(["4530703"], [trade]),
+			(["5611201"], [services, trade]),
+			(["0111301"], []),
+			(["", None], []),
+		):
+			with self.subTest(cnaes=cnaes):
+				self.assertEqual(activities.suggest_activities(cnaes), expected)
+
+	def test_chart(self):
+		for cnae, expected in (("0111301", False), ("9430800", False), ("6204000", True), (None, True)):
+			with self.subTest(cnae=cnae):
+				self.assertEqual(activities.has_own_chart(cnae), expected)

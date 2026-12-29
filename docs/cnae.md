@@ -14,7 +14,7 @@ A busca aceita o código, com ou sem separadores a partir do início (`62015`, `
 - Um código que não existe na tabela é recusado pela validação de links do Frappe.
 - Cada CNAE aparece uma vez, como principal ou secundário. Repetido, o salvamento falha com "O CNAE ... está repetido: informe-o uma vez, como principal ou secundário".
 - O principal não é exigido quando há secundários.
-- O app não confere se o CNAE é o do CNPJ e não o usa em cálculo de impostos.
+- O app não confere se o CNAE é o do CNPJ e não o usa em cálculo de impostos. Na empresa nova, os CNAEs sugerem as [atividades do plano de contas](chart-of-accounts.md#atividades).
 - Os secundários ocupam uma linha, com a quantidade. **Ver** abre a lista ali mesmo, para consultar e editar.
 - O botão **Buscar CNPJ** mostra os CNAEs do cadastro da Receita Federal e aplica os que o usuário selecionar; veja [consultas cadastrais](lookups.md#buscar-os-dados-de-um-cnpj).
 

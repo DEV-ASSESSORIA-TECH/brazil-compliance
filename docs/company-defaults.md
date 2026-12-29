@@ -8,50 +8,59 @@ Uma empresa criada com base em outra, ou com empresa controladora, copia o plano
 
 ## Contas padrão
 
-| Campo                           | Conta                                                                                   |
-| ------------------------------- | --------------------------------------------------------------------------------------- |
-| Contas a receber                | `Clientes`                                                                              |
-| Contas a pagar                  | `Fornecedores`                                                                          |
-| Conta bancária                  | `Bancos`                                                                                |
-| Conta caixa                     | `Caixa`, que passa ao tipo Cash                                                         |
-| Conta de receita                | `Receita da Prestação de Serviços – Mercado Interno`                                    |
-| Conta de despesa                | `Custos dos Produtos Vendidos em Geral`                                                 |
-| Conta de despesa de serviço     | `Custo dos Serviços Prestados em Geral`                                                 |
-| Conta de arredondamento         | `Arredondamentos`, criada pelo app                                                      |
-| Ajuste de estoque               | `AJUSTES DE ESTOQUES DECORRENTES DE ARBITRAMENTO 1`, que passa ao tipo Stock Adjustment |
-| Despesa de depreciação          | `Encargos de Depreciação e Amortização 2`, que passa ao tipo Depreciation               |
-| Estoque recebido e não faturado | `Mercadorias Recebidas e Não Faturadas`, renomeada pelo app                             |
-| Conta de ISS sobre Serviços     | `(-) ISS 1`, que passa ao tipo Tax                                                      |
-| Conta de ISS a Recolher         | `ISS a Recolher`, criada pelo app                                                       |
-| Conta de CBS a Recolher         | `CBS a Recolher`, criada pelo app                                                       |
-| Conta de IBS a Recolher         | `IBS a Recolher`, criada pelo app                                                       |
-| Contas das Retenções Federais   | As [contas dos tributos retidos](#contas-de-tributos), criadas pelo app                 |
+As contas vêm do [plano de contas do app](chart-of-accounts.md). Estas dependem da **Atividade Principal**:
 
-O ERPNext escolheria, para o ajuste de estoque e a depreciação, contas da atividade rural. As escolhidas são as equivalentes da atividade geral. Como as rurais, elas ficam no grupo de resultado do plano, e o formulário da empresa só aceita contas de despesa nesses dois campos: depois de trocá-las, não é possível escolhê-las de novo pela tela.
+| Campo            | Serviços                           | Comércio                            | Indústria                      |
+| ---------------- | ---------------------------------- | ----------------------------------- | ------------------------------ |
+| Conta de receita | `Receita de Prestação de Serviços` | `Receita de Revenda de Mercadorias` | `Receita de Venda de Produtos` |
+| Conta de despesa | `Materiais Aplicados nos Serviços` | `Custo das Mercadorias Vendidas`    | `Custo dos Produtos Vendidos`  |
+| Estoque          | `Materiais de Consumo`             | `Mercadorias para Revenda`          | `Matérias-Primas e Insumos`    |
 
-A conta `Mercadorias Recebidas e Não Faturadas` vem no plano com nome em espanhol. Uma subsidiária mantém o nome que está no plano da empresa controladora.
+Um campo que a atividade principal não define usa a conta de outra atividade marcada: numa prestadora que também vende, o estoque é o de mercadorias.
 
-As contas de baixa e de variação cambial ficam vazias: o ERPNext exige uma conta de despesa para a baixa, e as despesas operacionais do plano brasileiro ficam no grupo de resultado. Defina-as quando precisar.
+As demais são iguais em todas as empresas:
+
+| Campo                           | Conta                                                                                                     |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Contas a receber e a pagar      | `Clientes` e `Fornecedores`                                                                               |
+| Conta bancária e conta caixa    | `Bancos Conta Movimento` e `Caixa`                                                                        |
+| Conta de despesa de serviço     | `Serviços Contratados de Terceiros` ou, sem a atividade de serviços, `Serviços Profissionais Contratados` |
+| Baixa                           | `Perdas com Clientes`                                                                                     |
+| Variação cambial                | `Variações Cambiais`, para ganhos e perdas                                                                |
+| Arredondamento                  | `Arredondamentos` e `Arredondamentos de Abertura`                                                         |
+| Ajuste de estoque               | `Ajuste de Estoque`                                                                                       |
+| Estoque recebido e não faturado | `Mercadorias Recebidas e Não Faturadas`                                                                   |
+| Depreciação                     | `Encargos de Depreciação e Amortização` e `(-) Depreciação Acumulada`                                     |
+| Imobilizado                     | `Imobilizado em Andamento`, `Imobilizado Recebido e Não Faturado` e `Resultado na Baixa de Imobilizado`   |
+| Conta de ISS sobre Serviços     | `(-) ISS sobre Serviços`                                                                                  |
+| ISS, CBS e IBS a recolher       | `ISS a Recolher`, `CBS a Recolher` e `IBS a Recolher`                                                     |
+| Contas das Retenções Federais   | As [contas dos tributos retidos](#contas-de-tributos)                                                     |
 
 ### Contas de tributos { #contas-de-tributos }
 
-O app também cria estas contas, todas do tipo Tax, para os tributos que o plano brasileiro não tem:
+O plano tem estas contas, do tipo Tax, em toda empresa, qualquer que seja o CRT:
 
-| Conta                                                                                                                              | Grupo                         | Uso                                                         |
-| ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ----------------------------------------------------------- |
-| `ISS Retido de Terceiros a Recolher`                                                                                               | `OBRIGAÇÕES DE CURTO PRAZO`   | ISS retido nas compras                                      |
-| `Simples Nacional a Recolher`                                                                                                      | `OBRIGAÇÕES DE CURTO PRAZO`   | DAS do mês, até o pagamento                                 |
-| `(-) Simples Nacional`                                                                                                             | `DEDUÇÕES DA RECEITA BRUTA 2` | DAS do mês, que reduz a receita                             |
-| `IBS a Recolher`, `CBS a Recolher`                                                                                                 | `OBRIGAÇÕES DE CURTO PRAZO`   | IBS e CBS das vendas, no regime regular                     |
-| `IBS a Recuperar`, `CBS a Recuperar`                                                                                               | `CRÉDITOS`                    | Créditos das compras, no regime regular                     |
-| `IRRF a Compensar`, `PIS Retido a Compensar`, `COFINS Retida a Compensar`, `CSLL Retida a Compensar`, `INSS Retido a Compensar`    | `CRÉDITOS`                    | Retenções dos clientes nas vendas                           |
-| `IRRF Retido de Terceiros a Recolher`, `PIS, COFINS e CSLL Retidos de Terceiros a Recolher`, `INSS Retido de Terceiros a Recolher` | `OBRIGAÇÕES DE CURTO PRAZO`   | [Retenções](federal-withholdings.md) da empresa nas compras |
+| Conta                                                                                                                              | Grupo                           | Uso                                                         |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ----------------------------------------------------------- |
+| `ISS Retido de Terceiros a Recolher`                                                                                               | `Tributos Retidos de Terceiros` | ISS retido nas compras                                      |
+| `Simples Nacional a Recolher`                                                                                                      | `Tributos a Recolher`           | DAS do mês, até o pagamento                                 |
+| `(-) Simples Nacional`                                                                                                             | `Deduções da Receita Bruta`     | DAS do mês, que reduz a receita                             |
+| `IBS a Recolher`, `CBS a Recolher`                                                                                                 | `Tributos a Recolher`           | IBS e CBS das vendas, no regime regular                     |
+| `IBS a Recuperar`, `CBS a Recuperar`                                                                                               | `Tributos a Recuperar`          | Créditos das compras, no regime regular                     |
+| `IRRF a Compensar`, `PIS Retido a Compensar`, `COFINS Retida a Compensar`, `CSLL Retida a Compensar`, `INSS Retido a Compensar`    | `Tributos Retidos por Clientes` | Retenções dos clientes nas vendas                           |
+| `IRRF Retido de Terceiros a Recolher`, `PIS, COFINS e CSLL Retidos de Terceiros a Recolher`, `INSS Retido de Terceiros a Recolher` | `Tributos Retidos de Terceiros` | [Retenções](federal-withholdings.md) da empresa nas compras |
 
-Toda empresa nova com o plano brasileiro recebe as mesmas contas, qualquer que seja o CRT, porque o regime pode mudar. O `CBS a Recolher` e o `IBS a Recolher` recebem os valores das faturas de venda pelos [modelos de impostos](iss-taxes.md), e as contas das retenções, os das vendas e das compras; nas demais, o app não lança nada. Veja como [lançar o DAS](simples-nacional.md#lancar-o-das).
+O `CBS a Recolher` e o `IBS a Recolher` recebem os valores das faturas de venda pelos [modelos de impostos](iss-taxes.md), e as contas das retenções, os das vendas e das compras; nas demais, o app não lança nada. Veja como [lançar o DAS](simples-nacional.md#lancar-o-das).
+
+### Plano do ERPNext { #plano-do-erpnext }
+
+Uma empresa nova com o `Brasileira - Planilha de Contas`, escolhido ou copiado de outra, recebe as mesmas contas de tributos nos grupos desse plano. O app também escolhe as contas padrão da atividade geral, e não da rural, renomeia para `Mercadorias Recebidas e Não Faturadas` a conta que vem em espanhol e cria `Arredondamentos`.
+
+Nesse plano, as despesas operacionais ficam no grupo de resultado, e o formulário da empresa só aceita contas de despesa nos campos de ajuste de estoque e de depreciação: depois de trocá-las, não é possível escolhê-las de novo pela tela. As contas de baixa e de variação cambial ficam vazias pelo mesmo motivo.
 
 ### Empresas já cadastradas
 
-O app não altera as contas das empresas existentes. Na aba **Contas**, confira as contas padrão: o ERPNext pode ter escolhido `Contas Bancárias – Doações`, `Clientes 1`, `Fornecedores 1` (longo prazo) e `Receita de Locação de Bens Móveis e Imóveis`. Troque-as pelas da tabela, exceto as de ajuste de estoque e de depreciação, que a tela não aceita. `Arredondamentos`, `ISS a Recolher` e as [contas de tributos](#contas-de-tributos) que a empresa usar precisam ser criadas no plano de contas.
+O app não altera as contas das empresas existentes, que continuam com o plano do ERPNext. Na aba **Contas**, confira as contas padrão: o ERPNext pode ter escolhido `Contas Bancárias – Doações`, `Clientes 1`, `Fornecedores 1` (longo prazo) e `Receita de Locação de Bens Móveis e Imóveis`. Troque-as por `Bancos`, `Clientes`, `Fornecedores` e `Receita da Prestação de Serviços – Mercado Interno`. `Arredondamentos`, `ISS a Recolher` e as [contas de tributos](#contas-de-tributos) que a empresa usar precisam ser criadas no plano de contas.
 
 A conta `Mercadorias Recebidas e Não Faturadas` existe nessas empresas com o nome original do plano, `Gastos incluidos en la valoración`. É a mesma conta: mantenha-a no campo ou renomeie-a no plano de contas.
 
@@ -71,4 +80,4 @@ A lista tem os feriados nacionais por lei e a Sexta-feira Santa. Carnaval e Corp
 
 ## Detalhes técnicos
 
-Código em `brazil_compliance/setup/company.py` e, para o arredondamento, `brazil_compliance/setup/site_defaults.py`.
+Código em `brazil_compliance/setup/chart_of_accounts.py`, `brazil_compliance/setup/company.py` e, para o arredondamento, `brazil_compliance/setup/site_defaults.py`.

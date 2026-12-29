@@ -17,7 +17,8 @@ Conventions are in [CONTRIBUTING.md](CONTRIBUTING.md) (Portuguese). Brazilian te
 - `brazil_compliance/validators/address.py`: UF, CEP and IBGE municipality code validation, hooked to Address. See `docs/address-rules.md`.
 - `brazil_compliance/validators/phone.py`: Brazilian phone numbers of Address, Company, Contact and Lead, and of the Customer and Supplier quick entry. See `docs/phone.md`.
 - `brazil_compliance/validators/company.py`: tax regime consistent with the CRT, hooked to Company. See `docs/tax-regime.md`.
-- `brazil_compliance/setup/company.py`: currency, chart of accounts, default accounts, tax templates and national holidays of a new Company in Brazil. See `docs/company-defaults.md` and `docs/iss-taxes.md`.
+- `brazil_compliance/setup/chart_of_accounts.py`, `brazil_compliance/data/chart_of_accounts.csv`: chart of accounts of a new Company, with common accounts and those of each activity, its default accounts, and the accounts of an activity added later. `core/activities.py` suggests the activities from the CNAEs. See `docs/chart-of-accounts.md`.
+- `brazil_compliance/setup/company.py`: currency, default accounts of the ERPNext chart, tax templates and national holidays of a new Company in Brazil. See `docs/company-defaults.md` and `docs/iss-taxes.md`.
 - `brazil_compliance/setup/wizard.py`, `brazil_compliance/public/js/setup_wizard.js`: steps of the setup wizard with the CNPJ, fiscal data and address of the first Company in Brazil. See `docs/company.md`.
 - `brazil_compliance/dock/`, `brazil_compliance/brazil/sidebar/`: the BR entry at the end of the ERPNext rail and its sidebar.
 - `brazil_compliance/setup/menu.py`: adds the items that other apps declare in the `brazil_menu_items` hook to that sidebar. Never list the screen of another app in the JSON. See `docs/integrations.md`.
@@ -58,6 +59,7 @@ Conventions are in [CONTRIBUTING.md](CONTRIBUTING.md) (Portuguese). Brazilian te
 - `docs/integrations.md`: what print formats, integrations and other apps read, in Python and by the REST API.
 - `docs/provisioning.md`: when and how the manifests are applied, both provisioning modes and ownership adoption.
 - `docs/quick-start.md`: from the installation to the first printed invoice.
+- `docs/chart-of-accounts.md`: chart of accounts, activities and Item Groups of a company with more than one.
 - `docs/company.md`: how to create a Company; `docs/company-defaults.md`: default accounts, rounding and national holidays.
 - `docs/customers-suppliers.md`: creation dialogs of Customer and Supplier and where their fiscal data is.
 - `docs/names.md`: everyday, legal (razão social) and trade (nome fantasia) names.

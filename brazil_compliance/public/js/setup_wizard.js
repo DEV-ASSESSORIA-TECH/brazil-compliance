@@ -9,6 +9,13 @@ frappe.provide("brazil_compliance.setup_wizard");
 		"AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split(" ");
 	const FOUND_FIELDS = ["br_main_cnae", "br_secondary_cnaes", "br_lookup_source", "br_lookup_date"];
 
+	// Field of the Company: option of `br_main_activity`.
+	const ACTIVITIES = {
+		br_provides_services: "Serviços",
+		br_sells_goods: "Comércio",
+		br_manufactures: "Indústria",
+	};
+
 	const in_brazil = () =>
 		(frappe.wizard.values.country || frappe.defaults.get_default("country")) === "Brazil";
 	const prefixed = (prefix, values) =>
@@ -99,6 +106,11 @@ frappe.provide("brazil_compliance.setup_wizard");
 			.slice(0, 10)
 			.toUpperCase();
 
+	const get_missing_chart_message = () =>
+		__(
+			"The chart of accounts does not yet have the accounts of rural activities and associations. Review it with your accountant"
+		);
+
 	wizard.lookup_cnpj = async function (slide) {
 		const cnpj = slide.get_value(`${COMPANY}tax_id`);
 		if (!cnpj) {
@@ -129,6 +141,10 @@ frappe.provide("brazil_compliance.setup_wizard");
 				br_main_cnae: "",
 				...values,
 				br_secondary_cnaes: (br_secondary_cnaes || []).map((row) => row.cnae).join(";"),
+				...Object.fromEntries(
+					Object.keys(ACTIVITIES).map((field) => [field, result.activities.includes(field) ? 1 : 0])
+				),
+				br_main_activity: result.main_activity,
 				...lookup_data,
 			}),
 		});
@@ -138,7 +154,8 @@ frappe.provide("brazil_compliance.setup_wizard");
 		const { br_main_cnae: main } = result.labels;
 		slide.get_field("br_company_status").$wrapper.html(
 			`${brazil_compliance.get_registration_status(result)}
-			${main ? `<p class="text-muted">${__("Main CNAE")}: ${frappe.utils.escape_html(main)}</p>` : ""}`
+			${main ? `<p class="text-muted">${__("Main CNAE")}: ${frappe.utils.escape_html(main)}</p>` : ""}
+			${result.has_chart ? "" : `<p class="text-warning">${get_missing_chart_message()}</p>`}`
 		);
 		for (const [field, value] of Object.entries({ phone_no, email })) {
 			slide
@@ -248,6 +265,21 @@ frappe.provide("brazil_compliance.setup_wizard");
 				options: "\nContribuinte\nContribuinte isento\nNão contribuinte",
 			},
 			{ fieldname: `${COMPANY}email`, label: __("Email"), fieldtype: "Data", options: "Email" },
+			{ fieldtype: "Section Break", hide_border: 1, label: __("What does the company do?") },
+			{ fieldname: `${COMPANY}br_provides_services`, label: __("Provides Services"), fieldtype: "Check" },
+			{ fieldname: `${COMPANY}br_sells_goods`, label: __("Sells Goods"), fieldtype: "Check" },
+			{ fieldname: `${COMPANY}br_manufactures`, label: __("Manufactures"), fieldtype: "Check" },
+			{ fieldtype: "Column Break" },
+			{
+				fieldname: `${COMPANY}br_main_activity`,
+				label: __("Main Activity"),
+				fieldtype: "Select",
+				options: ["", ...Object.values(ACTIVITIES)].join("\n"),
+				description: __("Its accounts are the default ones of a new company."),
+				depends_on: `eval:(${Object.keys(ACTIVITIES)
+					.map((field) => `cint(doc.${COMPANY}${field})`)
+					.join(" + ")}) > 1`,
+			},
 			...hidden(COMPANY, FOUND_FIELDS),
 		],
 		onload(slide) {

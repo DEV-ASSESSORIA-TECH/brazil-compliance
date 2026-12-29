@@ -28,7 +28,11 @@ Valem para todos os cadastros que os têm:
 | `br_special_tax_regime`                   | Select            | Regime Especial de Tributação                       | segunda coluna de Tributação                   |
 | `br_ibs_cbs_regular_regime`               | Check             | IBS e CBS no Regime Regular                         | após `br_special_tax_regime`; com CRT 1 ou 2   |
 | `br_main_cnae`                            | Link (`BR CNAE`)  | CNAE Principal                                      | seção Atividades Econômicas                    |
+| `br_provides_services`                    | Check             | Presta Serviços                                     | após `br_main_cnae`                            |
+| `br_sells_goods`                          | Check             | Vende Mercadorias                                   | após `br_provides_services`                    |
+| `br_manufactures`                         | Check             | Fabrica Produtos                                    | após `br_sells_goods`                          |
 | `br_secondary_cnaes`                      | Table MultiSelect | CNAEs Secundários                                   | segunda coluna de Atividades                   |
+| `br_main_activity`                        | Select            | Atividade Principal                                 | após `br_secondary_cnaes`; com mais de uma     |
 | `br_lookup_source`                        | Data              | Origem da Consulta                                  | após `br_lookup_cnpj`; só leitura              |
 | `br_lookup_date`                          | Datetime          | Data da Consulta                                    | após `br_lookup_source`; só leitura            |
 | `br_iss_expense_account`                  | Link (`Account`)  | Conta de ISS sobre Serviços                         | aba Contas, seção Contas de ISS, IBS e CBS     |

@@ -9,6 +9,7 @@ import frappe
 from frappe import _
 from frappe.utils import validate_email_address
 
+from brazil_compliance.setup import chart_of_accounts
 from brazil_compliance.validators.address import validate_address
 from brazil_compliance.validators.company import validate_company
 from brazil_compliance.validators.phone import validate_phones
@@ -32,6 +33,7 @@ COMPANY_FIELDS = (
 	"br_main_cnae",
 	"br_lookup_source",
 	"br_lookup_date",
+	*chart_of_accounts.ACTIVITY_FIELDS,
 )
 SECONDARY_CNAES = f"{COMPANY_PREFIX}br_secondary_cnaes"
 ADDRESS_FIELDS = (
@@ -56,7 +58,14 @@ def complete_company(args) -> None:
 		return
 	name = frappe.db.get_value("Company", {"company_name": args.company_name})
 	values, address = get_company_values(args), get_address(args)
-	if not name or not (values or address):
+	if not name:
+		return
+	company = frappe.get_doc("Company", name)
+	company.update(values)
+	# Created before its activities were known, only with the common accounts.
+	has_activities = bool(chart_of_accounts.get_activities(company))
+	chart_of_accounts.fill_activities(company)
+	if not (values or address) and has_activities == bool(chart_of_accounts.get_activities(company)):
 		return
 
 	if address:
@@ -65,10 +74,8 @@ def complete_company(args) -> None:
 		address.append("links", {"link_doctype": "Company", "link_name": name})
 		address.flags.ignore_permissions = True
 		address.insert()
-		values["br_ibge_municipality_code"] = address.br_ibge_municipality_code
+		company.br_ibge_municipality_code = address.br_ibge_municipality_code
 
-	company = frappe.get_doc("Company", name)
-	company.update(values)
 	company.flags.ignore_permissions = True
 	company.save()
 
@@ -99,6 +106,8 @@ def check_step(step: str, values: str | dict) -> None:
 	if company.email:
 		validate_email_address(company.email, throw=True)
 	validate_tax_id(company)
+	if step == "company" and not chart_of_accounts.get_activities(company):
+		frappe.throw(_("Choose at least one activity of the company"), title=_("Missing Activity"))
 	validate_company(company)
 	if company.br_ibge_municipality_code or step == "address":
 		if step == "address" and company.br_state_registration and not address:

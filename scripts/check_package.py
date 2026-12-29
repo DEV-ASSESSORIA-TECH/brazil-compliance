@@ -47,7 +47,7 @@ def required_files(root: Path) -> set[str]:
 			package / "public",
 		)
 		for path in directory.rglob("*")
-		if path.is_file() and path.suffix in {".js", ".json", ".py", ".svg"}
+		if path.is_file() and path.suffix in {".csv", ".js", ".json", ".py", ".svg"}
 	}
 	return {f"{PACKAGE}/{name}" for name in fixed | manifests | resources}
 

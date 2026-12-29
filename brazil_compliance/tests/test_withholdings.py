@@ -256,15 +256,20 @@ class TestWithholdings(IntegrationTestCase):
 		credit_note.insert()
 		self.assertEqual((credit_note.br_inss_base, credit_note.grand_total), (-1000, -1490))
 
+	def get_account(self, account_name):
+		return frappe.db.get_value("Account", {"company": self.company, "account_name": account_name})
+
 	def set_company_account(self, field, account_name):
-		account = frappe.db.get_value("Account", {"company": self.company, "account_name": account_name})
+		account = self.get_account(account_name)
 		frappe.db.set_value("Company", self.company, field, account)
 		frappe.clear_document_cache("Company", self.company)
 
 	def test_taxes_with_the_same_account_share_the_row(self):
 		self.set_company_account("br_pis_recoverable_account", "COFINS Retida a Compensar")
 		doc = self.invoice((PROFESSIONAL, 1000))
-		row = next(tax for tax in doc.taxes if tax.account_head == "COFINS Retida a Compensar - BWH")
+		row = next(
+			tax for tax in doc.taxes if tax.account_head == self.get_account("COFINS Retida a Compensar")
+		)
 		self.assertEqual((row.rate, row.tax_amount), (-3.65, -36.5))
 		self.assertEqual(doc.grand_total, 938.5)
 		self.assertNotIn("withholdings of this invoice", self.messages())
@@ -272,7 +277,7 @@ class TestWithholdings(IntegrationTestCase):
 	def test_the_shared_row_has_the_sum_of_the_rounded_amounts(self):
 		doc = self.invoice((LABOR, 1000.51), doctype="Purchase Invoice", bill_no="1")
 		self.assertEqual(self.amounts(doc), (10.01, 6.5, 30.02, 10.01, 0))
-		row = next(tax for tax in doc.taxes if tax.account_head.startswith("PIS, COFINS e CSLL"))
+		row = next(tax for tax in doc.taxes if "PIS, COFINS e CSLL" in tax.account_head)
 		self.assertEqual((row.charge_type, row.tax_amount), ("Actual", 46.53))
 
 	def test_return_warns_when_the_accounts_changed(self):
@@ -303,7 +308,7 @@ class TestWithholdings(IntegrationTestCase):
 
 	def test_rows_follow_the_items(self):
 		doc = self.invoice((PROFESSIONAL, 1000), (None, 500))
-		irrf = next(tax for tax in doc.taxes if tax.account_head == "IRRF a Compensar - BWH")
+		irrf = next(tax for tax in doc.taxes if tax.account_head == self.get_account("IRRF a Compensar"))
 		self.assertEqual((irrf.charge_type, irrf.tax_amount), ("Actual", -15))
 		doc.items[0].rate = 1000
 		doc.save()
@@ -322,7 +327,7 @@ class TestWithholdings(IntegrationTestCase):
 		doc = self.invoice((LABOR, 1000, 1), party={"br_public_administration": 1})
 		self.assertIn("public bodies", self.messages())
 		self.assertEqual(self.amounts(doc), (0, 0, 0, 0, 110))
-		irrf = next(tax for tax in doc.taxes if tax.account_head == "IRRF a Compensar - BWH")
+		irrf = next(tax for tax in doc.taxes if tax.account_head == self.get_account("IRRF a Compensar"))
 		irrf.rate = -4.8
 		frappe.clear_messages()
 		doc.save()

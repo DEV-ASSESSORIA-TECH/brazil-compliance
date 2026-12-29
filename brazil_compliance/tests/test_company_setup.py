@@ -4,9 +4,10 @@ from frappe.tests import IntegrationTestCase
 from frappe.utils import getdate
 
 from brazil_compliance.patches.v0_10.name_taxpayer_indicators import execute as name_taxpayer_indicators
+from brazil_compliance.setup.chart_of_accounts import CHART
 from brazil_compliance.setup.company import (
-	CHART,
 	DEFAULT_ACCOUNTS,
+	ERPNEXT_CHART,
 	PURCHASE_TEMPLATE,
 	SALES_TEMPLATE,
 	get_account,
@@ -67,12 +68,12 @@ class TestCompanySetup(IntegrationTestCase):
 				field,
 			)
 
-	def test_new_company_is_ready(self):
-		company = new_company("Brazil Setup Company", "BSC").insert()
+	def test_company_with_the_erpnext_chart_is_ready(self):
+		company = new_company("Brazil Setup Company", "BSC", chart_of_accounts=ERPNEXT_CHART).insert()
 		company.reload()
 
 		self.assertEqual(company.default_currency, "BRL")
-		self.assertEqual(company.chart_of_accounts, CHART)
+		self.assertEqual(company.chart_of_accounts, ERPNEXT_CHART)
 		self.assert_brazilian_accounts(company)
 		self.assertEqual(company.default_holiday_list, get_holiday_list())
 		self.assertEqual(frappe.db.get_value("Account", company.default_cash_account, "account_type"), "Cash")
@@ -121,7 +122,8 @@ class TestCompanySetup(IntegrationTestCase):
 		}
 
 	def test_tax_accounts(self):
-		company = new_company("Brazil Accounts Group", "BAG", is_group=1).insert().name
+		company = new_company("Brazil Accounts Group", "BAG", is_group=1, chart_of_accounts=ERPNEXT_CHART)
+		company = company.insert().name
 		self.assertEqual(self.get_tax_accounts(company), TAX_ACCOUNTS)
 
 		# A chart from before the app had these accounts is completed in the subsidiary, not in the parent.
@@ -152,7 +154,12 @@ class TestCompanySetup(IntegrationTestCase):
 		}
 
 	def test_tax_templates(self):
-		company = new_company("Brazil Taxes Company", "BTC").insert().name
+		for chart, abbr in ((CHART, "BTC"), (ERPNEXT_CHART, "BTE")):
+			with self.subTest(chart=chart):
+				self.check_tax_templates(chart, abbr)
+
+	def check_tax_templates(self, chart, abbr):
+		company = new_company(f"Brazil Taxes {abbr}", abbr, chart_of_accounts=chart).insert().name
 		templates = {
 			(SALES_TEMPLATE, "ISS Retido pelo Cliente"): 0,
 			(SALES_TEMPLATE, "ISS a Recolher"): 0,
@@ -174,8 +181,8 @@ class TestCompanySetup(IntegrationTestCase):
 		self.assertEqual(self.get_total(company, "Purchase Invoice", "ISS Retido de Terceiros"), 902.5)
 
 		copy = new_company(
-			"Brazil Taxes Copy",
-			"BTP",
+			f"Brazil Taxes Copy {abbr}",
+			f"{abbr}P",
 			create_chart_of_accounts_based_on="Existing Company",
 			existing_company=company,
 		).insert()
