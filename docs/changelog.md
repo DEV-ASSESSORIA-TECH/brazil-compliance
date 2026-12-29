@@ -10,6 +10,7 @@ A primeira empresa já nasce com CNPJ, dados fiscais e endereço, e outros apps 
 
 - **CNPJ e endereço na configuração inicial:** o assistente que cria a primeira empresa busca o CNPJ e o CEP e grava os dados fiscais e o endereço. [Como usar](company.md#primeira-empresa)
 - **Endereços da empresa em colunas:** cada endereço usa a largura do formulário. [Ver os endereços](address.md)
+- **Aba Contas mais curta:** os campos da empresa ocupam as duas colunas, e as seções sem uso ficam recolhidas. A função que aprova exceções de orçamento fica na aba **Encerramento de contas**. [Ver a empresa](company.md)
 - **Cadastro na API pública:** `brazil_compliance.api` passa a ter as funções de CPF e CNPJ, de endereço e UF e as consultas de CEP, CNPJ e Inscrição Estadual. [Ver as funções](integrations.md)
 
 ### 🐛 Correções
@@ -18,6 +19,7 @@ A primeira empresa já nasce com CNPJ, dados fiscais e endereço, e outros apps 
 
 ### ⚠️ Ao atualizar
 
+- Rode `bench --site <site> migrate` para aplicar a organização da aba **Contas**. Um site que mudou a ordem dos campos da empresa em **Personalizar Formulário** mantém a sua.
 - As contas padrão das empresas já cadastradas não mudam: [confira-as](company-defaults.md#empresas-ja-cadastradas).
 
 ## 0.16.0 - 28/12/2026

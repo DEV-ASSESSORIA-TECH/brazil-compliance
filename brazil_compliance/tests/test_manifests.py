@@ -1,6 +1,11 @@
+import hashlib
+import json
+from unittest.mock import patch
+
 import frappe
 from frappe.tests import IntegrationTestCase
 
+from brazil_compliance.patches.v0_17.reset_company_field_order import execute as reset_company_field_order
 from brazil_compliance.setup import provisioning
 
 FIELDS = {
@@ -178,10 +183,24 @@ class TestManifests(IntegrationTestCase):
 		self.assertLess(fields.index("tax_id"), fields.index("company_name"))
 		self.assertEqual(fields[fields.index("tax_id") + 1], "br_lookup_cnpj")
 		self.assertEqual(fields[fields.index("default_finance_book") + 1], "br_iss_accounts_section")
-		# The other tabs keep the native order.
+		# The accounts have an order of their own, with every native field; the other tabs keep the native one.
 		native = [field.fieldname for field in frappe.get_doc("DocType", "Company").fields]
 		tabs = [name for name in fields[fields.index("accounts_tab") :] if name in native]
-		self.assertEqual(tabs, native[native.index("accounts_tab") :])
+		self.assertCountEqual(tabs, native[native.index("accounts_tab") :])
+		others = native[native.index("buying_and_selling_tab") :]
+		self.assertEqual(tabs[-len(others) :], others)
+
+	def test_unused_account_sections_are_collapsed(self):
+		meta = frappe.get_meta("Company")
+		for section in (
+			"exchange_gain__loss_section",
+			"deferred_accounting_section",
+			"advance_payments_section",
+			"fixed_asset_defaults",
+		):
+			field = meta.get_field(section)
+			self.assertTrue(field.collapsible, section)
+			self.assertTrue(field.collapsible_depends_on.startswith("eval:"), section)
 
 	def test_fiscal_sections_stay_in_the_tax_tab(self):
 		for doctype in ("Customer", "Supplier"):
@@ -233,3 +252,19 @@ class TestManifests(IntegrationTestCase):
 
 		self.assertEqual(frappe.db.get_value("Custom Field", name, "label"), "Municipal Registration")
 		self.assertEqual(provisioning.provisioner().plan().writes, [])
+
+
+class TestCompanyFieldOrder(IntegrationTestCase):
+	FILTERS = {"doctype_or_field": "DocType", "doc_type": "Company", "property": "field_order"}  # noqa: RUF012
+
+	def test_patch_removes_only_the_order_of_the_app(self):
+		name = frappe.db.get_value("Property Setter", self.FILTERS)
+		custom = '["details", "company_name"]'
+		frappe.db.set_value("Property Setter", name, "value", custom)
+		reset_company_field_order()
+		self.assertEqual(frappe.db.get_value("Property Setter", self.FILTERS, "value"), custom)
+
+		shipped = {hashlib.sha256(json.dumps(json.loads(custom)).encode()).hexdigest()}
+		with patch("brazil_compliance.patches.v0_17.reset_company_field_order.SHIPPED", shipped):
+			reset_company_field_order()
+		self.assertFalse(frappe.db.exists("Property Setter", self.FILTERS))

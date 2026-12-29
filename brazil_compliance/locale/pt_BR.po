@@ -1884,3 +1884,7 @@ msgstr "Endereço Incompleto"
 #: brazil_compliance/setup/wizard.py
 msgid "Fill in the address to validate the State Registration, or clear the registration"
 msgstr "Preencha o endereço para validar a Inscrição Estadual ou limpe a inscrição"
+
+#: brazil_compliance/manifests/company.json
+msgid "Foreign Exchange"
+msgstr "Câmbio"

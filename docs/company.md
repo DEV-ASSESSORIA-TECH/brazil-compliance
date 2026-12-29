@@ -46,6 +46,8 @@ As contas padrão e os modelos de impostos dependem do plano brasileiro. Com [ou
 
 Confirme as contas com a contabilidade antes dos primeiros lançamentos. Elas ficam na aba **Contas**, que aparece depois de salvar, e o app não as altera de novo.
 
+Na aba **Contas**, as seções **Câmbio**, **Contabilidade Diferida**, **Adiantamentos** e **Padrões do Ativo Imobilizado** ficam recolhidas enquanto não são usadas.
+
 ## Empresa que já existia { #empresas-ja-cadastradas }
 
 O app não troca as contas nem cria os modelos de impostos. Confira as [contas padrão](company-defaults.md#empresas-ja-cadastradas) e os [impostos padrão](iss-taxes.md#empresas-ja-cadastradas).
