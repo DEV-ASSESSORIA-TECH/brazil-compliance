@@ -216,8 +216,8 @@ A seção Retenções Federais tem os mesmos campos da [Sales Invoice](#sales-in
 
 ## Account
 
-| Campo | Tipo | Rótulo | Posição |
-| --- | --- | --- | --- |
+| Campo           | Tipo | Rótulo                   | Posição                       |
+| --------------- | ---- | ------------------------ | ----------------------------- |
 | `br_chart_code` | Data | Código Original no Plano | após `account_number`; oculto |
 
 Identifica a conta no [plano de contas](chart-of-accounts.md) do app, mesmo que o número e o nome mudem.

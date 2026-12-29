@@ -6,10 +6,10 @@ O plano segue a estrutura do modelo sugerido pela [ITG 1000 do CFC](https://cfc.
 
 ## Atividades
 
-| Atividade         | O que acrescenta ao núcleo                                                               |
-| ----------------- | ---------------------------------------------------------------------------------------- |
-| Presta Serviços   | Receita de serviços e de locação; terceiros, salários e materiais aplicados nos serviços |
-| Vende Mercadorias | Mercadorias para revenda, receita de revenda e custo das mercadorias vendidas            |
+| Atividade         | O que acrescenta ao núcleo                                                                     |
+| ----------------- | ---------------------------------------------------------------------------------------------- |
+| Presta Serviços   | Receita de serviços e de locação; terceiros, salários e materiais aplicados nos serviços       |
+| Vende Mercadorias | Mercadorias para revenda, receita de revenda e custo das mercadorias vendidas                  |
 | Fabrica Produtos  | Insumos, produtos em elaboração e acabados, receita e custo da produção própria, IPI e ICMS-ST |
 
 O núcleo tem caixa e bancos, clientes, fornecedores, folha, despesas, patrimônio líquido e as contas de todos os outros tributos, qualquer que seja o regime tributário, porque ele pode mudar.
@@ -59,15 +59,15 @@ Na compra de um item que não é de estoque, a conta padrão da empresa que pres
 
 ## Lançamentos que pedem atenção
 
-| Situação | Conta |
-| --- | --- |
-| Devolução de venda | O ERPNext a lança na conta de receita. Para separá-la, escolha `(-) Devoluções e Cancelamentos` como conta de receita nas linhas da devolução |
-| IBS e CBS recolhidos na liquidação ou pelo adquirente, dentro do Simples Nacional | `IBS e CBS Recolhidos por Terceiros a Compensar`, baixada contra o DAS ([OT CFC 4/2026](https://cfc.org.br/wp-content/uploads/2026/12/OT_04-2026_micro_e_pequenas_entidades.pdf), item 8) |
-| Simples Nacional pago a maior | `Simples Nacional a Compensar` (OT CFC 4/2026, item 14) |
-| Créditos perdidos na volta do IBS e da CBS ao DAS | `Perda com Tributos a Recuperar` (OT CFC 4/2026, item 17) |
-| IRRF sobre lucros distribuídos ([Lei 15.270/2025](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15270.htm)) | `IRRF sobre Lucros e Dividendos a Recolher`, separada das retenções das faturas |
-| IPI das vendas | Direto em `IPI a Recolher`: cobrado à parte do cliente, não integra a receita bruta (Decreto-Lei 1.598/1977, art. 12, § 4º) |
-| ICMS-ST, DIFAL e antecipação, pagos fora do DAS | `ICMS-ST a Recolher` e `ICMS DIFAL e Antecipação a Recolher` |
+| Situação                                                                                                                    | Conta                                                                                                                                                                                     |
+| --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Devolução de venda                                                                                                          | O ERPNext a lança na conta de receita. Para separá-la, escolha `(-) Devoluções e Cancelamentos` como conta de receita nas linhas da devolução                                             |
+| IBS e CBS recolhidos na liquidação ou pelo adquirente, dentro do Simples Nacional                                           | `IBS e CBS Recolhidos por Terceiros a Compensar`, baixada contra o DAS ([OT CFC 4/2026](https://cfc.org.br/wp-content/uploads/2026/12/OT_04-2026_micro_e_pequenas_entidades.pdf), item 8) |
+| Simples Nacional pago a maior                                                                                               | `Simples Nacional a Compensar` (OT CFC 4/2026, item 14)                                                                                                                                   |
+| Créditos perdidos na volta do IBS e da CBS ao DAS                                                                           | `Perda com Tributos a Recuperar` (OT CFC 4/2026, item 17)                                                                                                                                 |
+| IRRF sobre lucros distribuídos ([Lei 15.270/2025](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15270.htm)) | `IRRF sobre Lucros e Dividendos a Recolher`, separada das retenções das faturas                                                                                                           |
+| IPI das vendas                                                                                                              | Direto em `IPI a Recolher`: cobrado à parte do cliente, não integra a receita bruta (Decreto-Lei 1.598/1977, art. 12, § 4º)                                                               |
+| ICMS-ST, DIFAL e antecipação, pagos fora do DAS                                                                             | `ICMS-ST a Recolher` e `ICMS DIFAL e Antecipação a Recolher`                                                                                                                              |
 
 O app não faz esses lançamentos. Confirme o tratamento com a contabilidade.
 
