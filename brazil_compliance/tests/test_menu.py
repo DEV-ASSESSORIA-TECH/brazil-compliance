@@ -80,3 +80,7 @@ class TestMenu(IntegrationTestCase):
 		self.assertIn(
 			"brazil_compliance.setup.menu.sync_menu_after_uninstall", frappe.get_hooks("after_app_uninstall")
 		)
+
+	def test_no_screen_has_the_sidebar_and_the_comments(self):
+		filters = {"module": "Brazil", "istable": 0, "hide_toolbar": 0}
+		self.assertEqual(frappe.get_all("DocType", filters, pluck="name"), [])
