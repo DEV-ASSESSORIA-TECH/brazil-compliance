@@ -44,7 +44,7 @@ Em **Meses**, clique em **Adicionar** e informe a **Folha Paga**: salários, pr�
 - Marque **Digitar a Receita** quando as faturas não têm toda a receita do mês. O valor digitado substitui o das faturas.
 - Informe cada mês uma vez: ele vale para a matriz e as filiais.
 
-O relatório **Receita e Alíquotas** traz 12 meses de uma vez e diz que receita e que folha faltam. Para a declaração, use o [relatório para o PGDAS-D](pgdas-d.md).
+O relatório **Receita e Alíquotas** traz 12 meses de uma vez e diz que receita e que folha faltam. A coluna **Origem** mostra de onde vem a receita de cada mês e se a RBT12 ou a folha está incompleta. Sem nenhuma receita informada, a RBT12 e a alíquota ficam vazias. Para a declaração, use o [relatório para o PGDAS-D](pgdas-d.md).
 
 ### Lançar o DAS { #lancar-o-das }
 

@@ -30,13 +30,13 @@
    "fieldtype": "Small Text",
    "label": "Description",
    "read_only": 1,
-   "reqd": 1,
-   "in_list_view": 1
+   "reqd": 1
   },
   {
    "fieldname": "title",
+   "width": "400px",
    "fieldtype": "Data",
-   "label": "Title",
+   "label": "Description",
    "read_only": 1,
    "length": 600,
    "hidden": 1

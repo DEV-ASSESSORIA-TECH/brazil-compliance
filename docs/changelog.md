@@ -11,6 +11,8 @@ A primeira empresa já nasce com CNPJ, dados fiscais e endereço, e outros apps 
 - **CNPJ e endereço na configuração inicial:** o assistente que cria a primeira empresa busca o CNPJ e o CEP e grava os dados fiscais e o endereço. [Como usar](company.md#primeira-empresa)
 - **Endereços da empresa em colunas:** cada endereço usa a largura do formulário. [Ver os endereços](address.md)
 - **Aba Contas mais curta:** os campos da empresa ocupam as duas colunas, e as seções sem uso ficam recolhidas. A função que aprova exceções de orçamento fica na aba **Encerramento de contas**. [Ver a empresa](company.md)
+- **Listas dos cadastros sem repetição:** CNAE, serviços, NBS, classificação tributária e demais tabelas mostram a descrição e o código uma vez cada, sem curtidas e comentários. A busca continua aceitando código ou descrição, e os campos dos outros formulários continuam mostrando os dois.
+- **Relatórios do Simples Nacional mais simples:** sem a linha de filtros e os números de linha. A coluna **Origem** diz quando a RBT12 ou a folha está incompleta, e a alíquota fica vazia enquanto nenhuma receita foi informada. [Ver o relatório](simples-nacional.md)
 - **Cadastro na API pública:** `brazil_compliance.api` passa a ter as funções de CPF e CNPJ, de endereço e UF e as consultas de CEP, CNPJ e Inscrição Estadual. [Ver as funções](integrations.md)
 
 ### 🐛 Correções

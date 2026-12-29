@@ -29,13 +29,13 @@
    "label": "Description",
    "read_only": 1,
    "reqd": 1,
-   "length": 255,
-   "in_list_view": 1
+   "length": 255
   },
   {
    "fieldname": "title",
+   "width": "400px",
    "fieldtype": "Data",
-   "label": "Title",
+   "label": "Description",
    "length": 255,
    "read_only": 1,
    "hidden": 1

@@ -3,6 +3,7 @@ import "./tax_id.js";
 import "./lookup.js";
 import "./cnpj.js";
 import "./cnae.js";
+import "./catalog_list.js";
 import "./address_quick_entry.js";
 import "./party_quick_entry.js";
 import "./iss_rate.js";

@@ -531,10 +531,18 @@ class TestSimplesMonths(IntegrationTestCase):
 		self.assertEqual((len(data), data[0]["month"], data[-1]["month"]), (12, "04/2026", "03/2027"))
 		self.assertEqual((data[-1]["rbt12"], data[-1]["year"], data[-1]["bracket"]), (600000, 50000, 3))
 		# The first months use revenue of 2025, which was not informed.
-		self.assertTrue(data[0]["incomplete"])
+		self.assertIn("incomplete RBT12", data[0]["source"])
 		self.assertIn("04/2025", message)
-		self.assertFalse(data[-1]["incomplete"])
+		self.assertNotIn("(", data[-1]["source"])
 		self.assertFalse([column for column in columns if "export" in column["fieldname"]])
+
+	def test_revenue_report_without_any_revenue_shows_no_rate(self):
+		_columns, data, message = br_simples_nacional_revenue.execute(
+			{"company": self.company, "month": "March", "year": 2026}
+		)
+		self.assertTrue(message)
+		for row in data:
+			self.assertEqual((row.get("rbt12"), row.get("rate"), row["source"]), (None, None, "Not informed"))
 
 	def test_pgdas_report(self):
 		self.add_history(payroll=20000)
