@@ -18,6 +18,7 @@ Conventions are in [CONTRIBUTING.md](CONTRIBUTING.md) (Portuguese). Brazilian te
 - `brazil_compliance/validators/phone.py`: Brazilian phone numbers of Address, Company, Contact and Lead, and of the Customer and Supplier quick entry. See `docs/phone.md`.
 - `brazil_compliance/validators/company.py`: tax regime consistent with the CRT, hooked to Company. See `docs/tax-regime.md`.
 - `brazil_compliance/setup/company.py`: currency, chart of accounts, default accounts, tax templates and national holidays of a new Company in Brazil. See `docs/company-defaults.md` and `docs/iss-taxes.md`.
+- `brazil_compliance/setup/wizard.py`, `brazil_compliance/public/js/setup_wizard.js`: steps of the setup wizard with the CNPJ, fiscal data and address of the first Company in Brazil. See `docs/company.md`.
 - `brazil_compliance/dock/`, `brazil_compliance/brazil/sidebar/`: the BR entry at the end of the ERPNext rail and its sidebar.
 - `brazil_compliance/setup/menu.py`: adds the items that other apps declare in the `brazil_menu_items` hook to that sidebar. Never list the screen of another app in the JSON. See `docs/integrations.md`.
 - `brazil_compliance/setup/site_defaults.py`: replaces native values once per site: rounding of totals in reais, the generic Address Template and, only on install, the default tax templates of companies without ledger entries. See `docs/company-defaults.md`, `docs/address-rules.md` and `docs/iss-taxes.md`.

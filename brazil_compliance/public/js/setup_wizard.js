@@ -1,0 +1,309 @@
+// Steps of the setup wizard for a first company in Brazil: CNPJ and fiscal data, and address. They come
+// before the company step of ERPNext, which receives the name found. `setup/wizard.py` saves the values.
+frappe.provide("brazil_compliance.setup_wizard");
+
+(function (wizard) {
+	const COMPANY = "br_company_";
+	const ADDRESS = "br_address_";
+	const STATES =
+		"AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split(" ");
+	// The CNPJ found describes all of these: they are cleared when it changes.
+	const FOUND_FIELDS = ["br_main_cnae", "br_secondary_cnaes", "br_lookup_source", "br_lookup_date"];
+
+	const in_brazil = () =>
+		(frappe.wizard.values.country || frappe.defaults.get_default("country")) === "Brazil";
+	const prefixed = (prefix, values) =>
+		Object.fromEntries(Object.entries(values).map(([field, value]) => [prefix + field, value ?? ""]));
+
+	// Fill in fields of any step. A step not shown yet takes them from the wizard when it opens.
+	wizard.fill = async function (values) {
+		Object.assign(frappe.wizard.values, values);
+		for (const slide of Object.values(frappe.wizard.slide_dict)) {
+			if (!slide?.made) continue;
+			for (const [field, value] of Object.entries(values)) {
+				if (slide.form.fields_dict[field]) await slide.form.set_value(field, value);
+			}
+		}
+	};
+
+	// The country is chosen in a previous step, and the wizard has no conditional steps.
+	const skip = (slide, offset) => {
+		slide.$wrapper.addClass("hidden");
+		setTimeout(() => frappe.wizard.show_slide(slide.id + offset));
+	};
+
+	// The session only changes its language at the end of the setup.
+	const get_language = () => {
+		const names = Object.entries(frappe.setup.data.lang?.codes_to_names || {});
+		return names.find(([, name]) => name === frappe.wizard.values.language)?.[0];
+	};
+
+	// The wizard moves on as soon as `validate` returns, so the server must answer before that.
+	const check = (step, values) => {
+		let valid = false;
+		frappe.call({
+			method: "brazil_compliance.setup.wizard.check_step",
+			args: { step, values: { ...frappe.wizard.values, ...values }, _lang: get_language() },
+			async: false,
+			callback: () => (valid = true),
+		});
+		return valid;
+	};
+
+	// The form omits empty fields: without this, one cleared by the user would come back from the wizard.
+	const keep_cleared = (slide) => {
+		for (const { fieldname } of slide.fields) if (fieldname) slide.values[fieldname] ??= "";
+	};
+
+	const lookup = async (method, args, message) => {
+		const response = await frappe
+			.call({ method, args: { ...args, _lang: get_language() }, freeze: true, freeze_message: message })
+			.catch(() => null);
+		return response?.message;
+	};
+
+	// As ERPNext suggests it from the name typed, without the separators of a trade name.
+	const get_abbr = (name) =>
+		name
+			.split(" ")
+			.map((word) => word.charAt(0))
+			.filter((letter) => /[\p{L}\d]/u.test(letter))
+			.join("")
+			.slice(0, 10)
+			.toUpperCase();
+
+	wizard.lookup_cnpj = async function (slide) {
+		const cnpj = slide.get_value(`${COMPANY}tax_id`);
+		if (!cnpj) {
+			frappe.msgprint(__("Fill in the CNPJ in {0} first", ["CNPJ".bold()]));
+			return;
+		}
+		const result = await lookup(
+			"brazil_compliance.lookups.cnpj.lookup_cnpj",
+			{ cnpj, doctype: "Company" },
+			__("Looking up CNPJ...")
+		);
+		if (!result || slide.get_value(`${COMPANY}tax_id`) !== cnpj) return;
+
+		// Often the accountant's: shown next to the fields, for the user to decide.
+		const { phone_no, email, br_ibge_municipality_code, br_secondary_cnaes, ...values } = result.values;
+		const lookup_data = { br_lookup_source: result.source, br_lookup_date: result.date };
+		slide.br_tax_id = brazil_compliance.normalize_tax_id(cnpj);
+		const company = { company_name: result.name, company_abbr: get_abbr(result.name) };
+		// The step of ERPNext starts with these values; `fill` changes them when it is already open.
+		Object.assign(frappe.boot.sysdefaults, company);
+		await wizard.fill({
+			...company,
+			...prefixed(COMPANY, {
+				br_legal_name: "",
+				br_trade_name: "",
+				date_of_establishment: "",
+				br_state_registration: "",
+				br_main_cnae: "",
+				...values,
+				br_secondary_cnaes: (br_secondary_cnaes || []).map((row) => row.cnae).join(";"),
+				...lookup_data,
+			}),
+		});
+		const { phone, country, ...address } = result.address;
+		if (Object.keys(address).length) await wizard.fill_address({ ...address, ...lookup_data });
+
+		const { br_main_cnae: main } = result.labels;
+		slide.get_field("br_company_status").$wrapper.html(
+			`${brazil_compliance.get_registration_status(result)}
+			${main ? `<p class="text-muted">${__("Main CNAE")}: ${frappe.utils.escape_html(main)}</p>` : ""}`
+		);
+		for (const [field, value] of Object.entries({ phone_no, email })) {
+			slide
+				.get_field(COMPANY + field)
+				.set_description(value ? __("In the CNPJ registration: {0}", [frappe.utils.escape_html(value)]) : "");
+		}
+	};
+
+	wizard.fill_address = async function (address) {
+		const empty = ["address_line1", "br_address_number", "address_line2", "br_neighborhood", "pincode"];
+		await wizard.fill(
+			prefixed(ADDRESS, {
+				...Object.fromEntries(empty.map((field) => [field, ""])),
+				br_ibge_municipality_code: "",
+				...address,
+			})
+		);
+		wizard.city = `${address.city}|${address.state}`;
+	};
+
+	wizard.lookup_cep = async function (slide) {
+		const cep = slide.get_value(`${ADDRESS}pincode`);
+		if (!cep) {
+			frappe.msgprint(__("Fill in the CEP in {0} first", [__("CEP").bold()]));
+			return;
+		}
+		const result = await lookup("brazil_compliance.lookups.cep.lookup_cep", { cep }, __("Looking up CEP..."));
+		if (!result || slide.get_value(`${ADDRESS}pincode`) !== cep) return;
+		// A CEP of a whole municipality has no street: what was typed stays.
+		await wizard.fill(
+			prefixed(ADDRESS, {
+				br_ibge_municipality_code: "",
+				...result.values,
+				br_lookup_source: result.source,
+				br_lookup_date: result.date,
+			})
+		);
+		wizard.city = `${result.values.city}|${result.values.state}`;
+		slide.get_field(`${ADDRESS}br_address_number`).set_focus();
+	};
+
+	const hidden = (prefix, fields) =>
+		fields.map((field) => ({ fieldname: prefix + field, fieldtype: "Data", hidden: 1 }));
+
+	const align_button = (slide, fieldname) =>
+		slide.get_field(fieldname).$wrapper.css("padding-top", "calc(var(--text-base) * 1.5 + 6px)");
+
+	const get_company_slide = () => ({
+		name: "br_company",
+		title: __("Your company in Brazil"),
+		help: __("Look up the CNPJ to fill in the registration data and the address. You can change it all later."),
+		fields: [
+			{ fieldname: `${COMPANY}tax_id`, label: __("CNPJ"), fieldtype: "Data" },
+			{ fieldtype: "Column Break" },
+			{
+				fieldname: "br_company_lookup",
+				label: __("Look Up CNPJ"),
+				fieldtype: "Button",
+				hidden: frappe.boot.br_lookups_enabled ? 0 : 1,
+			},
+			{ fieldtype: "Section Break", hide_border: 1 },
+			{ fieldname: "br_company_status", fieldtype: "HTML" },
+			{ fieldname: `${COMPANY}br_legal_name`, label: __("Legal Name"), fieldtype: "Data" },
+			{ fieldname: `${COMPANY}br_trade_name`, label: __("Trade Name"), fieldtype: "Data" },
+			{ fieldtype: "Section Break", hide_border: 1 },
+			{
+				fieldname: `${COMPANY}br_crt`,
+				label: __("CRT"),
+				fieldtype: "Select",
+				options: [
+					"",
+					"1 - Simples Nacional",
+					"2 - Simples Nacional - excesso de sublimite de receita bruta",
+					"3 - Regime Normal",
+					"4 - Simples Nacional - Microempreendedor Individual (MEI)",
+				].join("\n"),
+			},
+			{
+				fieldname: `${COMPANY}br_tax_regime`,
+				label: __("Tax Regime"),
+				fieldtype: "Select",
+				options: "\nLucro Presumido\nLucro Real",
+				depends_on: `eval:(doc.${COMPANY}br_crt || '')[0] === '3'`,
+			},
+			{
+				fieldname: `${COMPANY}br_municipal_registration`,
+				label: __("Municipal Registration"),
+				fieldtype: "Data",
+			},
+			{ fieldname: `${COMPANY}phone_no`, label: __("Phone"), fieldtype: "Data" },
+			{ fieldtype: "Column Break" },
+			{
+				fieldname: `${COMPANY}date_of_establishment`,
+				label: __("Date of Establishment"),
+				fieldtype: "Date",
+			},
+			{
+				fieldname: `${COMPANY}br_state_registration`,
+				label: __("State Registration"),
+				fieldtype: "Data",
+			},
+			{
+				fieldname: `${COMPANY}br_taxpayer_indicator`,
+				label: __("Taxpayer Indicator"),
+				fieldtype: "Select",
+				options: "\nContribuinte\nContribuinte isento\nNão contribuinte",
+			},
+			{ fieldname: `${COMPANY}email`, label: __("Email"), fieldtype: "Data", options: "Email" },
+			...hidden(COMPANY, FOUND_FIELDS),
+		],
+		onload(slide) {
+			align_button(slide, "br_company_lookup");
+			slide.get_input("br_company_lookup").on("click", () => wizard.lookup_cnpj(slide));
+			const $tax_id = slide.get_input(`${COMPANY}tax_id`);
+			brazil_compliance.mask_tax_id_input($tax_id, () => brazil_compliance.mask_cnpj);
+			$tax_id.on("change", () => {
+				const tax_id = brazil_compliance.normalize_tax_id($tax_id.val());
+				if (!slide.br_tax_id || tax_id === slide.br_tax_id) return;
+				slide.br_tax_id = null;
+				slide.get_field("br_company_status").$wrapper.empty();
+				wizard.fill(prefixed(COMPANY, Object.fromEntries(FOUND_FIELDS.map((field) => [field, ""]))));
+			});
+		},
+		before_show() {
+			// Reached from the step before both.
+			if (!in_brazil()) skip(this, 2);
+		},
+		validate() {
+			keep_cleared(this);
+			return check("company", this.values);
+		},
+	});
+
+	const get_address_slide = () => ({
+		name: "br_address",
+		title: __("Company address"),
+		help: __("It is printed on invoices and defines the municipality of the ISS. Leave it empty to add it later."),
+		fields: [
+			{ fieldname: `${ADDRESS}pincode`, label: __("CEP"), fieldtype: "Data" },
+			{ fieldtype: "Column Break" },
+			{
+				fieldname: "br_address_lookup",
+				label: __("Look Up CEP"),
+				fieldtype: "Button",
+				hidden: frappe.boot.br_lookups_enabled ? 0 : 1,
+			},
+			{ fieldtype: "Section Break", hide_border: 1 },
+			{ fieldname: `${ADDRESS}address_line1`, label: __("Street"), fieldtype: "Data" },
+			{ fieldtype: "Section Break", hide_border: 1 },
+			{ fieldname: `${ADDRESS}br_address_number`, label: __("Number"), fieldtype: "Data" },
+			{ fieldname: `${ADDRESS}br_neighborhood`, label: __("Neighborhood"), fieldtype: "Data" },
+			{ fieldtype: "Column Break" },
+			{ fieldname: `${ADDRESS}address_line2`, label: __("Address Complement"), fieldtype: "Data" },
+			{ fieldname: `${ADDRESS}city`, label: __("Municipality"), fieldtype: "Data" },
+			{
+				fieldname: `${ADDRESS}state`,
+				label: __("State"),
+				fieldtype: "Select",
+				options: ["", ...STATES].join("\n"),
+			},
+			...hidden(ADDRESS, ["br_ibge_municipality_code", "br_lookup_source", "br_lookup_date"]),
+		],
+		onload(slide) {
+			align_button(slide, "br_address_lookup");
+			slide.get_input("br_address_lookup").on("click", () => wizard.lookup_cep(slide));
+		},
+		before_show() {
+			// Reached with the back button of the step after both.
+			if (!in_brazil()) skip(this, -2);
+		},
+		validate() {
+			// The code belongs to the city found; the server finds the one of the city typed.
+			const city = `${this.values[`${ADDRESS}city`]}|${this.values[`${ADDRESS}state`]}`;
+			if (city !== wizard.city) this.values[`${ADDRESS}br_ibge_municipality_code`] = "";
+			keep_cleared(this);
+			return check("address", this.values);
+		},
+	});
+
+	// Put the steps before the one that creates the company, replacing those of a previous language.
+	const add_steps = (slides) => {
+		for (let i = slides.length - 1; i >= 0; i--) {
+			if (["br_company", "br_address"].includes(slides[i].name)) slides.splice(i, 1);
+		}
+		const index = slides.findIndex((slide) => slide.name === "organization");
+		if (index >= 0) slides.splice(index, 0, get_company_slide(), get_address_slide());
+		return index >= 0;
+	};
+
+	// The scripts of the wizard load in parallel, so ERPNext may add its steps before or after this. When it
+	// is after, they are added from its own list. It does not add them when it already has a company.
+	frappe.setup.on("before_load", () => {
+		if (!add_steps(frappe.setup.slides)) add_steps(erpnext.setup.slides_settings);
+	});
+})(brazil_compliance.setup_wizard);

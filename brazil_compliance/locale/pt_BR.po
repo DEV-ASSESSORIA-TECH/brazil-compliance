@@ -1844,3 +1844,43 @@ msgstr "Conta de IRRF Retido de Fornecedores"
 #: brazil_compliance/manifests/company.json
 msgid "INSS Withheld from Suppliers Account"
 msgstr "Conta de INSS Retido de Fornecedores"
+
+#: brazil_compliance/public/js/setup_wizard.js
+msgid "Your company in Brazil"
+msgstr "Sua empresa no Brasil"
+
+#: brazil_compliance/public/js/setup_wizard.js
+msgid "Look up the CNPJ to fill in the registration data and the address. You can change it all later."
+msgstr "Busque o CNPJ para preencher os dados cadastrais e o endereço. Tudo pode ser alterado depois."
+
+#: brazil_compliance/public/js/setup_wizard.js
+msgid "CNPJ"
+msgstr "CNPJ"
+
+#: brazil_compliance/public/js/setup_wizard.js
+msgid "CEP"
+msgstr "CEP"
+
+#: brazil_compliance/public/js/setup_wizard.js
+msgid "In the CNPJ registration: {0}"
+msgstr "No cadastro do CNPJ: {0}"
+
+#: brazil_compliance/public/js/setup_wizard.js
+msgid "Company address"
+msgstr "Endereço da empresa"
+
+#: brazil_compliance/public/js/setup_wizard.js
+msgid "It is printed on invoices and defines the municipality of the ISS. Leave it empty to add it later."
+msgstr "Aparece nas faturas e define o município do ISS. Deixe vazio para cadastrar depois."
+
+#: brazil_compliance/setup/wizard.py
+msgid "Fill in {0}, or clear the address to add it later"
+msgstr "Preencha {0} ou limpe o endereço para cadastrá-lo depois"
+
+#: brazil_compliance/setup/wizard.py
+msgid "Incomplete Address"
+msgstr "Endereço Incompleto"
+
+#: brazil_compliance/setup/wizard.py
+msgid "Fill in the address to validate the State Registration, or clear the registration"
+msgstr "Preencha o endereço para validar a Inscrição Estadual ou limpe a inscrição"

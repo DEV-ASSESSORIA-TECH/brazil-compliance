@@ -4,11 +4,20 @@ O que muda para quem usa o app em cada versão. A lista técnica, gerada a parti
 
 ## 0.17.0 - em preparação
 
-Outros apps passam a validar CPF e CNPJ e a consultar CEP e CNPJ pela API pública em Python.
+A primeira empresa já nasce com CNPJ, dados fiscais e endereço, e outros apps passam a validar CPF e CNPJ e a consultar CEP e CNPJ pela API pública em Python.
 
 ### ✨ Novidades
 
+- **CNPJ e endereço na configuração inicial:** o assistente que cria a primeira empresa busca o CNPJ e o CEP e grava os dados fiscais e o endereço. [Como usar](company.md#primeira-empresa)
 - **Cadastro na API pública:** `brazil_compliance.api` passa a ter as funções de CPF e CNPJ, de endereço e UF e as consultas de CEP, CNPJ e Inscrição Estadual. [Ver as funções](integrations.md)
+
+### 🐛 Correções
+
+- **Contas de estoque e depreciação da empresa nova:** as contas padrão de ajuste de estoque e de depreciação são da atividade geral, e não da rural, e a de estoque recebido e não faturado tem nome em português. [Ver as contas](company-defaults.md#contas-padrao)
+
+### ⚠️ Ao atualizar
+
+- As contas padrão das empresas já cadastradas não mudam: [confira-as](company-defaults.md#empresas-ja-cadastradas).
 
 ## 0.16.0 - 28/12/2026
 
