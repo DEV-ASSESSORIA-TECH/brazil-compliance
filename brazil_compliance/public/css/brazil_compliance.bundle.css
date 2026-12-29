@@ -43,3 +43,23 @@
 .br-figures b {
 	font-size: var(--text-lg);
 }
+
+/* Addresses of a Company: the parts of each one side by side, wrapping in narrow screens. */
+.br-address-card .box-header .box-subtitle {
+	margin: 0;
+}
+.br-address-card .br-edit-address {
+	margin-inline-start: auto;
+	margin-inline-end: 4px;
+}
+.br-address-columns {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 32px;
+}
+.br-address-columns > div {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}

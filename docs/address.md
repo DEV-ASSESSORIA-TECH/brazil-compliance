@@ -22,6 +22,8 @@ O primeiro endereço vira o principal do cadastro. Para trocar, marque **Endere�
 
 No cliente, o endereço principal decide a validação do CPF ou CNPJ e da Inscrição Estadual. Se eles forem inválidos, o endereço fica salvo, mas não vira o principal: corrija o cadastro e use **Set as Primary** no menu do endereço. O mesmo vale para o fornecedor.
 
+Na empresa, cada endereço ocupa a largura do formulário, com uma coluna para cada dado.
+
 O menu de cada endereço é o nativo do Frappe: nele, **Editar** abre o formulário completo.
 
 O que o app confere e como o endereço é impresso estão nas [regras de endereço](address-rules.md).

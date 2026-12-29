@@ -263,3 +263,37 @@ brazil_compliance.add_address_edit_buttons = function (frm) {
 				.appendTo(box);
 		});
 };
+
+// The addresses of a Company use the width of the form: one column for each part of the address, and the
+// button to edit in the header. An address abroad keeps the text of its own template.
+brazil_compliance.show_address_columns = function (frm) {
+	const escape = frappe.utils.escape_html;
+	const addresses = frm.doc.__onload?.addr_list || [];
+	$(frm.fields_dict.address_html?.wrapper)
+		.find(".address-box:not(.br-address-card)")
+		.each((_, box) => {
+			const address = addresses.find(({ name }) => name === box.dataset.name);
+			if (!address) return;
+			const $box = $(box).addClass("br-address-card");
+			$box.find(".box-header").append(
+				$box.find(".box-subtitle"),
+				$box.find(".br-edit-address").removeClass("mt-2")
+			);
+			if (address.country !== "Brazil") return;
+			const join = (separator, ...parts) => parts.filter(Boolean).join(separator);
+			const { address_line1, address_line2, br_address_number, city, state } = address;
+			const columns = [
+				[__("Street"), join(" - ", join(", ", address_line1?.trim(), br_address_number), address_line2)],
+				[__("Neighborhood"), address.br_neighborhood],
+				[__("Municipality"), join(" - ", city, state)],
+				[__("CEP"), address.pincode],
+				[__("Phone"), address.phone],
+				[__("Email"), address.email_id],
+			];
+			const html = columns
+				.filter(([, value]) => value)
+				.map(([label, value]) => `<div><span class="text-muted small">${label}</span>${escape(value)}</div>`)
+				.join("");
+			$box.find(".address-display").html(html).addClass("br-address-columns");
+		});
+};

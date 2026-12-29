@@ -9,6 +9,7 @@ A primeira empresa já nasce com CNPJ, dados fiscais e endereço, e outros apps 
 ### ✨ Novidades
 
 - **CNPJ e endereço na configuração inicial:** o assistente que cria a primeira empresa busca o CNPJ e o CEP e grava os dados fiscais e o endereço. [Como usar](company.md#primeira-empresa)
+- **Endereços da empresa em colunas:** cada endereço usa a largura do formulário. [Ver os endereços](address.md)
 - **Cadastro na API pública:** `brazil_compliance.api` passa a ter as funções de CPF e CNPJ, de endereço e UF e as consultas de CEP, CNPJ e Inscrição Estadual. [Ver as funções](integrations.md)
 
 ### 🐛 Correções
