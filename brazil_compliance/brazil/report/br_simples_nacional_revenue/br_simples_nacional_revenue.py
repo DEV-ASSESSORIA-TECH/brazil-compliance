@@ -69,17 +69,19 @@ def get_row(history: SimplesHistory, month, annex: str, show_payroll: bool, with
 	calculation = history.calculate(month)
 	if not calculation:
 		return row
+	row |= {
+		"source": get_source(values, calculation, with_payroll),
+		"year": history.get_year(month, DOMESTIC),
+		"year_export": history.get_year(month, EXPORT),
+	}
 	window = get_window(month, history.start)[0]
 	if window and len(calculation.missing_revenue) == len(window):
 		# The rate of a revenue of zero would look like the one of the company.
 		return row
 	rate = calculation.get_rate(annex.removeprefix("Anexo "))
 	return row | {
-		"source": get_source(values, calculation, with_payroll),
 		"rbt12": calculation.rbt12[DOMESTIC],
 		"rbt12_export": calculation.rbt12[EXPORT],
-		"year": history.get_year(month, DOMESTIC),
-		"year_export": history.get_year(month, EXPORT),
 		"factor_r": None if calculation.factor_r is None else calculation.factor_r * 100,
 		"bracket": rate.bracket if rate else None,
 		"rate": rate.rate if rate else None,

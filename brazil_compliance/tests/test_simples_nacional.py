@@ -541,8 +541,19 @@ class TestSimplesMonths(IntegrationTestCase):
 			{"company": self.company, "month": "March", "year": 2026}
 		)
 		self.assertTrue(message)
+		self.assertEqual(len(data), 12)
 		for row in data:
-			self.assertEqual((row.get("rbt12"), row.get("rate"), row["source"]), (None, None, "Not informed"))
+			self.assertEqual((row.get("rbt12"), row.get("rate")), (None, None))
+			self.assertEqual(row["source"], "Not informed (incomplete RBT12)")
+
+	def test_revenue_report_of_the_first_month_with_revenue(self):
+		self.invoice("2027-03-01", 1000)
+		_columns, data, _message = br_simples_nacional_revenue.execute(
+			{"company": self.company, "month": "March", "year": 2027}
+		)
+		row = data[-1]
+		self.assertEqual((row["domestic"], row["year"], row.get("rate")), (1000, 1000, None))
+		self.assertEqual(row["source"], "Invoices (incomplete RBT12)")
 
 	def test_pgdas_report(self):
 		self.add_history(payroll=20000)

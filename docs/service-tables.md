@@ -26,6 +26,12 @@ O campo **ISS Devido no** (`iss_location`) resume o art. 3º da LC 116. A [fatur
 
 A importação de serviços e a prestação em águas marítimas têm regras próprias, que o campo não representa.
 
+## Listas
+
+As listas mostram a descrição e o código em colunas separadas. O filtro **Descrição** aceita os dois. Nos campos de outros formulários, como o Item, o código aparece junto da descrição, porque há descrições repetidas.
+
+O Frappe salva as colunas de uma lista quando alguém ajusta a largura de uma delas. Se a lista já tinha colunas salvas e ainda repete a descrição ou o ID, abra **⋯ > Configurações da Lista** e remova as colunas repetidas.
+
 ## Fontes
 
 Planilhas da [documentação técnica da NFS-e](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual):
