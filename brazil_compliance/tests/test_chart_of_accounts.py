@@ -108,9 +108,15 @@ class TestChartOfAccounts(IntegrationTestCase):
 		self.assertEqual(company.reload().default_income_account, income)
 		self.assertEqual(company.br_main_activity, "Serviços")
 
-		company.br_sells_goods = 0
+		# Not even without any activity for a while, the accounts chosen by the accountant are replaced.
+		cash = get_account(company.name, "1.1.1.02")
+		company.update({"br_sells_goods": 0, "br_provides_services": 0, "default_cash_account": cash})
 		company.save()
 		self.assertTrue(get_account(company.name, "3.1.1.02"))
+		company.br_sells_goods = 1
+		company.save()
+		company.reload()
+		self.assertEqual((company.default_cash_account, company.default_income_account), (cash, income))
 
 	def test_item_groups_and_warehouses(self):
 		company = new_company(

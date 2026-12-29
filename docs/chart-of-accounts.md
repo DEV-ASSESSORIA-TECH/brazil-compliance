@@ -16,7 +16,7 @@ O núcleo tem caixa e bancos, clientes, fornecedores, folha, despesas, patrimôn
 
 ### Na criação
 
-A **Buscar CNPJ** do assistente de configuração marca as atividades pelos [CNAEs](cnae.md). Confira-as: pelo menos uma é obrigatória. Uma empresa criada pelo formulário, pela API ou pela importação sem nenhuma atividade marcada recebe as dos CNAEs ou, sem eles, a de serviços.
+O botão **Buscar CNPJ** do assistente de configuração marca as atividades pelos [CNAEs](cnae.md). Confira-as: pelo menos uma é obrigatória. Uma empresa criada pelo formulário, pela API ou pela importação sem nenhuma atividade marcada recebe as dos CNAEs ou, sem eles, a de serviços.
 
 Com mais de uma atividade, a **Atividade Principal** decide as contas padrão de receita, custo e estoque.
 
@@ -26,7 +26,12 @@ Marque a nova atividade na seção **Atividades Econômicas** da empresa e salve
 
 ### Atividade rural e associações
 
-O plano ainda não tem as contas próprias dessas atividades. O app avisa e cria a empresa com as contas de serviços: revise-as com a contabilidade.
+O plano ainda não tem as contas próprias dessas atividades. Quando o CNAE principal é um desses:
+
+- **No assistente de configuração:** a busca do CNPJ avisa e sugere só as atividades dos CNAEs secundários. Sem nenhuma, escolha a mais próxima.
+- **Nas outras formas de criação:** sem nenhuma atividade marcada, o app avisa e usa as atividades dos CNAEs secundários ou, sem elas, a de serviços. Com uma atividade já marcada, ele a mantém e não avisa.
+
+Nos dois casos, revise as contas com a contabilidade.
 
 ## Empresa com mais de uma atividade
 
@@ -40,14 +45,16 @@ O ERPNext tem uma só conta padrão de receita e uma de custo por empresa. Para 
 
 Cadastre cada item no grupo da atividade. Um item em outro grupo usa as contas da atividade principal.
 
+O grupo de comércio e o de indústria recebem a conta de receita e a de custo; o de serviços, só a de receita. Se a atividade principal não for a de serviços, a conta de custo padrão é a dela: escolha a conta do custo dos serviços no item ou no lançamento.
+
 ## Indústria
 
-Os depósitos de produção em andamento e de produtos acabados usam as contas `Produtos em Elaboração` e `Produtos Acabados`, se ainda não tiverem movimento. Os demais usam a conta de estoque padrão da empresa.
+Os depósitos de produção em andamento e de produtos acabados recebem as contas `Produtos em Elaboração` e `Produtos Acabados`, se ainda não tiverem conta nem movimento. Uma conta já escolhida no depósito é mantida. Um depósito sem conta, nem em um depósito superior, usa a conta de estoque padrão da empresa.
 
 ## Outros planos
 
-- **Empresa criada antes deste plano:** continua com o `Brasileira - Planilha de Contas`, do ERPNext. Marcar atividades não cria contas nela.
-- **Empresa com controladora ou baseada em outra:** copia o plano e as atividades da outra.
+- **Empresa criada antes deste plano:** continua com o plano que já usa, em geral o `Brasileira - Planilha de Contas`, do ERPNext. Marcar atividades não cria contas nela. Confira qual é no campo **Modelo de Plano de Contas** da empresa.
+- **Empresa com controladora ou baseada em outra:** copia o plano da outra e, se nenhuma atividade estiver marcada, também as atividades dela.
 - **Escolher outro plano:** o assistente de configuração lista também o do ERPNext, que classifica despesas como receita e contas de resultado como ativo.
 
 ## Detalhes técnicos

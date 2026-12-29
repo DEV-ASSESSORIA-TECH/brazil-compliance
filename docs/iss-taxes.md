@@ -65,7 +65,7 @@ Para as retenções federais:
 | CBS a recolher                     | Passivo                  | `CBS a Recolher`                     |
 | IBS a recolher                     | Passivo                  | `IBS a Recolher`                     |
 
-Os nomes e a posição das contas são decisão da contabilidade.
+Numa empresa com o plano `Brasileira - Planilha de Contas`, do ERPNext, a conta de ISS sobre serviços é a `(-) ISS 1`; as outras têm o mesmo nome. Os nomes e a posição das contas são decisão da contabilidade.
 
 ### Vendas
 

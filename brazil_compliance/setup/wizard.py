@@ -61,9 +61,9 @@ def complete_company(args) -> None:
 	if not name:
 		return
 	company = frappe.get_doc("Company", name)
-	company.update(values)
 	# Created before its activities were known, only with the common accounts.
 	has_activities = bool(chart_of_accounts.get_activities(company))
+	company.update(values)
 	chart_of_accounts.fill_activities(company)
 	if not (values or address) and has_activities == bool(chart_of_accounts.get_activities(company)):
 		return
@@ -76,6 +76,8 @@ def complete_company(args) -> None:
 		address.insert()
 		company.br_ibge_municipality_code = address.br_ibge_municipality_code
 
+	# The accounts chosen without the activities were not the choice of anyone.
+	company.flags.replace_default_accounts = not has_activities
 	company.flags.ignore_permissions = True
 	company.save()
 

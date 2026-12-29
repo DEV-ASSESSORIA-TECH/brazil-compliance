@@ -207,8 +207,7 @@ def update_activities(doc) -> None:
 			)
 		return
 	created = add_accounts(doc, added)
-	# The company of the setup wizard is created before its activities are known.
-	set_default_accounts(doc, activities, replace=not previous)
+	set_default_accounts(doc, activities, replace=bool(doc.flags.replace_default_accounts))
 	set_up_stock(doc, activities)
 	if created and not frappe.flags.in_setup_wizard:
 		frappe.msgprint(_("Accounts created: {0}").format(", ".join(created)), alert=True)
