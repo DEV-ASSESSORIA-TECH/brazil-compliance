@@ -1153,8 +1153,11 @@ msgstr "Órgãos públicos, autarquias e fundações públicas. Não marque para
 msgid "In the DAS"
 msgstr "No DAS"
 
-msgid "Incomplete"
-msgstr "Incompleto"
+msgid "{0} (incomplete RBT12)"
+msgstr "{0} (RBT12 incompleta)"
+
+msgid "{0} (incomplete payroll)"
+msgstr "{0} (folha incompleta)"
 
 msgid "Invalid Month"
 msgstr "Mês Inválido"

@@ -2,9 +2,15 @@
 
 import frappe
 from frappe import _
-from frappe.utils import cint
 
-from brazil_compliance.core.taxes.simples import DOMESTIC, EXPORT, Calculation, add_months, get_months
+from brazil_compliance.core.taxes.simples import (
+	DOMESTIC,
+	EXPORT,
+	Calculation,
+	add_months,
+	get_months,
+	get_window,
+)
 from brazil_compliance.simples.months import (
 	SimplesHistory,
 	can_read_payroll,
@@ -57,33 +63,48 @@ def get_row(history: SimplesHistory, month, annex: str, show_payroll: bool, with
 		"month": format_month(month),
 		"domestic": values.domestic,
 		"export": values.export,
-		"source": _("Not informed") if values.missing else _("Typed") if values.informed else _("Invoices"),
+		"source": get_source(values),
 		"payroll": values.payroll if show_payroll else None,
-		"incomplete": 0,
 	}
 	calculation = history.calculate(month)
 	if not calculation:
+		return row
+	row |= {
+		"source": get_source(values, calculation, with_payroll),
+		"year": history.get_year(month, DOMESTIC),
+		"year_export": history.get_year(month, EXPORT),
+	}
+	window = get_window(month, history.start)[0]
+	if window and len(calculation.missing_revenue) == len(window):
+		# The rate of a revenue of zero would look like the one of the company.
 		return row
 	rate = calculation.get_rate(annex.removeprefix("Anexo "))
 	return row | {
 		"rbt12": calculation.rbt12[DOMESTIC],
 		"rbt12_export": calculation.rbt12[EXPORT],
-		"year": history.get_year(month, DOMESTIC),
-		"year_export": history.get_year(month, EXPORT),
 		"factor_r": None if calculation.factor_r is None else calculation.factor_r * 100,
 		"bracket": rate.bracket if rate else None,
 		"rate": rate.rate if rate else None,
 		"iss": rate.iss if rate else None,
-		"incomplete": cint(
-			bool(calculation.missing_revenue or (with_payroll and calculation.missing_payroll))
-		),
 	}
+
+
+def get_source(values, calculation: Calculation | None = None, with_payroll: bool = False) -> str:
+	"""Where the revenue of the month comes from, and what its RBT12 or factor R lacks."""
+	source = _("Not informed") if values.missing else _("Typed") if values.informed else _("Invoices")
+	if calculation and calculation.missing_revenue:
+		return _("{0} (incomplete RBT12)").format(source)
+	if calculation and with_payroll and calculation.missing_payroll:
+		return _("{0} (incomplete payroll)").format(source)
+	return source
 
 
 def get_columns(annex: str, show_payroll: bool, has_exports: bool) -> list[dict]:
 	def column(fieldname, label, fieldtype="Currency", width=140, **values):
 		if fieldtype == "Currency":
 			values["options"] = "BRL"
+		if fieldtype != "Data":
+			values["align"] = "right"
 		return {"fieldname": fieldname, "label": label, "fieldtype": fieldtype, "width": width, **values}
 
 	def export(*args):
@@ -101,10 +122,9 @@ def get_columns(annex: str, show_payroll: bool, has_exports: bool) -> list[dict]
 		column("bracket", _("Bracket"), "Int", 60),
 		column("rate", _("Effective Rate ({0})").format(annex), "Percent", 205),
 		column("iss", _("Effective ISS ({0})").format(annex), "Percent", 180),
-		column("incomplete", _("Incomplete"), "Check", 100),
 		*export("export", _("Export Revenue"), "Currency", 150),
 		*export("rbt12_export", _("RBT12 of Exports"), "Currency", 160),
 		column("year", _("Revenue of the Year"), "Currency", 130),
 		*export("year_export", _("Exports of the Year"), "Currency", 160),
-		column("source", _("Source"), "Data", 110),
+		column("source", _("Source"), "Data", 230),
 	]

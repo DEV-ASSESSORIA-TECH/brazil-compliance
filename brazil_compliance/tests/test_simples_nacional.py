@@ -531,10 +531,29 @@ class TestSimplesMonths(IntegrationTestCase):
 		self.assertEqual((len(data), data[0]["month"], data[-1]["month"]), (12, "04/2026", "03/2027"))
 		self.assertEqual((data[-1]["rbt12"], data[-1]["year"], data[-1]["bracket"]), (600000, 50000, 3))
 		# The first months use revenue of 2025, which was not informed.
-		self.assertTrue(data[0]["incomplete"])
+		self.assertIn("incomplete RBT12", data[0]["source"])
 		self.assertIn("04/2025", message)
-		self.assertFalse(data[-1]["incomplete"])
+		self.assertNotIn("(", data[-1]["source"])
 		self.assertFalse([column for column in columns if "export" in column["fieldname"]])
+
+	def test_revenue_report_without_any_revenue_shows_no_rate(self):
+		_columns, data, message = br_simples_nacional_revenue.execute(
+			{"company": self.company, "month": "March", "year": 2026}
+		)
+		self.assertTrue(message)
+		self.assertEqual(len(data), 12)
+		for row in data:
+			self.assertEqual((row.get("rbt12"), row.get("rate")), (None, None))
+			self.assertEqual(row["source"], "Not informed (incomplete RBT12)")
+
+	def test_revenue_report_of_the_first_month_with_revenue(self):
+		self.invoice("2027-03-01", 1000)
+		_columns, data, _message = br_simples_nacional_revenue.execute(
+			{"company": self.company, "month": "March", "year": 2027}
+		)
+		row = data[-1]
+		self.assertEqual((row["domestic"], row["year"], row.get("rate")), (1000, 1000, None))
+		self.assertEqual(row["source"], "Invoices (incomplete RBT12)")
 
 	def test_pgdas_report(self):
 		self.add_history(payroll=20000)

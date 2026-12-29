@@ -63,3 +63,13 @@
 	min-width: 0;
 	overflow-wrap: anywhere;
 }
+
+/* Nobody likes or comments on the records of this app: the lists show only when each one changed. */
+.page-container[data-page-route^="List/BR "] :is(.list-row-like, .list-liked-by-me, .comment-count, .comment-count + span) {
+	display: none !important;
+}
+
+/* Reports without row numbers: the first column is as the others. */
+.br-no-row-numbers.br-no-row-numbers :is(.dt-cell__content--header-0, .dt-cell__content--col-0) {
+	padding: var(--dt-spacer-2);
+}

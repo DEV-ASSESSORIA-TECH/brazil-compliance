@@ -35,8 +35,7 @@
    "fieldtype": "Small Text",
    "label": "Operation Type",
    "read_only": 1,
-   "reqd": 1,
-   "in_list_view": 1
+   "reqd": 1
   },
   {
    "fieldname": "supply",
@@ -47,8 +46,9 @@
   },
   {
    "fieldname": "title",
+   "width": "400px",
    "fieldtype": "Data",
-   "label": "Title",
+   "label": "Operation Type",
    "read_only": 1,
    "length": 600,
    "hidden": 1

@@ -26,6 +26,20 @@ brazil_compliance.simples.get_last_month = function () {
 brazil_compliance.simples.get_first_day = (month, year) =>
 	`${year}-${String(MONTHS.indexOf(month) + 1).padStart(2, "0")}-01`;
 
+// The table of the framework, closer to the lists: no row of filters and no row numbers.
+brazil_compliance.simples.get_datatable_options = (options) => ({
+	...options,
+	inlineFilters: false,
+	serialNoColumn: false,
+});
+
+// The framework styles the first column for the row numbers.
+brazil_compliance.simples.align_first_column = (datatable) =>
+	$(datatable.wrapper).addClass("br-no-row-numbers");
+
+// The footer has only the help of the row of filters and the execution time.
+brazil_compliance.simples.remove_report_footer = (report) => report.$report_footer?.remove();
+
 brazil_compliance.simples.get_report_filters = () => {
 	const { month, year } = brazil_compliance.simples.get_last_month();
 	return [
