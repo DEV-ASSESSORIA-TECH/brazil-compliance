@@ -6,10 +6,15 @@ Uma empresa com **País** `Brasil` tem um formulário mais curto e já nasce com
 
 O assistente de configuração do ERPNext cria a primeira empresa. Com o país `Brasil`, ele tem duas etapas a mais, antes da etapa da empresa:
 
-1. **Sua empresa no Brasil:** digite o CNPJ e clique em **Buscar CNPJ**. Complete o **CRT**, a **Inscrição Municipal** e o que a busca não trouxe. O telefone e o e-mail do cadastro aparecem abaixo dos campos, porque costumam ser do contador.
+1. **Sua empresa no Brasil:** digite o CNPJ e clique em **Buscar CNPJ**. Complete o **CRT**, a **Inscrição Municipal** e o que a busca não trouxe, e confira [o que a empresa faz](chart-of-accounts.md#atividades). A busca preenche também o telefone e o e-mail do cadastro: confira-os, porque costumam ser do contador.
 1. **Endereço da empresa:** confira o endereço do CNPJ ou busque pelo CEP. Ele vira o [endereço principal](address.md).
 
-O nome e a abreviação da etapa seguinte já vêm preenchidos. As duas etapas podem ficar vazias: os dados são cadastrados depois, na empresa.
+O nome e a abreviação da etapa seguinte já vêm preenchidos. Só a atividade da empresa é obrigatória: os outros dados das duas etapas podem ser cadastrados depois, na empresa, com duas exceções:
+
+- com o CRT `3 - Regime Normal`, informe também o **Regime Tributário**;
+- com a **Inscrição Estadual** preenchida, informe o endereço, que a valida, ou apague a inscrição.
+
+Na etapa seguinte, mantenha o **Plano de Contas** já escolhido.
 
 ## Criar outra empresa
 
@@ -21,7 +26,7 @@ Digite o **CPF/CNPJ** e clique em **Buscar CNPJ**. Confira o que foi encontrado,
 
 ### 2. Complete e salve { #o-que-aparece-em-cada-momento }
 
-Ajuste o nome e a abreviação. Complete o que a busca não traz: o **CRT**, a **Inscrição Municipal** e, se vazios, a **Data de Fundação** e o **Indicador de Contribuinte do ICMS**.
+Ajuste o nome e a abreviação. Marque as [atividades](chart-of-accounts.md#atividades), ou deixe o app escolhê-las: pelos CNAEs, com o plano do app, ou iguais às da outra empresa, quando a nova copia o plano dela. Com outro plano, ele não escolhe nenhuma. Complete o que a busca não traz: o **CRT**, a **Inscrição Municipal** e, se vazios, a **Data de Fundação** e o **Indicador de Contribuinte do ICMS**.
 
 ![Formulário de criação da empresa preenchido](assets/screenshots/company-creation.png){ .br-shot width="700" }
 
@@ -36,7 +41,7 @@ Só na criação, e sem trocar a moeda, o plano de contas ou a lista de feriados
 | Dado                | Valor                                                                            |
 | ------------------- | -------------------------------------------------------------------------------- |
 | Moeda               | `BRL`                                                                            |
-| Plano de contas     | `Brasileira - Planilha de Contas`                                                |
+| Plano de contas     | [`Brasil - Plano de Contas`](chart-of-accounts.md), conforme as atividades       |
 | Contas padrão       | [Contas do plano brasileiro](company-defaults.md#contas-padrao)                  |
 | Contas de tributos  | [Simples Nacional, IBS, CBS e retenções](company-defaults.md#contas-de-tributos) |
 | Modelos de impostos | [ISS, IBS, CBS e retenções](iss-taxes.md#modelos-prontos)                        |

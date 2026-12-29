@@ -1,8 +1,8 @@
 """Defaults of a new Company in Brazil: currency, chart, default accounts, tax templates and holidays.
 
-ERPNext creates the accounts, warehouses and cost centers in the `on_update` of the Company, and
-picks as default any account of the right type. The Brazilian chart has several of each, so the
-defaults are chosen here by name, after ERPNext finishes. Existing companies are not changed here;
+`chart_of_accounts` creates the chart of this app and its default accounts. With the Brazilian chart of ERPNext,
+which picks as default any account of the right type and has several of each, the defaults are chosen here by
+name, after ERPNext finishes. Existing companies are not changed here;
 `site_defaults` has what the installation changes in them.
 """
 
@@ -11,8 +11,11 @@ from erpnext.accounts.doctype.account.account import get_account_autoname
 from frappe.model.rename_doc import rename_doc
 from frappe.utils import getdate
 
+from brazil_compliance.setup import chart_of_accounts
+
 CURRENCY = "BRL"
-CHART = "Brasileira - Planilha de Contas"
+# Chart of ERPNext, which the app used before having its own. Companies that copy it still receive these accounts.
+ERPNEXT_CHART = "Brasileira - Planilha de Contas"
 
 # Company field: account of the Brazilian chart.
 DEFAULT_ACCOUNTS = {
@@ -79,52 +82,65 @@ ERPNEXT_TEMPLATES = "Brazil "
 # The maximum, which the customer withholds when the NFS-e has no rate. The municipality defines the rate.
 ISS_RATE = 5
 # Added to the price. `validators.ibs_cbs` sets the rates in each invoice.
-IBS_CBS = {"CBS a Recolher": 0, "IBS a Recolher": 0}
+IBS_CBS = {"cbs_payable": 0, "ibs_payable": 0}
 # Deducted from the price. `validators.withholdings` sets the rates in each invoice.
 WITHHELD_BY_CUSTOMER = {
-	"IRRF a Compensar": 0,
-	"PIS Retido a Compensar": 0,
-	"COFINS Retida a Compensar": 0,
-	"CSLL Retida a Compensar": 0,
-	"INSS Retido a Compensar": 0,
+	"irrf_recoverable": 0,
+	"pis_recoverable": 0,
+	"cofins_recoverable": 0,
+	"csll_recoverable": 0,
+	"inss_recoverable": 0,
 }
-WITHHELD_FROM_SUPPLIER = {
-	"IRRF Retido de Terceiros a Recolher": 0,
-	"PIS, COFINS e CSLL Retidos de Terceiros a Recolher": 0,
-	"INSS Retido de Terceiros a Recolher": 0,
-}
+WITHHELD_FROM_SUPPLIER = {"irrf_payable": 0, "social_contributions_payable": 0, "inss_payable": 0}
+# Description of the row, when it is not the name of the account.
 DESCRIPTIONS = {
-	"CBS a Recolher": "CBS",
-	"IBS a Recolher": "IBS",
-	"IRRF a Compensar": "IRRF retido",
-	"PIS Retido a Compensar": "PIS retido",
-	"COFINS Retida a Compensar": "COFINS retida",
-	"CSLL Retida a Compensar": "CSLL retida",
+	"cbs_payable": "CBS",
+	"ibs_payable": "IBS",
+	"irrf_recoverable": "IRRF retido",
+	"pis_recoverable": "PIS retido",
+	"cofins_recoverable": "COFINS retida",
+	"csll_recoverable": "CSLL retida",
 	# The name that the invoice must show (IN RFB 2.110/2022, art. 121).
-	"INSS Retido a Compensar": "Retenção para a Previdência Social",
+	"inss_recoverable": "Retenção para a Previdência Social",
 }
-# DocType, title: rate by account. None is a default: the right one depends on each transaction.
+# DocType, title: rate by key of the account. None is a default: the right one depends on each transaction.
 TAX_TEMPLATES = {
-	(SALES_TEMPLATE, "ISS Retido pelo Cliente"): {"(-) ISS 1": -ISS_RATE, **IBS_CBS},
-	(SALES_TEMPLATE, "ISS a Recolher"): {"(-) ISS 1": -ISS_RATE, **IBS_CBS, "ISS a Recolher": ISS_RATE},
+	(SALES_TEMPLATE, "ISS Retido pelo Cliente"): {"iss_expense": -ISS_RATE, **IBS_CBS},
+	(SALES_TEMPLATE, "ISS a Recolher"): {"iss_expense": -ISS_RATE, **IBS_CBS, "iss_payable": ISS_RATE},
 	(SALES_TEMPLATE, "IBS e CBS"): IBS_CBS,
 	(SALES_TEMPLATE, "ISS Retido pelo Cliente e Retenções Federais"): {
-		"(-) ISS 1": -ISS_RATE,
+		"iss_expense": -ISS_RATE,
 		**IBS_CBS,
 		**WITHHELD_BY_CUSTOMER,
 	},
 	(SALES_TEMPLATE, "ISS a Recolher e Retenções Federais"): {
-		"(-) ISS 1": -ISS_RATE,
+		"iss_expense": -ISS_RATE,
 		**IBS_CBS,
-		"ISS a Recolher": ISS_RATE,
+		"iss_payable": ISS_RATE,
 		**WITHHELD_BY_CUSTOMER,
 	},
-	(PURCHASE_TEMPLATE, "ISS Retido de Terceiros"): {"ISS Retido de Terceiros a Recolher": ISS_RATE},
+	(PURCHASE_TEMPLATE, "ISS Retido de Terceiros"): {"iss_withheld": ISS_RATE},
 	(PURCHASE_TEMPLATE, "Retenções Federais de Terceiros"): WITHHELD_FROM_SUPPLIER,
 	(PURCHASE_TEMPLATE, "ISS e Retenções Federais de Terceiros"): {
-		"ISS Retido de Terceiros a Recolher": ISS_RATE,
+		"iss_withheld": ISS_RATE,
 		**WITHHELD_FROM_SUPPLIER,
 	},
+}
+# Key of `data/chart_of_accounts.csv`: account of the chart of ERPNext.
+ERPNEXT_KEYS = {
+	"iss_expense": "(-) ISS 1",
+	"iss_payable": "ISS a Recolher",
+	"iss_withheld": "ISS Retido de Terceiros a Recolher",
+	"cbs_payable": "CBS a Recolher",
+	"ibs_payable": "IBS a Recolher",
+	"irrf_recoverable": "IRRF a Compensar",
+	"pis_recoverable": "PIS Retido a Compensar",
+	"cofins_recoverable": "COFINS Retida a Compensar",
+	"csll_recoverable": "CSLL Retida a Compensar",
+	"inss_recoverable": "INSS Retido a Compensar",
+	"irrf_payable": "IRRF Retido de Terceiros a Recolher",
+	"social_contributions_payable": "PIS, COFINS e CSLL Retidos de Terceiros a Recolher",
+	"inss_payable": "INSS Retido de Terceiros a Recolher",
 }
 
 HOLIDAY_LIST = "Feriados Nacionais do Brasil"
@@ -133,20 +149,34 @@ HOLIDAY_YEARS = 5
 
 def set_defaults(doc, method=None):
 	"""`before_validate` hook for Company. Fills only what was left empty."""
-	if not doc.is_new() or doc.get("country") != "Brazil":
+	if doc.get("country") != "Brazil":
+		return
+	if not doc.is_new():
+		if frappe.flags.importing_chart_of_accounts:
+			chart_of_accounts.set_party_accounts(doc)
+		chart_of_accounts.set_main_activity(doc)
 		return
 	doc.default_currency = doc.default_currency or CURRENCY
 	# ERPNext would use its generic chart. A subsidiary copies the chart of its parent company.
 	based_on_company = doc.create_chart_of_accounts_based_on == "Existing Company"
 	if not (doc.chart_of_accounts or doc.existing_company or doc.parent_company or based_on_company):
 		doc.create_chart_of_accounts_based_on = "Standard Template"
-		doc.chart_of_accounts = CHART
+		doc.chart_of_accounts = chart_of_accounts.CHART
+	# The setup wizard creates the company before its activities are known: see `setup.wizard`.
+	if not frappe.flags.in_setup_wizard:
+		chart_of_accounts.fill_activities(doc)
+	chart_of_accounts.set_main_activity(doc)
 
 
 def set_up_company(doc, method=None):
-	"""`on_update` hook for Company, which runs after ERPNext creates the accounts. Only on creation."""
-	if not doc.flags.in_insert or doc.get("country") != "Brazil":
+	"""`on_update` hook for Company, which runs after ERPNext creates the accounts. Later, only new
+	activities change something."""
+	if doc.get("country") != "Brazil":
 		return
+	if not doc.flags.in_insert:
+		chart_of_accounts.update_activities(doc)
+		return
+	chart_of_accounts.set_up_chart(doc)
 	set_default_accounts(doc)
 	remove_erpnext_templates(doc.name)
 	create_tax_templates(doc.name)
@@ -155,8 +185,8 @@ def set_up_company(doc, method=None):
 
 
 def set_default_accounts(doc) -> None:
-	"""Choose the default accounts of a company with the Brazilian chart, or with a copy of it."""
-	if doc.chart_of_accounts != CHART and not doc.existing_company:
+	"""Choose the default accounts of a company with the Brazilian chart of ERPNext, or with a copy of it."""
+	if doc.chart_of_accounts != ERPNEXT_CHART and not doc.existing_company:
 		return
 	if not all(get_account(doc.name, account_name) for account_name in CHART_ACCOUNTS):
 		return
@@ -210,20 +240,24 @@ def delete(doctype: str, name: str) -> None:
 def create_tax_templates(company: str) -> None:
 	"""Create the templates whose accounts are in the chart of the company."""
 	cost_center = frappe.db.get_value("Company", company, "cost_center")
+	if chart_of_accounts.has_chart(company):
+		accounts = chart_of_accounts.get_key_accounts(company)
+	else:
+		accounts = {key: get_account(company, account_name) for key, account_name in ERPNEXT_KEYS.items()}
 	for (doctype, title), rates in TAX_TEMPLATES.items():
-		accounts = {account_name: get_account(company, account_name) for account_name in rates}
-		if not all(accounts.values()):
+		if not all(accounts[key] for key in rates):
 			continue
 		template = frappe.new_doc(doctype, title=title, company=company)
-		for account_name, rate in rates.items():
+		for key, rate in rates.items():
 			row = {
 				"charge_type": "On Net Total",
-				"account_head": accounts[account_name],
-				"description": DESCRIPTIONS.get(account_name, account_name),
+				"account_head": accounts[key],
+				"description": DESCRIPTIONS.get(key)
+				or frappe.db.get_value("Account", accounts[key], "account_name"),
 				"rate": rate,
 				"cost_center": cost_center,
 			}
-			if account_name in IBS_CBS and "(-) ISS 1" in rates:
+			if key in IBS_CBS and "iss_expense" in rates:
 				# The ISS, deducted in the first row, is not in the base (LC 214/2025, art. 12, § 2º, V).
 				row.update(charge_type="On Previous Row Total", row_id=1)
 			if doctype == PURCHASE_TEMPLATE:

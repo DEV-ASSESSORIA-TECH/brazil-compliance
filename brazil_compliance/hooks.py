@@ -27,6 +27,13 @@ standard_queries = {"BR Municipality": "brazil_compliance.tables.municipalities.
 setup_wizard_requires = "/assets/brazil_compliance/js/setup_wizard.js"
 setup_wizard_complete = "brazil_compliance.setup.wizard.complete_company"
 
+# ERPNext only lists and shows the charts of accounts of its own folder.
+override_whitelisted_methods = {
+	"erpnext.accounts.doctype.account.chart_of_accounts.chart_of_accounts.get_charts_for_country": "brazil_compliance.setup.chart_of_accounts.get_charts_for_country",
+	"erpnext.accounts.doctype.chart_of_accounts_importer.chart_of_accounts_importer.import_coa": "brazil_compliance.setup.chart_of_accounts.import_coa",
+	"erpnext.accounts.utils.get_coa": "brazil_compliance.setup.chart_of_accounts.get_coa",
+}
+
 provisioning_manifests = ["manifests"]
 
 # DocTypes the manifests may create with the `document` resource type.
@@ -74,6 +81,7 @@ doc_events = {
 			"brazil_compliance.validators.company.validate_company",
 			"brazil_compliance.simples.months.validate_cnpj_root",
 		],
+		"after_insert": "brazil_compliance.setup.chart_of_accounts.create_chart",
 		"on_update": "brazil_compliance.setup.company.set_up_company",
 	},
 	"Address": {

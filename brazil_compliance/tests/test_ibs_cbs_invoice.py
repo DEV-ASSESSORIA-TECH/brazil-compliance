@@ -441,7 +441,7 @@ class TestIbsCbsInTheLedger(IntegrationTestCase):
 		}
 
 	def test_ledger(self):
-		income = "Receita da Prestação de Serviços – Mercado Interno"  # noqa: RUF001
+		income = "Receita de Prestação de Serviços"
 		for template, day, values, expected in (
 			# As in the NFS-e: the net amount plus the CBS and the IBS, over 950.
 			(
@@ -451,7 +451,7 @@ class TestIbsCbsInTheLedger(IntegrationTestCase):
 				{
 					"Clientes": 1099.75,
 					income: -1000,
-					"(-) ISS 1": 50,
+					"(-) ISS sobre Serviços": 50,
 					"ISS a Recolher": -50,
 					"CBS a Recolher": -98.8,
 					"IBS a Recolher": -0.95,
@@ -464,7 +464,7 @@ class TestIbsCbsInTheLedger(IntegrationTestCase):
 				{
 					"Clientes": 1049.75,
 					income: -1000,
-					"(-) ISS 1": 50,
+					"(-) ISS sobre Serviços": 50,
 					"CBS a Recolher": -98.8,
 					"IBS a Recolher": -0.95,
 				},
@@ -473,7 +473,7 @@ class TestIbsCbsInTheLedger(IntegrationTestCase):
 				"ISS a Recolher",
 				TEST,
 				{},
-				{"Clientes": 1000, income: -1000, "(-) ISS 1": 50, "ISS a Recolher": -50},
+				{"Clientes": 1000, income: -1000, "(-) ISS sobre Serviços": 50, "ISS a Recolher": -50},
 			),
 		):
 			with self.subTest(template=template, day=day):

@@ -14,6 +14,7 @@ COMPANY = {
 	"br_company_br_main_cnae": "6201501",
 	"br_company_br_secondary_cnaes": "6202300;6204000",
 	"br_company_email": "contato@example.com",
+	"br_company_br_provides_services": 1,
 }
 ADDRESS = {
 	"br_address_pincode": "01310100",
@@ -73,6 +74,38 @@ class TestSetupWizard(IntegrationTestCase):
 		# Other apps complete the setup without a company.
 		complete_company(None)
 
+	def test_activities_complete_the_chart(self):
+		"""ERPNext creates the company before the app knows what it does."""
+		frappe.flags.in_setup_wizard = True
+		self.addCleanup(frappe.flags.pop, "in_setup_wizard", None)
+		for abbr, values, main, accounts in (
+			(
+				"BWD",
+				{
+					"br_company_br_sells_goods": 1,
+					"br_company_br_provides_services": 1,
+					"br_company_br_main_activity": "Comércio",
+				},
+				"Comércio",
+				{"3.1.1.01", "3.1.1.02"},
+			),
+			("BWE", {"br_company_br_main_cnae": "4751201"}, "Comércio", {"3.1.1.02"}),
+			("BWF", {}, "Serviços", {"3.1.1.01"}),
+		):
+			with self.subTest(abbr=abbr):
+				args = self.new_args(abbr, **values)
+				name = args["company_name"]
+				filters = {"company": name, "account_number": ["in", ["3.1.1.01", "3.1.1.02", "3.1.1.03"]]}
+				self.assertFalse(frappe.get_all("Account", filters))
+				complete_company(args)
+				self.assertEqual(set(frappe.get_all("Account", filters, pluck="account_number")), accounts)
+				company = frappe.get_doc("Company", name)
+				self.assertEqual(company.br_main_activity, main)
+				self.assertEqual(
+					frappe.db.get_value("Account", company.default_income_account, "account_number"),
+					"3.1.1.02" if main == "Comércio" else "3.1.1.01",
+				)
+
 	def test_other_countries_are_ignored(self):
 		args = self.new_args("BWC", country="Canada", **COMPANY, **ADDRESS)
 		complete_company(args)
@@ -83,12 +116,13 @@ class TestSetupWizard(IntegrationTestCase):
 		values = {**COMPANY, **ADDRESS}
 		check_step("company", values)
 		check_step("address", frappe.as_json(values))
-		check_step("company", {})
+		check_step("company", {"br_company_br_sells_goods": 1})
 		check_step("address", {})
 		# Without the state, the registration waits for the address.
 		check_step("company", COMPANY)
 
 		invalid = [
+			("company", {**COMPANY, "br_company_br_provides_services": 0}),
 			("company", {**COMPANY, "br_company_tax_id": "11222333000180"}),
 			("company", {**COMPANY, "br_company_br_crt": "3 - Regime Normal"}),
 			("company", {**COMPANY, "br_company_email": "contato"}),

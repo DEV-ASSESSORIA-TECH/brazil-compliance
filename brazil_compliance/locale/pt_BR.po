@@ -1865,8 +1865,8 @@ msgid "CEP"
 msgstr "CEP"
 
 #: brazil_compliance/public/js/setup_wizard.js
-msgid "In the CNPJ registration: {0}"
-msgstr "No cadastro do CNPJ: {0}"
+msgid "ICMS Taxpayer"
+msgstr "Contribuinte do ICMS"
 
 #: brazil_compliance/public/js/setup_wizard.js
 msgid "Company address"
@@ -1891,3 +1891,54 @@ msgstr "Preencha o endereço para validar a Inscrição Estadual ou limpe a insc
 #: brazil_compliance/manifests/company.json
 msgid "Foreign Exchange"
 msgstr "Câmbio"
+
+#. Label of a custom field in Company and of the setup wizard
+msgid "Provides Services"
+msgstr "Presta Serviços"
+
+#. Label of a custom field in Company and of the setup wizard
+msgid "Sells Goods"
+msgstr "Vende Mercadorias"
+
+#. Label of a custom field in Company and of the setup wizard
+msgid "Manufactures"
+msgstr "Fabrica Produtos"
+
+#. Label of a custom field in Company and of the setup wizard
+msgid "Main Activity"
+msgstr "Atividade Principal"
+
+#. Description of a custom field in Company
+msgid "The activities add their income, cost and stock accounts to the chart of accounts. Unchecking one removes nothing."
+msgstr "As atividades acrescentam suas contas de receita, custo e estoque ao plano de contas. Desmarcar uma não remove nada."
+
+#. Description of a custom field in Company and of the setup wizard
+msgid "Its accounts are the default ones of a new company."
+msgstr "As contas dela são as padrão de uma empresa nova."
+
+msgid "What does the company do?"
+msgstr "O que a empresa faz?"
+
+msgid "Choose at least one activity of the company"
+msgstr "Escolha pelo menos uma atividade da empresa"
+
+msgid "Missing Activity"
+msgstr "Falta a Atividade"
+
+msgid "The chart of accounts does not yet have the accounts of rural activities and associations. Review it with your accountant"
+msgstr "O plano de contas ainda não tem as contas de atividades rurais e associações. Revise-o com a contabilidade"
+
+msgid "{0} has another chart of accounts, so no account was created for its activities"
+msgstr "{0} tem outro plano de contas, então nenhuma conta foi criada para as atividades"
+
+msgid ""
+"The company already uses these numbers in other accounts, so these were created without one: {0}"
+msgstr ""
+"A empresa já usa estes números em outras contas, então estas foram criadas sem número: {0}"
+
+#. Label of a custom field in Account
+msgid "Original Chart Code"
+msgstr "Código Original no Plano"
+
+msgid "Accounts created: {0}"
+msgstr "Contas criadas: {0}"

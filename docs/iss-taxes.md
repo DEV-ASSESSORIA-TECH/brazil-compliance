@@ -59,13 +59,13 @@ Para as retenções federais:
 
 | Conta                              | Natureza                 | Na empresa nova                      |
 | ---------------------------------- | ------------------------ | ------------------------------------ |
-| ISS sobre serviços                 | Dedução da receita bruta | `(-) ISS 1`                          |
+| ISS sobre serviços                 | Dedução da receita bruta | `(-) ISS sobre Serviços`             |
 | ISS a recolher                     | Passivo                  | `ISS a Recolher`                     |
 | ISS retido de terceiros a recolher | Passivo                  | `ISS Retido de Terceiros a Recolher` |
 | CBS a recolher                     | Passivo                  | `CBS a Recolher`                     |
 | IBS a recolher                     | Passivo                  | `IBS a Recolher`                     |
 
-Os nomes e a posição das contas são decisão da contabilidade.
+Numa empresa com o plano `Brasileira - Planilha de Contas`, do ERPNext, a conta de ISS sobre serviços é a `(-) ISS 1`; as outras têm o mesmo nome. Os nomes e a posição das contas são decisão da contabilidade.
 
 ### Vendas
 

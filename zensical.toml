@@ -33,6 +33,7 @@ nav = [
     { "CNAE" = "cnae.md" },
     { "Telefones" = "phone.md" },
     { "Endereços" = "address-rules.md" },
+    { "Plano de contas" = "chart-of-accounts.md" },
     { "Padrões da empresa nova" = "company-defaults.md" },
   ] },
   { "Regras dos impostos" = [

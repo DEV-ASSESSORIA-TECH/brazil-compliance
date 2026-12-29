@@ -9,6 +9,7 @@ from brazil_compliance.patches.v0_17.reset_company_field_order import execute as
 from brazil_compliance.setup import provisioning
 
 FIELDS = {
+	"Account": ["br_chart_code"],
 	"Company": [
 		"br_lookup_source",
 		"br_lookup_date",

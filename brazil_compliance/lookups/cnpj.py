@@ -10,12 +10,14 @@ from frappe import _
 from frappe.rate_limiter import rate_limit
 from frappe.utils import get_datetime
 
+from brazil_compliance.core.activities import has_own_chart, suggest_activities
 from brazil_compliance.core.formats.address import fold, format_cep, normalize_state
 from brazil_compliance.core.formats.phone import format_phone
 from brazil_compliance.core.formats.tax_id import is_valid_cnpj, normalize
 from brazil_compliance.core.taxes.simples import ME_EPP, MEI, NOT_OPTED
 from brazil_compliance.lookups import CACHE_SECONDS, SETTINGS, get_json, run_lookup
 from brazil_compliance.lookups.cep import get_address
+from brazil_compliance.setup.chart_of_accounts import ACTIVITIES
 from brazil_compliance.validators.phone import accept_found_phone
 
 # Record key: field, for the DocTypes with a lookup.
@@ -270,8 +272,15 @@ def lookup_cnpj(cnpj: str, doctype: str) -> dict:
 		if registration := find_state_registration(normalize(cnpj), address.get("state")):
 			values["br_state_registration"] = registration
 	cnaes, labels = get_cnaes(record["main_cnae"], record["secondary_cnaes"])
+	# For the setup wizard. The form of a new Company gets them from its CNAEs when it is saved.
+	main_cnae = cnaes.get("br_main_cnae")
+	codes = [main_cnae, *(row["cnae"] for row in cnaes.get("br_secondary_cnaes", []))]
+	activities = suggest_activities(codes) if doctype == "Company" else []
 	return {
 		"values": {**values, **cnaes},
+		"activities": [ACTIVITIES[activity][0] for activity in activities],
+		"main_activity": ACTIVITIES[activities[0]][1] if activities else "",
+		"has_chart": has_own_chart(main_cnae),
 		"labels": labels,
 		"source": result["source"],
 		"date": result["date"],

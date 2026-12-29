@@ -279,6 +279,13 @@ class TestCNPJLookup(IntegrationTestCase):
 		values = self.lookup({**MINHA_RECEITA, "cnaes_secundarios": [{"codigo": 8888888}]})["values"]
 		self.assertNotIn("br_secondary_cnaes", values)
 
+	def test_only_the_cnaes_of_the_table_suggest_activities(self):
+		secondary = [{"codigo": 4751201}, {"codigo": 8888888}]
+		registration = {**MINHA_RECEITA, "cnae_fiscal": None, "cnaes_secundarios": secondary}
+		with patch("brazil_compliance.lookups.cnpj.find_state_registration", return_value=None):
+			result = self.lookup(registration, doctype="Company")
+		self.assertEqual((result["activities"], result["main_activity"]), (["br_sells_goods"], "Comércio"))
+
 	def test_zero_means_no_secondary_cnae(self):
 		values = self.lookup({**MINHA_RECEITA, "cnaes_secundarios": [{"codigo": 0}]})["values"]
 		self.assertEqual(values["br_secondary_cnaes"], [])
