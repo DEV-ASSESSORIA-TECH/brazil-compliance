@@ -67,7 +67,9 @@ def select_rows(activities, common: bool = True) -> list[dict]:
 	rows = {row["code"]: row for row in get_rows()}
 	selected = set()
 	for row in rows.values():
-		if row["is_group"] or not (set(row["activities"]) & set(activities) or common and not row["activities"]):
+		if row["is_group"] or not (
+			set(row["activities"]) & set(activities) or (common and not row["activities"])
+		):
 			continue
 		code = row["code"]
 		while code:
@@ -327,4 +329,6 @@ def get_coa(
 	accounts = erpnext_charts.build_tree_from_json(CHART, chart_data=get_tree(list(ACTIVITIES)))
 	# In the setup wizard, the browser may send the name of the root in a language that the server does not use yet.
 	names = {account["value"] for account in accounts}
-	return [account for account in accounts if account["parent_account"] == (parent if parent in names else None)]
+	return [
+		account for account in accounts if account["parent_account"] == (parent if parent in names else None)
+	]

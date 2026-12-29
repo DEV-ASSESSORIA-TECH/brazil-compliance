@@ -124,8 +124,7 @@ frappe.provide("brazil_compliance.setup_wizard");
 		);
 		if (!result || slide.get_value(`${COMPANY}tax_id`) !== cnpj) return;
 
-		// Often the accountant's: shown next to the fields, for the user to decide.
-		const { phone_no, email, br_ibge_municipality_code, br_secondary_cnaes, ...values } = result.values;
+		const { br_ibge_municipality_code, br_secondary_cnaes, ...values } = result.values;
 		const lookup_data = { br_lookup_source: result.source, br_lookup_date: result.date };
 		wizard.found_tax_id = brazil_compliance.normalize_tax_id(cnpj);
 		const company = { company_name: result.name, company_abbr: get_abbr(result.name) };
@@ -139,6 +138,8 @@ frappe.provide("brazil_compliance.setup_wizard");
 				date_of_establishment: "",
 				br_state_registration: "",
 				br_main_cnae: "",
+				phone_no: "",
+				email: "",
 				...values,
 				br_secondary_cnaes: (br_secondary_cnaes || []).map((row) => row.cnae).join(";"),
 				...Object.fromEntries(
@@ -157,11 +158,6 @@ frappe.provide("brazil_compliance.setup_wizard");
 			${main ? `<p class="text-muted">${__("Main CNAE")}: ${frappe.utils.escape_html(main)}</p>` : ""}
 			${result.has_chart ? "" : `<p class="text-warning">${get_missing_chart_message()}</p>`}`
 		);
-		for (const [field, value] of Object.entries({ phone_no, email })) {
-			slide
-				.get_field(COMPANY + field)
-				.set_description(value ? __("In the CNPJ registration: {0}", [frappe.utils.escape_html(value)]) : "");
-		}
 	};
 
 	wizard.fill_address = async function (address) {
@@ -241,6 +237,12 @@ frappe.provide("brazil_compliance.setup_wizard");
 				options: "\nLucro Presumido\nLucro Real",
 				depends_on: `eval:(doc.${COMPANY}br_crt || '')[0] === '3'`,
 			},
+			{ fieldtype: "Section Break", hide_border: 1 },
+			{
+				fieldname: `${COMPANY}br_state_registration`,
+				label: __("State Registration"),
+				fieldtype: "Data",
+			},
 			{
 				fieldname: `${COMPANY}br_municipal_registration`,
 				label: __("Municipal Registration"),
@@ -249,41 +251,52 @@ frappe.provide("brazil_compliance.setup_wizard");
 			{ fieldname: `${COMPANY}phone_no`, label: __("Phone"), fieldtype: "Data" },
 			{ fieldtype: "Column Break" },
 			{
+				fieldname: `${COMPANY}br_taxpayer_indicator`,
+				// The label of the Company takes two lines here and would misalign the columns.
+				label: __("ICMS Taxpayer"),
+				fieldtype: "Select",
+				options: "\nContribuinte\nContribuinte isento\nNão contribuinte",
+			},
+			{
 				fieldname: `${COMPANY}date_of_establishment`,
 				label: __("Date of Establishment"),
 				fieldtype: "Date",
 			},
-			{
-				fieldname: `${COMPANY}br_state_registration`,
-				label: __("State Registration"),
-				fieldtype: "Data",
-			},
-			{
-				fieldname: `${COMPANY}br_taxpayer_indicator`,
-				label: __("Taxpayer Indicator"),
-				fieldtype: "Select",
-				options: "\nContribuinte\nContribuinte isento\nNão contribuinte",
-			},
 			{ fieldname: `${COMPANY}email`, label: __("Email"), fieldtype: "Data", options: "Email" },
-			{ fieldtype: "Section Break", hide_border: 1, label: __("What does the company do?") },
+			{
+				fieldname: "br_company_activities",
+				fieldtype: "Section Break",
+				hide_border: 1,
+				label: __("What does the company do?"),
+			},
 			{ fieldname: `${COMPANY}br_provides_services`, label: __("Provides Services"), fieldtype: "Check" },
-			{ fieldname: `${COMPANY}br_sells_goods`, label: __("Sells Goods"), fieldtype: "Check" },
-			{ fieldname: `${COMPANY}br_manufactures`, label: __("Manufactures"), fieldtype: "Check" },
 			{ fieldtype: "Column Break" },
+			{ fieldname: `${COMPANY}br_sells_goods`, label: __("Sells Goods"), fieldtype: "Check" },
+			{ fieldtype: "Column Break" },
+			{ fieldname: `${COMPANY}br_manufactures`, label: __("Manufactures"), fieldtype: "Check" },
+			{
+				// In the section, because one whose only field starts hidden stays hidden.
+				fieldname: "br_company_main_activity_section",
+				fieldtype: "Section Break",
+				hide_border: 1,
+				depends_on: `eval:(${Object.keys(ACTIVITIES)
+					.map((field) => `cint(doc.${COMPANY}${field})`)
+					.join(" + ")}) > 1`,
+			},
 			{
 				fieldname: `${COMPANY}br_main_activity`,
 				label: __("Main Activity"),
 				fieldtype: "Select",
 				options: ["", ...Object.values(ACTIVITIES)].join("\n"),
 				description: __("Its accounts are the default ones of a new company."),
-				depends_on: `eval:(${Object.keys(ACTIVITIES)
-					.map((field) => `cint(doc.${COMPANY}${field})`)
-					.join(" + ")}) > 1`,
 			},
 			...hidden(COMPANY, FOUND_FIELDS),
 		],
 		onload(slide) {
 			align_button(slide, "br_company_lookup");
+			// The heading is indented and the fields are not.
+			slide.$wrapper.find(".section-head").css({ "padding-left": 0, "padding-right": 0 });
+			slide.$wrapper.find(".checkbox .label-area").css("white-space", "nowrap");
 			slide.get_input("br_company_lookup").on("click", () => wizard.lookup_cnpj(slide));
 			const $tax_id = slide.get_input(`${COMPANY}tax_id`);
 			brazil_compliance.mask_tax_id_input($tax_id, () => brazil_compliance.mask_cnpj);
@@ -291,7 +304,6 @@ frappe.provide("brazil_compliance.setup_wizard");
 				const tax_id = brazil_compliance.normalize_tax_id($tax_id.val());
 				if (!wizard.found_tax_id || tax_id === wizard.found_tax_id) return;
 				slide.get_field("br_company_status").$wrapper.empty();
-				for (const field of ["phone_no", "email"]) slide.get_field(COMPANY + field).set_description("");
 				wizard.clear_found();
 			});
 		},
@@ -322,10 +334,13 @@ frappe.provide("brazil_compliance.setup_wizard");
 			{ fieldname: `${ADDRESS}address_line1`, label: __("Street"), fieldtype: "Data" },
 			{ fieldtype: "Section Break", hide_border: 1 },
 			{ fieldname: `${ADDRESS}br_address_number`, label: __("Number"), fieldtype: "Data" },
-			{ fieldname: `${ADDRESS}br_neighborhood`, label: __("Neighborhood"), fieldtype: "Data" },
 			{ fieldtype: "Column Break" },
 			{ fieldname: `${ADDRESS}address_line2`, label: __("Address Complement"), fieldtype: "Data" },
+			{ fieldtype: "Section Break", hide_border: 1 },
+			{ fieldname: `${ADDRESS}br_neighborhood`, label: __("Neighborhood"), fieldtype: "Data" },
+			{ fieldtype: "Section Break", hide_border: 1 },
 			{ fieldname: `${ADDRESS}city`, label: __("Municipality"), fieldtype: "Data" },
+			{ fieldtype: "Column Break" },
 			{
 				fieldname: `${ADDRESS}state`,
 				label: __("State"),

@@ -6,7 +6,7 @@ Uma empresa com **País** `Brasil` tem um formulário mais curto e já nasce com
 
 O assistente de configuração do ERPNext cria a primeira empresa. Com o país `Brasil`, ele tem duas etapas a mais, antes da etapa da empresa:
 
-1. **Sua empresa no Brasil:** digite o CNPJ e clique em **Buscar CNPJ**. Complete o **CRT**, a **Inscrição Municipal** e o que a busca não trouxe, e confira [o que a empresa faz](chart-of-accounts.md#atividades). O telefone e o e-mail do cadastro aparecem abaixo dos campos, porque costumam ser do contador.
+1. **Sua empresa no Brasil:** digite o CNPJ e clique em **Buscar CNPJ**. Complete o **CRT**, a **Inscrição Municipal** e o que a busca não trouxe, e confira [o que a empresa faz](chart-of-accounts.md#atividades). A busca preenche também o telefone e o e-mail do cadastro: confira-os, porque costumam ser do contador.
 1. **Endereço da empresa:** confira o endereço do CNPJ ou busque pelo CEP. Ele vira o [endereço principal](address.md).
 
 O nome e a abreviação da etapa seguinte já vêm preenchidos. Só a atividade da empresa é obrigatória: os outros dados das duas etapas podem ser cadastrados depois, na empresa. Na etapa seguinte, mantenha o **Plano de Contas** já escolhido.

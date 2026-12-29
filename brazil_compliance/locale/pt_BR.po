@@ -1865,8 +1865,8 @@ msgid "CEP"
 msgstr "CEP"
 
 #: brazil_compliance/public/js/setup_wizard.js
-msgid "In the CNPJ registration: {0}"
-msgstr "No cadastro do CNPJ: {0}"
+msgid "ICMS Taxpayer"
+msgstr "Contribuinte do ICMS"
 
 #: brazil_compliance/public/js/setup_wizard.js
 msgid "Company address"

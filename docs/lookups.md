@@ -42,7 +42,7 @@ Ao aplicar, **Origem da Consulta** (`br_lookup_source`) e **Data da Consulta** (
 | Telefone                    | `phone_no`, só na Company                                                          |
 | E-mail                      | `br_fiscal_email` em Customer e Supplier; `email` na Company                       |
 
-- O e-mail e o telefone nunca vêm marcados: no cadastro da Receita, costumam ser os do contador. O telefone também preenche o endereço criado; um número inválido é aceito com um aviso, veja [telefones](phone.md#numero-invalido).
+- O e-mail e o telefone nunca vêm marcados: no cadastro da Receita, costumam ser os do contador. Só o assistente de configuração os preenche direto, na primeira empresa. O telefone também preenche o endereço criado; um número inválido é aceito com um aviso, veja [telefones](phone.md#numero-invalido).
 - O nome comum (`customer_name`, `supplier_name`, `company_name`) de um cadastro existente não é alterado; num cadastro novo, ele é [sugerido](names.md#nome-comum).
 - CNAEs que não existem na [tabela](cnae.md) são ignorados. A janela não aplica uma seleção que deixe o mesmo CNAE como principal e secundário.
 - Na Company, o Simples Nacional e o MEI são só informação: a consulta não altera o CRT nem o [regime tributário](tax-regime.md).

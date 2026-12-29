@@ -59,7 +59,7 @@ class TestChartOfAccounts(IntegrationTestCase):
 		self.assertEqual(roots, {"Asset", "Liability", "Equity", "Income", "Expense"})
 		# Every company receives the accounts of the taxes.
 		keys = {row["key"]: row["activities"] for row in rows.values() if row["key"]}
-		self.assertEqual(keys, dict.fromkeys(ERPNEXT_KEYS, []))
+		self.assertEqual(keys, {key: [] for key in ERPNEXT_KEYS})
 		self.assertLessEqual({key for rates in TAX_TEMPLATES.values() for key in rates}, set(keys))
 
 	def test_activities_choose_the_accounts(self):
@@ -102,7 +102,8 @@ class TestChartOfAccounts(IntegrationTestCase):
 		company.br_sells_goods = 1
 		company.save()
 		self.assertEqual(
-			self.get_codes(company.name), {row["code"] for row in select_rows([SERVICES, TRADE])} - {"3.3.3.09"}
+			self.get_codes(company.name),
+			{row["code"] for row in select_rows([SERVICES, TRADE])} - {"3.3.3.09"},
 		)
 		self.assertEqual(company.reload().default_income_account, income)
 		self.assertEqual(company.br_main_activity, "Serviços")
@@ -171,6 +172,8 @@ class TestChartOfAccounts(IntegrationTestCase):
 		self.assertEqual(get_charts("Brazil", with_standard=True)[:2], [CHART, ERPNEXT_CHART])
 		self.assertNotIn(CHART, get_charts("Canada"))
 		roots = get_coa("Account", "Todas as Contas", is_root=True, chart=CHART)
-		self.assertEqual([row["value"] for row in roots][:3], ["1 - Ativo", "2 - Passivo", "2.3 - Patrimônio Líquido"])
+		self.assertEqual(
+			[row["value"] for row in roots][:3], ["1 - Ativo", "2 - Passivo", "2.3 - Patrimônio Líquido"]
+		)
 		self.assertIn("1.1 - Ativo Circulante", [row["value"] for row in get_coa("", "1 - Ativo")])
 		self.assertTrue(get_coa("", "All Accounts", chart=ERPNEXT_CHART))
