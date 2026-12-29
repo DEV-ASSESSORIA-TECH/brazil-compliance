@@ -152,10 +152,8 @@ frappe.provide("brazil_compliance.setup_wizard");
 		const { phone, country, ...address } = result.address;
 		if (Object.keys(address).length) await wizard.fill_address({ ...address, ...lookup_data });
 
-		const { br_main_cnae: main } = result.labels;
 		slide.get_field("br_company_status").$wrapper.html(
-			`${brazil_compliance.get_registration_status(result)}
-			${main ? `<p class="text-muted">${__("Main CNAE")}: ${frappe.utils.escape_html(main)}</p>` : ""}
+			`${brazil_compliance.get_status_pill(result)}
 			${result.has_chart ? "" : `<p class="text-warning">${get_missing_chart_message()}</p>`}`
 		);
 	};
