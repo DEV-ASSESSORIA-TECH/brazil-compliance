@@ -30,6 +30,7 @@ setup_wizard_complete = "brazil_compliance.setup.wizard.complete_company"
 # ERPNext only lists and shows the charts of accounts of its own folder.
 override_whitelisted_methods = {
 	"erpnext.accounts.doctype.account.chart_of_accounts.chart_of_accounts.get_charts_for_country": "brazil_compliance.setup.chart_of_accounts.get_charts_for_country",
+	"erpnext.accounts.doctype.chart_of_accounts_importer.chart_of_accounts_importer.import_coa": "brazil_compliance.setup.chart_of_accounts.import_coa",
 	"erpnext.accounts.utils.get_coa": "brazil_compliance.setup.chart_of_accounts.get_coa",
 }
 

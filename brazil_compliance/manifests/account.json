@@ -1,0 +1,20 @@
+{
+	"$schema": "https://raw.githubusercontent.com/DEV-ASSESSORIA-TECH/frappe-provisioning/v0.6.0/frappe_provisioning/schemas/manifest-v1.schema.json",
+	"policy": "managed",
+	"resources": [
+		{
+			"type": "custom_field",
+			"id": "account.br_chart_code",
+			"spec": {
+				"dt": "Account",
+				"fieldname": "br_chart_code",
+				"fieldtype": "Data",
+				"label": "Original Chart Code",
+				"insert_after": "account_number",
+				"hidden": 1,
+				"read_only": 1,
+				"no_copy": 1
+			}
+		}
+	]
+}

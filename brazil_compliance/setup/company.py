@@ -152,6 +152,8 @@ def set_defaults(doc, method=None):
 	if doc.get("country") != "Brazil":
 		return
 	if not doc.is_new():
+		if frappe.flags.importing_chart_of_accounts:
+			chart_of_accounts.set_party_accounts(doc)
 		chart_of_accounts.set_main_activity(doc)
 		return
 	doc.default_currency = doc.default_currency or CURRENCY
@@ -238,9 +240,10 @@ def delete(doctype: str, name: str) -> None:
 def create_tax_templates(company: str) -> None:
 	"""Create the templates whose accounts are in the chart of the company."""
 	cost_center = frappe.db.get_value("Company", company, "cost_center")
-	accounts = chart_of_accounts.get_key_accounts(company) or {
-		key: get_account(company, account_name) for key, account_name in ERPNEXT_KEYS.items()
-	}
+	if chart_of_accounts.has_chart(company):
+		accounts = chart_of_accounts.get_key_accounts(company)
+	else:
+		accounts = {key: get_account(company, account_name) for key, account_name in ERPNEXT_KEYS.items()}
 	for (doctype, title), rates in TAX_TEMPLATES.items():
 		if not all(accounts[key] for key in rates):
 			continue

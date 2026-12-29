@@ -1931,5 +1931,14 @@ msgstr "O plano de contas ainda não tem as contas de atividades rurais e associ
 msgid "{0} has another chart of accounts, so no account was created for its activities"
 msgstr "{0} tem outro plano de contas, então nenhuma conta foi criada para as atividades"
 
+msgid ""
+"The company already uses these numbers in other accounts, so these were created without one: {0}"
+msgstr ""
+"A empresa já usa estes números em outras contas, então estas foram criadas sem número: {0}"
+
+#. Label of a custom field in Account
+msgid "Original Chart Code"
+msgstr "Código Original no Plano"
+
 msgid "Accounts created: {0}"
 msgstr "Contas criadas: {0}"

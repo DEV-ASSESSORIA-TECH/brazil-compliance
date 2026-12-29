@@ -27,6 +27,8 @@ code,name,root_type,account_type,activities,key,company_field
 1.1.4.06,IBS a Recuperar,,Tax,,,
 1.1.4.07,IRPJ e CSLL a Recuperar,,Tax,,,
 1.1.4.08,Outros Tributos a Recuperar,,Tax,,,
+1.1.4.09,IBS e CBS Recolhidos por Terceiros a Compensar,,Tax,,,
+1.1.4.10,Simples Nacional a Compensar,,Tax,,,
 1.1.5,Estoques,,,,,
 1.1.5.01,Mercadorias para Revenda,,Stock,trade,,default_inventory_account
 1.1.5.02,Matérias-Primas e Insumos,,Stock,manufacturing,,default_inventory_account
@@ -94,11 +96,14 @@ code,name,root_type,account_type,activities,key,company_field
 2.1.4.09,IRPJ a Recolher,,Tax,,,
 2.1.4.10,CSLL a Recolher,,Tax,,,
 2.1.4.11,Outros Tributos a Recolher,,Tax,,,
+2.1.4.12,ICMS-ST a Recolher,,Tax,trade manufacturing,,
+2.1.4.13,ICMS DIFAL e Antecipação a Recolher,,Tax,,,
 2.1.5,Tributos Retidos de Terceiros,,,,,
 2.1.5.01,ISS Retido de Terceiros a Recolher,,Tax,,iss_withheld,
 2.1.5.02,IRRF Retido de Terceiros a Recolher,,Tax,,irrf_payable,br_irrf_payable_account
 2.1.5.03,"PIS, COFINS e CSLL Retidos de Terceiros a Recolher",,Tax,,social_contributions_payable,br_social_contributions_payable_account
 2.1.5.04,INSS Retido de Terceiros a Recolher,,Tax,,inss_payable,br_inss_payable_account
+2.1.5.05,IRRF sobre Lucros e Dividendos a Recolher,,Tax,,,
 2.1.6,Parcelamentos de Tributos,,,,,
 2.1.6.01,Parcelamentos de Tributos de Curto Prazo,,,,,
 2.1.7,Outras Obrigações,,,,,
@@ -113,6 +118,7 @@ code,name,root_type,account_type,activities,key,company_field
 2.2.1.02,Empréstimos e Financiamentos de Longo Prazo,,,,,
 2.2.1.03,Parcelamentos de Tributos de Longo Prazo,,,,,
 2.2.1.04,Empréstimos de Sócios e Partes Relacionadas,,,,,
+2.2.1.05,Provisões para Contingências de Longo Prazo,,,,,
 2.3,Patrimônio Líquido,Equity,,,,
 2.3.1,Capital Social,,,,,
 2.3.1.01,Capital Social Subscrito,,Equity,,,
@@ -135,7 +141,6 @@ code,name,root_type,account_type,activities,key,company_field
 3.1.2.01,(-) Simples Nacional,,Tax,,,
 3.1.2.02,(-) ISS sobre Serviços,,Tax,,iss_expense,br_iss_expense_account
 3.1.2.03,(-) ICMS sobre Vendas,,Tax,,,
-3.1.2.04,(-) IPI sobre Vendas,,Tax,manufacturing,,
 3.1.2.05,(-) PIS sobre Faturamento,,Tax,,,
 3.1.2.06,(-) COFINS sobre Faturamento,,Tax,,,
 3.1.2.07,(-) Devoluções e Cancelamentos,,,,,
@@ -198,6 +203,7 @@ code,name,root_type,account_type,activities,key,company_field
 3.3.5,Outros Resultados Operacionais,,,,,
 3.3.5.01,Resultado na Baixa de Imobilizado,,,,,disposal_account
 3.3.5.02,Arredondamentos,,Round Off,,,round_off_account
+3.3.5.03,Perda com Tributos a Recuperar,,,,,
 3.4,Despesas Financeiras,Expense,,,,
 3.4.1,Encargos Financeiros,,,,,
 3.4.1.01,Juros Pagos,,,,,

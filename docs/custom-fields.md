@@ -2,7 +2,7 @@
 
 Campos que o app acrescenta aos DocTypes do ERPNext, para consulta em integrações, relatórios e importação de dados. CPF, CNPJ e CEP usam os campos nativos `tax_id` e `pincode`.
 
-[Company](#company) · [Customer](#customer) · [Supplier](#supplier) · [Address](#address) · [Item](#item) · [Sales Invoice](#sales-invoice) · [Sales Invoice Item](#sales-invoice-item) · [Purchase Invoice](#purchase-invoice) · [Purchase Invoice Item](#purchase-invoice-item)
+[Company](#company) · [Customer](#customer) · [Supplier](#supplier) · [Address](#address) · [Item](#item) · [Sales Invoice](#sales-invoice) · [Sales Invoice Item](#sales-invoice-item) · [Purchase Invoice](#purchase-invoice) · [Purchase Invoice Item](#purchase-invoice-item) · [Account](#account)
 
 Valem para todos os cadastros que os têm:
 
@@ -213,6 +213,14 @@ A seção Retenções Federais tem os mesmos campos da [Sales Invoice](#sales-in
 | `br_simples_annex`        | Data  | Anexo do Simples Nacional | após `item_tax_template`; vem do Item; só leitura   |
 | `br_withholding_type`     | Data  | Tipo de Retenção Federal  | após `br_simples_annex`; vem do Item; só leitura    |
 | `br_has_inss_withholding` | Check | Retenção de INSS          | após `br_withholding_type`; vem do Item; só leitura |
+
+## Account
+
+| Campo | Tipo | Rótulo | Posição |
+| --- | --- | --- | --- |
+| `br_chart_code` | Data | Código Original no Plano | após `account_number`; oculto |
+
+Identifica a conta no [plano de contas](chart-of-accounts.md) do app, mesmo que o número e o nome mudem.
 
 ## Alterações pela interface
 

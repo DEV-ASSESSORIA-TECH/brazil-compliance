@@ -1,4 +1,9 @@
+import csv
+import io
+from pathlib import Path
+
 import frappe
+from erpnext.accounts.doctype.account.account import update_account_number
 from frappe.tests import IntegrationTestCase
 
 from brazil_compliance.core.activities import MANUFACTURING, SERVICES, TRADE
@@ -15,6 +20,17 @@ from brazil_compliance.setup.company import ERPNEXT_CHART, ERPNEXT_KEYS, TAX_TEM
 from brazil_compliance.tests.test_company_setup import ensure_warehouse_type, new_company
 
 GET_CHARTS = "erpnext.accounts.doctype.account.chart_of_accounts.chart_of_accounts.get_charts_for_country"
+IMPORT_COA = "erpnext.accounts.doctype.chart_of_accounts_importer.chart_of_accounts_importer.import_coa"
+IMPORT_COLUMNS = (
+	"Account Name",
+	"Parent Account",
+	"Account Number",
+	"Parent Account Number",
+	"Is Group",
+	"Account Type",
+	"Root Type",
+	"Account Currency",
+)
 
 
 def get_fields(*activities):
@@ -117,6 +133,125 @@ class TestChartOfAccounts(IntegrationTestCase):
 		company.save()
 		company.reload()
 		self.assertEqual((company.default_cash_account, company.default_income_account), (cash, income))
+
+	def test_accountant_changes_the_chart(self):
+		company = new_company("Brazil Chart Changed", "BCG", is_group=1, **get_fields(SERVICES)).insert()
+		account = lambda code: get_account(company.name, code)  # noqa: E731
+		renumbered = {"1.1.3.05": "1.1.3.99", "3.1": "4", "3.1.1": "4.1"}
+		for code, number in renumbered.items():
+			name = frappe.db.get_value("Account", account(code), "account_name")
+			update_account_number(account(code), f"{name} X", number)
+
+		def add(name, number, parent, **values):
+			return (
+				frappe.get_doc(
+					{
+						"doctype": "Account",
+						"company": company.name,
+						"account_name": name,
+						"account_number": number,
+						"parent_account": account(parent),
+						**values,
+					}
+				)
+				.insert()
+				.name
+			)
+
+		# Numbers of the chart taken by other accounts, and one of its accounts with another number.
+		licenses = add("Receita de Licenças", "3.1.1.02", "3.1.1")
+		add("Outros Custos", "3.2.2", "3.2")
+		goods = add("Mercadorias para Revenda", "1.1.5.20", "1.1.5", account_type="Stock")
+
+		company.reload()
+		company.br_sells_goods = 1
+		company.save()
+		sales = account("3.1.1.02")
+		self.assertNotEqual(sales, licenses)
+		self.assertEqual(
+			frappe.db.get_value("Account", sales, ["account_name", "account_number", "parent_account"]),
+			("Receita de Revenda de Mercadorias", None, account("3.1.1")),
+		)
+		self.assertIn("3.1.1.02 - Receita de Revenda", frappe.as_json(frappe.get_message_log()))
+		self.assertEqual(account("1.1.5.01"), goods)
+		self.assertTrue(frappe.db.get_value("Account", account("3.2.2"), "is_group"))
+		codes = frappe.get_all(
+			"Account", {"company": company.name, "br_chart_code": ["is", "set"]}, pluck="br_chart_code"
+		)
+		self.assertCountEqual(codes, [row["code"] for row in select_rows([SERVICES, TRADE])])
+
+		# The subsidiary copies the chart as it is now.
+		branch = new_company("Brazil Chart Changed 2", "BCH", parent_company=company.name).insert().reload()
+		self.assert_defaults(branch, [SERVICES, TRADE])
+		templates = {"company": branch.name}
+		self.assertEqual(
+			frappe.db.count("Sales Taxes and Charges Template", templates),
+			sum(doctype == "Sales Taxes and Charges Template" for doctype, _title in TAX_TEMPLATES),
+		)
+		# ERPNext copies to it an account that the parent company receives later.
+		company.reload()
+		company.br_manufactures = 1
+		company.save()
+		self.assertTrue(get_account(branch.name, "3.1.1.03"))
+
+	def test_disabled_account_is_not_a_default(self):
+		company = new_company("Brazil Chart Disabled", "BCI", **get_fields(SERVICES)).insert().reload()
+		frappe.db.set_value("Account", get_account(company.name, "3.3.1.05"), "disabled", 1)
+		company.update({"write_off_account": None, "br_sells_goods": 1})
+		company.save()
+		self.assertFalse(company.reload().write_off_account)
+
+	def test_forgotten_existing_company(self):
+		other = new_company("Brazil Chart Source", "BCSR", **get_fields(MANUFACTURING)).insert()
+		company = new_company(
+			"Brazil Chart New",
+			"BCN",
+			create_chart_of_accounts_based_on="Standard Template",
+			chart_of_accounts=CHART,
+			existing_company=other.name,
+			br_main_cnae="6204000",
+		).insert()
+		self.assertEqual(company.br_main_activity, "Serviços")
+		self.assertFalse(company.br_manufactures)
+
+	def test_import_of_a_chart_from_a_file(self):
+		company = new_company("Brazil Chart Import", "BCIM", **get_fields(SERVICES)).insert()
+		rows = select_rows([SERVICES])
+		names = {row["code"]: row["name"] for row in rows}
+		content = io.StringIO()
+		writer = csv.writer(content)
+		writer.writerow(IMPORT_COLUMNS)
+		for row in rows:
+			parent = row["parent"] or ""
+			writer.writerow(
+				(
+					row["name"],
+					names.get(parent, ""),
+					row["code"],
+					parent,
+					int(row["is_group"]),
+					row["account_type"],
+					row["inherited_root_type"],
+					"BRL",
+				)
+			)
+		file = frappe.get_doc(
+			{
+				"doctype": "File",
+				"file_name": "br_chart_import.csv",
+				"content": content.getvalue(),
+				"is_private": 1,
+			}
+		).insert()
+		self.addCleanup(Path(file.get_full_path()).unlink, missing_ok=True)
+
+		frappe.get_attr(frappe.override_whitelisted_method(IMPORT_COA))(file.file_url, company.name)
+		company.reload()
+		numbers = [
+			frappe.db.get_value("Account", company.get(field), "account_number")
+			for field in ("default_receivable_account", "default_payable_account")
+		]
+		self.assertEqual(numbers, ["1.1.2.01", "2.1.2.01"])
 
 	def test_item_groups_and_warehouses(self):
 		company = new_company(
