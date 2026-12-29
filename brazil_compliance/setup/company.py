@@ -7,6 +7,8 @@ defaults are chosen here by name, after ERPNext finishes. Existing companies are
 """
 
 import frappe
+from erpnext.accounts.doctype.account.account import get_account_autoname
+from frappe.model.rename_doc import rename_doc
 from frappe.utils import getdate
 
 CURRENCY = "BRL"
@@ -21,6 +23,10 @@ DEFAULT_ACCOUNTS = {
 	"default_income_account": "Receita da Prestação de Serviços – Mercado Interno",  # noqa: RUF001
 	"service_expense_account": "Custo dos Serviços Prestados em Geral",
 	"round_off_account": "Arredondamentos",
+	# ERPNext would choose the accounts of the rural activity, the only ones with these types in the chart.
+	"stock_adjustment_account": "AJUSTES DE ESTOQUES DECORRENTES DE ARBITRAMENTO 1",
+	"depreciation_expense_account": "Encargos de Depreciação e Amortização 2",
+	"stock_received_but_not_billed": "Mercadorias Recebidas e Não Faturadas",
 	"br_iss_expense_account": "(-) ISS 1",
 	"br_iss_payable_account": "ISS a Recolher",
 	"br_cbs_payable_account": "CBS a Recolher",
@@ -35,7 +41,14 @@ DEFAULT_ACCOUNTS = {
 	"br_inss_payable_account": "INSS Retido de Terceiros a Recolher",
 }
 # Type the chart leaves empty or, for the cash account, sets as Bank.
-ACCOUNT_TYPES = {"Caixa": "Cash", "(-) ISS 1": "Tax"}
+ACCOUNT_TYPES = {
+	"Caixa": "Cash",
+	"(-) ISS 1": "Tax",
+	"AJUSTES DE ESTOQUES DECORRENTES DE ARBITRAMENTO 1": "Stock Adjustment",
+	"Encargos de Depreciação e Amortização 2": "Depreciation",
+}
+# The chart has this account in Spanish, copied from the Mexican one, with a space before the name.
+RENAMED_ACCOUNTS = {" Gastos incluidos en la valoración": "Mercadorias Recebidas e Não Faturadas"}
 # Accounts that tell a copy of the Brazilian chart from other charts.
 CHART_ACCOUNTS = ("(-) Outras Despesas Financeiras 1", "Tributos Municipais a Recolher")
 # Account missing from the chart: account in the same group, type. Not created without the former.
@@ -148,6 +161,10 @@ def set_default_accounts(doc) -> None:
 	if not all(get_account(doc.name, account_name) for account_name in CHART_ACCOUNTS):
 		return
 
+	# A subsidiary keeps the names of its parent company, which the consolidated reports compare.
+	if not doc.parent_company:
+		for account_name, new_name in RENAMED_ACCOUNTS.items():
+			rename_account(doc.name, account_name, new_name)
 	for account_name, (sibling, account_type) in NEW_ACCOUNTS.items():
 		if get_account(doc.name, sibling) and not get_account(doc.name, account_name):
 			create_account(doc.name, account_name, sibling, account_type)
@@ -242,6 +259,25 @@ def create_account(company: str, account_name: str, sibling: str, account_type: 
 	)
 	account.flags.ignore_permissions = True
 	account.insert()
+
+
+def rename_account(company: str, account_name: str, new_name: str) -> None:
+	account = get_account(company, account_name)
+	if not account or get_account(company, new_name):
+		return
+	number = frappe.db.get_value("Account", account, "account_number")
+	new_id = get_account_autoname(number, new_name, company)
+	# A group or a disabled account may have the name.
+	if frappe.db.exists("Account", new_id):
+		return
+	frappe.db.set_value("Account", account, "account_name", new_name)
+	rename_doc(
+		"Account",
+		account,
+		new_id,
+		ignore_permissions=True,
+		show_alert=False,
+	)
 
 
 def get_holiday_list() -> str:

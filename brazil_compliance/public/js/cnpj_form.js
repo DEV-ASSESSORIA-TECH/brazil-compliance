@@ -7,6 +7,7 @@ for (const doctype of ["Company", "Customer", "Supplier"]) {
 			brazil_compliance.toggle_cnpj_lookup(frm);
 			brazil_compliance.show_secondary_cnaes(frm);
 			brazil_compliance.add_address_edit_buttons(frm);
+			if (frm.doctype === "Company") brazil_compliance.show_address_columns(frm);
 		},
 		country: brazil_compliance.toggle_cnpj_lookup,
 		br_secondary_cnaes: brazil_compliance.show_secondary_cnaes,

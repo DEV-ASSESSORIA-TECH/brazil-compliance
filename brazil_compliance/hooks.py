@@ -23,6 +23,10 @@ after_app_uninstall = "brazil_compliance.setup.menu.sync_menu_after_uninstall"
 # Search of the municipalities in every link field: the exact name comes first.
 standard_queries = {"BR Municipality": "brazil_compliance.tables.municipalities.search_municipalities"}
 
+# Steps of the setup wizard for a first company in Brazil, and what they fill in after ERPNext creates it.
+setup_wizard_requires = "/assets/brazil_compliance/js/setup_wizard.js"
+setup_wizard_complete = "brazil_compliance.setup.wizard.complete_company"
+
 provisioning_manifests = ["manifests"]
 
 # DocTypes the manifests may create with the `document` resource type.
@@ -56,6 +60,7 @@ doctype_js = {
 
 doc_events = {
 	"Company": {
+		"onload": "brazil_compliance.setup.site_defaults.set_address_columns",
 		"before_validate": [
 			"brazil_compliance.setup.company.set_defaults",
 			"brazil_compliance.validators.phone.validate_phones",

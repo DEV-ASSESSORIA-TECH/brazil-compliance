@@ -14,6 +14,9 @@ from brazil_compliance.setup.company import (
 	set_defaults,
 )
 
+# The chart has them in the group of results, and the form of the Company only accepts expense accounts when
+# they change. The accounts that ERPNext would choose are in the same situation.
+RESULT_ACCOUNTS = {"stock_adjustment_account", "depreciation_expense_account"}
 # Account created for the taxes: root type, type, group.
 LIABILITIES = ("Liability", "Tax", "OBRIGAÇÕES DE CURTO PRAZO")
 CREDITS = ("Asset", "Tax", "CRÉDITOS")
@@ -41,13 +44,17 @@ def new_company(name: str, abbr: str, **values):
 	)
 
 
+def ensure_warehouse_type():
+	"""ERPNext creates it in the setup wizard and needs it to create the warehouses of a company."""
+	if not frappe.db.exists("Warehouse Type", "Transit"):
+		frappe.get_doc({"doctype": "Warehouse Type", "name": "Transit"}).insert()
+
+
 class TestCompanySetup(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
-		# ERPNext creates it in the setup wizard and needs it to create the warehouses.
-		if not frappe.db.exists("Warehouse Type", "Transit"):
-			frappe.get_doc({"doctype": "Warehouse Type", "name": "Transit"}).insert()
+		ensure_warehouse_type()
 
 	def assert_brazilian_accounts(self, company, missing=()):
 		for field, account_name in DEFAULT_ACCOUNTS.items():
@@ -70,8 +77,20 @@ class TestCompanySetup(IntegrationTestCase):
 		self.assertEqual(company.default_holiday_list, get_holiday_list())
 		self.assertEqual(frappe.db.get_value("Account", company.default_cash_account, "account_type"), "Cash")
 
-		# The native validations accept the accounts chosen.
-		for field in DEFAULT_ACCOUNTS:
+		# Of the general activity, and not of the rural one, as ERPNext would choose.
+		for field, group in {
+			"stock_adjustment_account": "CUSTO DOS BENS E SERVIÇOS VENDIDOS 1",
+			"depreciation_expense_account": "DESPESAS OPERACIONAIS DAS ATIVIDADES EM GERAL",
+			"stock_received_but_not_billed": "OBRIGAÇÕES DE CURTO PRAZO",
+		}.items():
+			parent = frappe.db.get_value("Account", company.get(field), "parent_account")
+			self.assertEqual(frappe.db.get_value("Account", parent, "account_name"), group)
+		self.assertFalse(
+			frappe.db.exists("Account", {"company": company.name, "account_name": ["like", "%valoración"]})
+		)
+
+		# The native validations accept the accounts chosen, except those of `RESULT_ACCOUNTS`.
+		for field in DEFAULT_ACCOUNTS.keys() - RESULT_ACCOUNTS:
 			account = company.get(field)
 			company.set(field, None)
 			company.save()

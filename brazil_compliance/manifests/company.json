@@ -617,6 +617,26 @@
 			}
 		},
 		{
+			"type": "custom_field",
+			"id": "company.br_round_off_column",
+			"spec": {
+				"dt": "Company",
+				"fieldname": "br_round_off_column",
+				"fieldtype": "Column Break",
+				"insert_after": "round_off_cost_center"
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "company.br_accounts_closing_column",
+			"spec": {
+				"dt": "Company",
+				"fieldname": "br_accounts_closing_column",
+				"fieldtype": "Column Break",
+				"insert_after": "role_allowed_for_frozen_entries"
+			}
+		},
+		{
 			"type": "document",
 			"policy": "default",
 			"id": "company.field_order",
@@ -660,7 +680,9 @@
 				"company.br_withholding_accounts_column",
 				"company.br_irrf_payable_account",
 				"company.br_social_contributions_payable_account",
-				"company.br_inss_payable_account"
+				"company.br_inss_payable_account",
+				"company.br_round_off_column",
+				"company.br_accounts_closing_column"
 			],
 			"spec": {
 				"doctype": "Property Setter",
@@ -673,7 +695,7 @@
 				},
 				"fields": {
 					"property_type": "Data",
-					"value": "[\"details\", \"tax_id\", \"br_lookup_cnpj\", \"br_lookup_source\", \"br_lookup_date\", \"company_name\", \"abbr\", \"cb0\", \"br_legal_name\", \"br_trade_name\", \"country\", \"default_currency\", \"br_general_section\", \"date_of_establishment\", \"is_group\", \"parent_company\", \"br_general_column\", \"default_holiday_list\", \"default_letter_head\", \"domain\", \"reporting_currency\", \"br_fiscal_section\", \"br_ibge_municipality_code\", \"br_state_registration\", \"br_fiscal_column\", \"br_taxpayer_indicator\", \"br_municipal_registration\", \"br_taxation_section\", \"br_crt\", \"br_tax_regime\", \"br_taxation_column\", \"br_special_tax_regime\", \"br_ibs_cbs_regular_regime\", \"br_activities_section\", \"br_main_cnae\", \"br_activities_column\", \"br_secondary_cnaes\", \"company_info\", \"company_logo\", \"address_html\", \"br_contact_section\", \"phone_no\", \"email\", \"date_of_incorporation\", \"column_break1\", \"website\", \"fax\", \"date_of_commencement\", \"company_description\", \"registration_info\", \"registration_details\", \"lft\", \"rgt\", \"old_parent\", \"accounts_tab\", \"section_break_28\", \"create_chart_of_accounts_based_on\", \"existing_company\", \"column_break_26\", \"chart_of_accounts\", \"default_settings\", \"default_bank_account\", \"default_cash_account\", \"default_receivable_account\", \"default_payable_account\", \"write_off_account\", \"unrealized_profit_loss_account\", \"column_break0\", \"allow_account_creation_against_child_company\", \"default_expense_account\", \"default_income_account\", \"default_discount_account\", \"payment_terms\", \"cost_center\", \"default_finance_book\", \"br_iss_accounts_section\", \"br_iss_expense_account\", \"br_iss_accounts_column\", \"br_iss_payable_account\", \"br_cbs_payable_account\", \"br_ibs_payable_account\", \"br_withholding_accounts_section\", \"br_irrf_recoverable_account\", \"br_pis_recoverable_account\", \"br_cofins_recoverable_account\", \"br_csll_recoverable_account\", \"br_inss_recoverable_account\", \"br_withholding_accounts_column\", \"br_irrf_payable_account\", \"br_social_contributions_payable_account\", \"br_inss_payable_account\", \"exchange_gain__loss_section\", \"exchange_gain_loss_account\", \"column_break_sttp\", \"unrealized_exchange_gain_loss_account\", \"round_off_section\", \"round_off_account\", \"round_off_cost_center\", \"column_break_jqfo\", \"round_off_for_opening\", \"deferred_accounting_section\", \"default_deferred_revenue_account\", \"column_break_dcdl\", \"default_deferred_expense_account\", \"advance_payments_section\", \"book_advance_payments_in_separate_party_account\", \"reconcile_on_advance_payment_date\", \"reconciliation_takes_effect_on\", \"column_break_fwcf\", \"default_advance_received_account\", \"default_advance_paid_account\", \"exchange_rate_revaluation_settings_section\", \"auto_exchange_rate_revaluation\", \"auto_err_frequency\", \"submit_err_jv\", \"budget_detail\", \"exception_budget_approver_role\", \"fixed_asset_defaults\", \"accumulated_depreciation_account\", \"depreciation_expense_account\", \"series_for_depreciation_entry\", \"column_break_40\", \"disposal_account\", \"depreciation_cost_center\", \"capital_work_in_progress_account\", \"asset_received_but_not_billed\", \"accounts_closing_tab\", \"accounts_closing_section\", \"accounts_frozen_till_date\", \"column_break_tawz\", \"role_allowed_for_frozen_entries\", \"buying_and_selling_tab\", \"sales_settings\", \"default_buying_terms\", \"sales_monthly_history\", \"monthly_sales_target\", \"total_monthly_sales\", \"column_break_goals\", \"default_selling_terms\", \"default_sales_contact\", \"credit_limit\", \"transactions_annual_history\", \"purchase_expense_section\", \"purchase_expense_account\", \"service_expense_account\", \"column_break_ereg\", \"purchase_expense_contra_account\", \"stock_expense_section\", \"expenses_added_to_stock_account\", \"column_break_gthb\", \"expenses_added_to_stock_contra_account\", \"stock_tab\", \"auto_accounting_for_stock_settings\", \"enable_perpetual_inventory\", \"enable_item_wise_inventory_account\", \"enable_provisional_accounting_for_non_stock_items\", \"default_inventory_account\", \"valuation_method\", \"column_break_32\", \"stock_adjustment_account\", \"default_purchase_price_variance_account\", \"default_manufacturing_variance_account\", \"stock_received_but_not_billed\", \"default_provisional_account\", \"manufacturing_section\", \"default_operating_cost_account\", \"warehouse_defaults_section\", \"default_warehouse\", \"sample_retention_warehouse\", \"default_in_transit_warehouse\", \"column_break_ware\", \"default_warehouse_for_sales_return\", \"default_wip_warehouse\", \"default_fg_warehouse\", \"default_scrap_warehouse\", \"dashboard_tab\"]"
+					"value": "[\"details\", \"tax_id\", \"br_lookup_cnpj\", \"br_lookup_source\", \"br_lookup_date\", \"company_name\", \"abbr\", \"cb0\", \"br_legal_name\", \"br_trade_name\", \"country\", \"default_currency\", \"br_general_section\", \"date_of_establishment\", \"is_group\", \"parent_company\", \"br_general_column\", \"default_holiday_list\", \"default_letter_head\", \"domain\", \"reporting_currency\", \"br_fiscal_section\", \"br_ibge_municipality_code\", \"br_state_registration\", \"br_fiscal_column\", \"br_taxpayer_indicator\", \"br_municipal_registration\", \"br_taxation_section\", \"br_crt\", \"br_tax_regime\", \"br_taxation_column\", \"br_special_tax_regime\", \"br_ibs_cbs_regular_regime\", \"br_activities_section\", \"br_main_cnae\", \"br_activities_column\", \"br_secondary_cnaes\", \"company_info\", \"company_logo\", \"address_html\", \"br_contact_section\", \"phone_no\", \"email\", \"date_of_incorporation\", \"column_break1\", \"website\", \"fax\", \"date_of_commencement\", \"company_description\", \"registration_info\", \"registration_details\", \"lft\", \"rgt\", \"old_parent\", \"accounts_tab\", \"section_break_28\", \"create_chart_of_accounts_based_on\", \"existing_company\", \"column_break_26\", \"chart_of_accounts\", \"default_settings\", \"default_bank_account\", \"default_cash_account\", \"default_receivable_account\", \"default_payable_account\", \"write_off_account\", \"unrealized_profit_loss_account\", \"column_break0\", \"allow_account_creation_against_child_company\", \"default_expense_account\", \"default_income_account\", \"default_discount_account\", \"payment_terms\", \"cost_center\", \"default_finance_book\", \"br_iss_accounts_section\", \"br_cbs_payable_account\", \"br_iss_expense_account\", \"br_iss_accounts_column\", \"br_ibs_payable_account\", \"br_iss_payable_account\", \"br_withholding_accounts_section\", \"br_irrf_recoverable_account\", \"br_inss_recoverable_account\", \"br_pis_recoverable_account\", \"br_cofins_recoverable_account\", \"br_withholding_accounts_column\", \"br_irrf_payable_account\", \"br_inss_payable_account\", \"br_social_contributions_payable_account\", \"br_csll_recoverable_account\", \"round_off_section\", \"round_off_account\", \"column_break_jqfo\", \"round_off_cost_center\", \"br_round_off_column\", \"round_off_for_opening\", \"exchange_gain__loss_section\", \"exchange_gain_loss_account\", \"auto_exchange_rate_revaluation\", \"submit_err_jv\", \"column_break_sttp\", \"unrealized_exchange_gain_loss_account\", \"auto_err_frequency\", \"deferred_accounting_section\", \"default_deferred_revenue_account\", \"column_break_dcdl\", \"default_deferred_expense_account\", \"advance_payments_section\", \"book_advance_payments_in_separate_party_account\", \"reconcile_on_advance_payment_date\", \"default_advance_received_account\", \"column_break_fwcf\", \"reconciliation_takes_effect_on\", \"default_advance_paid_account\", \"fixed_asset_defaults\", \"accumulated_depreciation_account\", \"depreciation_expense_account\", \"capital_work_in_progress_account\", \"series_for_depreciation_entry\", \"column_break_40\", \"disposal_account\", \"depreciation_cost_center\", \"asset_received_but_not_billed\", \"exchange_rate_revaluation_settings_section\", \"budget_detail\", \"accounts_closing_tab\", \"accounts_closing_section\", \"accounts_frozen_till_date\", \"column_break_tawz\", \"role_allowed_for_frozen_entries\", \"br_accounts_closing_column\", \"exception_budget_approver_role\", \"buying_and_selling_tab\", \"sales_settings\", \"default_buying_terms\", \"sales_monthly_history\", \"monthly_sales_target\", \"total_monthly_sales\", \"column_break_goals\", \"default_selling_terms\", \"default_sales_contact\", \"credit_limit\", \"transactions_annual_history\", \"purchase_expense_section\", \"purchase_expense_account\", \"service_expense_account\", \"column_break_ereg\", \"purchase_expense_contra_account\", \"stock_expense_section\", \"expenses_added_to_stock_account\", \"column_break_gthb\", \"expenses_added_to_stock_contra_account\", \"stock_tab\", \"auto_accounting_for_stock_settings\", \"enable_perpetual_inventory\", \"enable_item_wise_inventory_account\", \"enable_provisional_accounting_for_non_stock_items\", \"default_inventory_account\", \"valuation_method\", \"column_break_32\", \"stock_adjustment_account\", \"default_purchase_price_variance_account\", \"default_manufacturing_variance_account\", \"stock_received_but_not_billed\", \"default_provisional_account\", \"manufacturing_section\", \"default_operating_cost_account\", \"warehouse_defaults_section\", \"default_warehouse\", \"sample_retention_warehouse\", \"default_in_transit_warehouse\", \"column_break_ware\", \"default_warehouse_for_sales_return\", \"default_wip_warehouse\", \"default_fg_warehouse\", \"default_scrap_warehouse\", \"dashboard_tab\"]"
 				}
 			}
 		},
@@ -829,6 +851,105 @@
 				"field_name": "fax",
 				"property": "depends_on",
 				"value": "eval:doc.country != 'Brazil' || doc.fax"
+			}
+		},
+		{
+			"type": "property_setter",
+			"policy": "default",
+			"id": "company.exchange_gain__loss_section.label",
+			"spec": {
+				"doc_type": "Company",
+				"field_name": "exchange_gain__loss_section",
+				"property": "label",
+				"value": "Foreign Exchange"
+			}
+		},
+		{
+			"type": "property_setter",
+			"policy": "default",
+			"id": "company.exchange_gain__loss_section.collapsible",
+			"spec": {
+				"doc_type": "Company",
+				"field_name": "exchange_gain__loss_section",
+				"property": "collapsible",
+				"value": 1
+			}
+		},
+		{
+			"type": "property_setter",
+			"policy": "default",
+			"id": "company.exchange_gain__loss_section.collapsible_depends_on",
+			"spec": {
+				"doc_type": "Company",
+				"field_name": "exchange_gain__loss_section",
+				"property": "collapsible_depends_on",
+				"value": "eval:doc.exchange_gain_loss_account || doc.unrealized_exchange_gain_loss_account || doc.auto_exchange_rate_revaluation"
+			}
+		},
+		{
+			"type": "property_setter",
+			"policy": "default",
+			"id": "company.deferred_accounting_section.collapsible",
+			"spec": {
+				"doc_type": "Company",
+				"field_name": "deferred_accounting_section",
+				"property": "collapsible",
+				"value": 1
+			}
+		},
+		{
+			"type": "property_setter",
+			"policy": "default",
+			"id": "company.deferred_accounting_section.collapsible_depends_on",
+			"spec": {
+				"doc_type": "Company",
+				"field_name": "deferred_accounting_section",
+				"property": "collapsible_depends_on",
+				"value": "eval:doc.default_deferred_revenue_account || doc.default_deferred_expense_account"
+			}
+		},
+		{
+			"type": "property_setter",
+			"policy": "default",
+			"id": "company.advance_payments_section.collapsible",
+			"spec": {
+				"doc_type": "Company",
+				"field_name": "advance_payments_section",
+				"property": "collapsible",
+				"value": 1
+			}
+		},
+		{
+			"type": "property_setter",
+			"policy": "default",
+			"id": "company.advance_payments_section.collapsible_depends_on",
+			"spec": {
+				"doc_type": "Company",
+				"field_name": "advance_payments_section",
+				"property": "collapsible_depends_on",
+				"value": "eval:doc.book_advance_payments_in_separate_party_account"
+			}
+		},
+		{
+			"type": "property_setter",
+			"policy": "default",
+			"id": "company.fixed_asset_defaults.collapsible",
+			"spec": {
+				"doc_type": "Company",
+				"field_name": "fixed_asset_defaults",
+				"property": "collapsible",
+				"value": 1
+			}
+		},
+		{
+			"type": "property_setter",
+			"policy": "default",
+			"id": "company.fixed_asset_defaults.collapsible_depends_on",
+			"spec": {
+				"doc_type": "Company",
+				"field_name": "fixed_asset_defaults",
+				"property": "collapsible_depends_on",
+				"value": "eval:doc.accumulated_depreciation_account || doc.disposal_account || doc.capital_work_in_progress_account || doc.asset_received_but_not_billed"
 			}
 		}
 	]

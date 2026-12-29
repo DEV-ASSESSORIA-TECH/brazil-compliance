@@ -46,8 +46,7 @@ def set_smallest_currency_fraction() -> None:
 def replace_native_address_template() -> None:
 	"""Use this app's template when Brazil still has the generic one, which the setup wizard creates
 	and the manifest, with the `default` policy, keeps."""
-	with open(frappe.get_app_path("brazil_compliance", "manifests", "address_template.json")) as file:
-		spec = json.load(file)["resources"][0]["spec"]
+	spec = get_address_template_spec()
 	name = spec["identity"]["name"]
 	if not frappe.db.exists("Address Template", name):
 		return
@@ -55,3 +54,16 @@ def replace_native_address_template() -> None:
 	if (template.template or "").strip() == get_default_address_template().strip():
 		template.template = spec["fields"]["template"]
 		template.save(ignore_permissions=True)
+
+
+def get_address_template_spec() -> dict:
+	with open(frappe.get_app_path("brazil_compliance", "manifests", "address_template.json")) as file:
+		return json.load(file)["resources"][0]["spec"]
+
+
+def set_address_columns(doc, method=None):
+	"""`onload` hook for Company: its form shows the addresses in columns only while the site keeps the
+	template of this app, because the columns would hide what a customized one adds."""
+	spec = get_address_template_spec()
+	template = frappe.db.get_value("Address Template", spec["identity"]["name"], "template")
+	doc.set_onload("br_address_columns", (template or "").strip() == spec["fields"]["template"].strip())

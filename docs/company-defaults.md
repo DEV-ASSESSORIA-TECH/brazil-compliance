@@ -8,21 +8,28 @@ Uma empresa criada com base em outra, ou com empresa controladora, copia o plano
 
 ## Contas padrão
 
-| Campo                         | Conta                                                                   |
-| ----------------------------- | ----------------------------------------------------------------------- |
-| Contas a receber              | `Clientes`                                                              |
-| Contas a pagar                | `Fornecedores`                                                          |
-| Conta bancária                | `Bancos`                                                                |
-| Conta caixa                   | `Caixa`, que passa ao tipo Cash                                         |
-| Conta de receita              | `Receita da Prestação de Serviços – Mercado Interno`                    |
-| Conta de despesa              | `Custos dos Produtos Vendidos em Geral`                                 |
-| Conta de despesa de serviço   | `Custo dos Serviços Prestados em Geral`                                 |
-| Conta de arredondamento       | `Arredondamentos`, criada pelo app                                      |
-| Conta de ISS sobre Serviços   | `(-) ISS 1`, que passa ao tipo Tax                                      |
-| Conta de ISS a Recolher       | `ISS a Recolher`, criada pelo app                                       |
-| Conta de CBS a Recolher       | `CBS a Recolher`, criada pelo app                                       |
-| Conta de IBS a Recolher       | `IBS a Recolher`, criada pelo app                                       |
-| Contas das Retenções Federais | As [contas dos tributos retidos](#contas-de-tributos), criadas pelo app |
+| Campo                           | Conta                                                                                   |
+| ------------------------------- | --------------------------------------------------------------------------------------- |
+| Contas a receber                | `Clientes`                                                                              |
+| Contas a pagar                  | `Fornecedores`                                                                          |
+| Conta bancária                  | `Bancos`                                                                                |
+| Conta caixa                     | `Caixa`, que passa ao tipo Cash                                                         |
+| Conta de receita                | `Receita da Prestação de Serviços – Mercado Interno`                                    |
+| Conta de despesa                | `Custos dos Produtos Vendidos em Geral`                                                 |
+| Conta de despesa de serviço     | `Custo dos Serviços Prestados em Geral`                                                 |
+| Conta de arredondamento         | `Arredondamentos`, criada pelo app                                                      |
+| Ajuste de estoque               | `AJUSTES DE ESTOQUES DECORRENTES DE ARBITRAMENTO 1`, que passa ao tipo Stock Adjustment |
+| Despesa de depreciação          | `Encargos de Depreciação e Amortização 2`, que passa ao tipo Depreciation               |
+| Estoque recebido e não faturado | `Mercadorias Recebidas e Não Faturadas`, renomeada pelo app                             |
+| Conta de ISS sobre Serviços     | `(-) ISS 1`, que passa ao tipo Tax                                                      |
+| Conta de ISS a Recolher         | `ISS a Recolher`, criada pelo app                                                       |
+| Conta de CBS a Recolher         | `CBS a Recolher`, criada pelo app                                                       |
+| Conta de IBS a Recolher         | `IBS a Recolher`, criada pelo app                                                       |
+| Contas das Retenções Federais   | As [contas dos tributos retidos](#contas-de-tributos), criadas pelo app                 |
+
+O ERPNext escolheria, para o ajuste de estoque e a depreciação, contas da atividade rural. As escolhidas são as equivalentes da atividade geral. Como as rurais, elas ficam no grupo de resultado do plano, e o formulário da empresa só aceita contas de despesa nesses dois campos: depois de trocá-las, não é possível escolhê-las de novo pela tela.
+
+A conta `Mercadorias Recebidas e Não Faturadas` vem no plano com nome em espanhol. Uma subsidiária mantém o nome que está no plano da empresa controladora.
 
 As contas de baixa e de variação cambial ficam vazias: o ERPNext exige uma conta de despesa para a baixa, e as despesas operacionais do plano brasileiro ficam no grupo de resultado. Defina-as quando precisar.
 
@@ -44,7 +51,11 @@ Toda empresa nova com o plano brasileiro recebe as mesmas contas, qualquer que s
 
 ### Empresas já cadastradas
 
-O app não altera as contas das empresas existentes. Na aba **Contas**, confira as contas padrão: o ERPNext pode ter escolhido `Contas Bancárias – Doações`, `Clientes 1`, `Fornecedores 1` (longo prazo) e `Receita de Locação de Bens Móveis e Imóveis`. Troque-as pelas da tabela. `Arredondamentos`, `ISS a Recolher` e as [contas de tributos](#contas-de-tributos) que a empresa usar precisam ser criadas no plano de contas. Confira também o [modelo de impostos padrão](iss-taxes.md#empresas-ja-cadastradas).
+O app não altera as contas das empresas existentes. Na aba **Contas**, confira as contas padrão: o ERPNext pode ter escolhido `Contas Bancárias – Doações`, `Clientes 1`, `Fornecedores 1` (longo prazo) e `Receita de Locação de Bens Móveis e Imóveis`. Troque-as pelas da tabela, exceto as de ajuste de estoque e de depreciação, que a tela não aceita. `Arredondamentos`, `ISS a Recolher` e as [contas de tributos](#contas-de-tributos) que a empresa usar precisam ser criadas no plano de contas.
+
+A conta `Mercadorias Recebidas e Não Faturadas` existe nessas empresas com o nome original do plano, `Gastos incluidos en la valoración`. É a mesma conta: mantenha-a no campo ou renomeie-a no plano de contas.
+
+Confira também o [modelo de impostos padrão](iss-taxes.md#empresas-ja-cadastradas).
 
 ## Arredondamento
 
