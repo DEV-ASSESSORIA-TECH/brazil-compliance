@@ -8,6 +8,7 @@ A primeira empresa já nasce com CNPJ, dados fiscais e endereço, e outros apps 
 
 ### ✨ Novidades
 
+- **Fatura com vários serviços:** serviços com códigos diferentes cabem na mesma fatura e na mesma cobrança. O app calcula o ISS, o IBS e a CBS de cada NFS-e e põe a soma nos impostos. [Como usar](invoice-services.md)
 - **Plano de contas brasileiro próprio:** numerado e enxuto, com as contas do que a empresa faz: serviços, comércio, indústria ou mais de um. Os CNAEs sugerem as atividades, e uma nova atividade acrescenta só o que falta. [Ver o plano](chart-of-accounts.md)
 - **CNPJ e endereço na configuração inicial:** o assistente que cria a primeira empresa busca o CNPJ e o CEP e grava os dados fiscais e o endereço. [Como usar](company.md#primeira-empresa)
 - **Endereços da empresa em colunas:** cada endereço usa a largura do formulário. [Ver os endereços](address.md)
@@ -23,6 +24,7 @@ A primeira empresa já nasce com CNPJ, dados fiscais e endereço, e outros apps 
 
 ### ⚠️ Ao atualizar
 
+- Serviços do mesmo código com NBS ou classificação tributária diferente passam a ser calculados como notas separadas. Faturas já enviadas não mudam.
 - Rode `bench --site <site> migrate` para aplicar a organização da aba **Contas**. Um site que mudou a ordem dos campos da empresa em **Personalizar Formulário** mantém a sua.
 - Uma lista com colunas salvas no site, o que o Frappe faz ao ajustar a largura de uma coluna, continua com as repetidas: [remova-as](service-tables.md#listas).
 - O plano de contas e as contas padrão das empresas já cadastradas não mudam: [confira-as](company-defaults.md#empresas-ja-cadastradas).

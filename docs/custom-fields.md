@@ -136,7 +136,9 @@ Os campos aparecem só quando **Manter estoque** está desmarcado; veja [serviç
 
 | Campo                             | Tipo                            | Rótulo                                               | Posição                                            |
 | --------------------------------- | ------------------------------- | ---------------------------------------------------- | -------------------------------------------------- |
-| `br_iss_section`                  | Section Break                   | ISS                                                  | após `total_taxes_and_charges`                     |
+| `br_services_section`             | Section Break                   | Serviços por NFS-e                                   | após `total_taxes_and_charges`                     |
+| `br_services`                     | Table (`BR Invoice Service`)    | Notas da Fatura                                      | após `br_services_section`                         |
+| `br_iss_section`                  | Section Break                   | ISS                                                  | após `br_services`                                 |
 | `br_iss_taxation`                 | Select                          | Tributação do ISS                                    | após `br_iss_section`                              |
 | `br_service_municipality`         | Link (`BR Municipality`)        | Município da Prestação                               | após `br_iss_taxation`                             |
 | `br_default_service_municipality` | Link (`BR Municipality`)        | Município Padrão da Prestação                        | após `br_service_municipality`; oculto             |
@@ -189,18 +191,20 @@ Os campos aparecem só quando **Manter estoque** está desmarcado; veja [serviç
 | `br_inss_withheld_rate`           | Percent                         | Alíquota do INSS Retido                              | após `br_csll_withheld_amount`; só leitura         |
 | `br_inss_withheld_amount`         | Currency                        | INSS Retido (Moeda da Empresa)                       | após `br_inss_withheld_rate`; só leitura           |
 
-As seções ISS e IBS e CBS aparecem só quando um item tem código de tributação nacional; veja [ISS na fatura](iss.md#na-fatura-de-venda) e [IBS e CBS na fatura](ibs-cbs.md). A seção Retenções Federais aparece quando um item tem o tipo de retenção ou a retenção de INSS; veja [retenções federais](federal-withholdings.md).
+A seção Serviços por NFS-e aparece quando a fatura tem mais de uma nota; as linhas têm os campos das seções ISS e IBS e CBS, sem o prefixo `br_`. Veja [fatura com vários serviços](invoice-services.md). As seções ISS e IBS e CBS aparecem só quando um item tem código de tributação nacional; veja [ISS na fatura](iss.md#na-fatura-de-venda) e [IBS e CBS na fatura](ibs-cbs.md). A seção Retenções Federais aparece quando um item tem o tipo de retenção ou a retenção de INSS; veja [retenções federais](federal-withholdings.md).
 
 ## Sales Invoice Item
 
-| Campo                     | Tipo                            | Rótulo                                   | Posição                                                |
-| ------------------------- | ------------------------------- | ---------------------------------------- | ------------------------------------------------------ |
-| `br_national_service`     | Link (`BR National Service`)    | Código de Tributação Nacional            | após `item_tax_template`; vem do Item; só leitura      |
-| `br_simples_annex`        | Data                            | Anexo do Simples Nacional                | após `br_national_service`; vem do Item; oculto        |
-| `br_tax_classification`   | Link (`BR Tax Classification`)  | Classificação Tributária do IBS e da CBS | após `br_simples_annex`; vem do Item; só leitura       |
-| `br_operation_indicator`  | Link (`BR Operation Indicator`) | Indicador da Operação                    | após `br_tax_classification`; vem do Item; só leitura  |
-| `br_withholding_type`     | Data                            | Tipo de Retenção Federal                 | após `br_operation_indicator`; vem do Item; só leitura |
-| `br_has_inss_withholding` | Check                           | Retenção de INSS                         | após `br_withholding_type`; vem do Item; só leitura    |
+| Campo                     | Tipo                            | Rótulo                                   | Posição                                                                  |
+| ------------------------- | ------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------ |
+| `br_national_service`     | Link (`BR National Service`)    | Código de Tributação Nacional            | após `item_tax_template`; vem do Item; só leitura                        |
+| `br_nbs`                  | Link (`BR NBS`)                 | NBS                                      | após `br_national_service`; vem do Item; só leitura                      |
+| `br_simples_annex`        | Data                            | Anexo do Simples Nacional                | após `br_nbs`; vem do Item; oculto                                       |
+| `br_tax_classification`   | Link (`BR Tax Classification`)  | Classificação Tributária do IBS e da CBS | após `br_simples_annex`; vem do Item; só leitura                         |
+| `br_operation_indicator`  | Link (`BR Operation Indicator`) | Indicador da Operação                    | após `br_tax_classification`; vem do Item; só leitura                    |
+| `br_withholding_type`     | Data                            | Tipo de Retenção Federal                 | após `br_operation_indicator`; vem do Item; só leitura                   |
+| `br_has_inss_withholding` | Check                           | Retenção de INSS                         | após `br_withholding_type`; vem do Item; só leitura                      |
+| `br_service_number`       | Int                             | Número do Serviço na Fatura              | após `br_has_inss_withholding`; número da linha em `br_services`; oculto |
 
 ## Purchase Invoice
 

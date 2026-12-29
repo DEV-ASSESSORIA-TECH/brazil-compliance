@@ -228,6 +228,18 @@ def get_invoiced_revenue(
 	original = invoice.as_("original")
 	item, address = frappe.qb.DocType("Item"), frappe.qb.DocType("Address")
 	customer = frappe.qb.DocType("Customer")
+	# Services of the same invoice can have different values.
+	service = frappe.qb.DocType("BR Invoice Service")
+
+	def of_service(field):
+		"""Of the group of the item, or of the invoice from before the groups."""
+		return (
+			Case()
+			.when(service.name.isnotnull(), service[field])
+			.else_(invoice[f"br_{field}"])
+			.as_(f"br_{field}")
+		)
+
 	is_goods = Coalesce(item.is_stock_item, 0)
 	in_original_month = original.name.isnotnull() & (
 		(is_goods == 0) | ((original.posting_date < NEW_RULES) & (invoice.posting_date >= NEW_RULES))
@@ -241,16 +253,16 @@ def get_invoiced_revenue(
 		day.as_("day"),
 		is_goods.as_("is_goods"),
 		is_service.as_("is_service"),
-		invoice.br_iss_taxation,
+		of_service("iss_taxation"),
 		address.country,
 	]
 	if detailed:
 		groups += [
 			invoice.company,
 			annex.as_("annex"),
-			invoice.br_iss_withheld,
+			of_service("iss_withheld"),
 			invoice.br_iss_suspension,
-			invoice.br_iss_municipality,
+			of_service("iss_municipality"),
 			customer.br_public_administration,
 		]
 	query = (
@@ -259,6 +271,12 @@ def get_invoiced_revenue(
 		.on(row.parent == invoice.name)
 		.left_join(original)
 		.on((invoice.is_return == 1) & (original.name == invoice.return_against))
+		.left_join(service)
+		.on(
+			(service.parent == invoice.name)
+			& (service.parenttype == "Sales Invoice")
+			& (service.idx == row.br_service_number)
+		)
 		.left_join(item)
 		.on(item.name == row.item_code)
 		.left_join(address)

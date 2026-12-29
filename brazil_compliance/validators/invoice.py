@@ -27,6 +27,12 @@ def load_taxes_template(doc) -> None:
 		doc.set_taxes_and_charges()
 
 
+def round_amount(value: float, precision: int | None) -> float:
+	"""The amount of a return is the one of its invoice with the opposite sign: some rounding methods of
+	Frappe round half cents to different sides."""
+	return flt(abs(value), precision) * (-1 if value < 0 else 1)
+
+
 def compare_accounts(doc, company, expected: dict[str, float], message: str, warnings: list[str]) -> None:
 	"""Warn with `message` about each account of the Company whose taxes differ from the expected amount."""
 	for field, value in expected.items():

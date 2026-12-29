@@ -421,10 +421,68 @@ class TestISSInInvoice(IntegrationTestCase):
 		self.assertEqual(self.validate(doc), "[]")
 		self.assertEqual(doc.br_iss_rate, 0)
 
-	def test_different_services_are_not_calculated(self):
-		doc = self.invoice((SOFTWARE, 100), (WORKS, 100))
-		self.assertNotEqual(self.validate(doc), "[]")
-		self.assertEqual((doc.br_iss_municipality, doc.br_iss_amount), (None, 0))
+	def test_different_services_are_calculated_separately(self):
+		doc = self.invoice((SOFTWARE, 100), (WORKS, 200), (None, 50))
+		doc.append("items", {"br_national_service": SOFTWARE, "base_net_amount": 300})
+		doc.append("taxes", {"account_head": EXPENSE, "base_tax_amount_after_discount_amount": -14})
+		doc.append("taxes", {"account_head": PAYABLE, "base_tax_amount_after_discount_amount": 14})
+		self.assertEqual(self.validate(doc), "[]")
+		self.assertEqual(
+			[(row.iss_municipality, row.iss_rate, row.iss_base, row.iss_amount) for row in doc.br_services],
+			[(SANTOS, 2, 400, 8), (CAMPINAS, 3, 200, 6)],
+		)
+		self.assertEqual([row.br_service_number for row in doc.items], [1, 2, 0, 1])
+		self.assertEqual((doc.br_iss_municipality, doc.br_iss_rate), (None, 0))
+		self.assertEqual((doc.br_iss_base, doc.br_iss_amount), (600, 14))
+		# Another save changes nothing.
+		saved = [row.as_dict() for row in doc.br_services]
+		self.assertEqual(self.validate(doc), "[]")
+		self.assertEqual([row.as_dict() for row in doc.br_services], saved)
+
+	def test_choices_of_the_invoice_and_of_one_service(self):
+		doc = self.invoice((SOFTWARE, 100), (WORKS, 100), (NO_ISS, 100), br_iss_withheld=1)
+		self.validate(doc)
+		software, works, no_iss = doc.br_services
+		self.assertEqual([row.iss_withheld for row in doc.br_services], [1, 1, 0])
+		self.assertEqual((no_iss.iss_taxation, no_iss.iss_amount), ("Não Incidência", 0))
+		# One is an exception, and the others follow the invoice.
+		works.update({"iss_withheld": 0, "service_municipality": SANTOS})
+		self.validate(doc)
+		self.assertEqual((works.iss_withheld, works.iss_municipality, works.iss_rate), (0, SANTOS, 5))
+		doc.br_iss_withheld = 0
+		self.validate(doc)
+		self.assertEqual([row.iss_withheld for row in doc.br_services], [0, 0, 0])
+		works.iss_withheld = 1
+		self.validate(doc)
+		self.assertEqual([row.iss_withheld for row in doc.br_services], [0, 1, 0])
+		doc.br_service_municipality = CAMPINAS
+		self.validate(doc)
+		self.assertEqual(software.service_municipality, CAMPINAS)
+		self.assertEqual(works.service_municipality, SANTOS)
+		# Without the choice of the invoice, the others have the default of their service again.
+		doc.br_service_municipality = None
+		self.validate(doc)
+		self.assertEqual(software.service_municipality, SANTOS)
+		self.assertEqual(works.service_municipality, SANTOS)
+		# The choices of the service that is left go to the invoice.
+		doc.items = [doc.items[1]]
+		self.validate(doc)
+		self.assertEqual((doc.br_iss_withheld, doc.br_service_municipality, doc.br_iss_rate), (1, SANTOS, 5))
+		self.assertEqual(len(doc.br_services), 1)
+
+	def test_warning_names_the_service(self):
+		doc = self.invoice((SOFTWARE, 100), (LABOUR, 100))
+		message = self.validate(doc)
+		self.assertIn(f"{format_service(LABOUR)}</strong>: ", message)
+		self.assertNotIn(format_service(SOFTWARE), message)
+		self.assertEqual(doc.br_iss_amount, 2)
+
+	def test_another_nbs_is_another_nfse(self):
+		doc = self.invoice((SOFTWARE, 100), (SOFTWARE, 100))
+		doc.items[0].br_nbs, doc.items[1].br_nbs = "115011000", "115012000"
+		self.validate(doc)
+		self.assertEqual([row.nbs for row in doc.br_services], ["115011000", "115012000"])
+		self.assertEqual((doc.br_iss_rate, doc.br_iss_amount), (2, 4))
 
 	def return_of(self, code, amount, **invoice):
 		"""Return, already validated, of an invoice with one item and the ISS of `invoice`."""
@@ -434,6 +492,7 @@ class TestISSInInvoice(IntegrationTestCase):
 		doc.items[0].sales_invoice_item = "row"
 		with (
 			patch.object(iss.frappe.db, "get_value", return_value=frappe._dict(values)),
+			patch.object(iss, "get_returned_parts", return_value=[]),
 			patch.object(iss.frappe, "get_all", return_value=(("row", code),)),
 		):
 			self.assertEqual(self.validate(doc), "[]")

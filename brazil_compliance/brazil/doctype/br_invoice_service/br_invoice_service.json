@@ -1,0 +1,318 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-29 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "national_service",
+  "nbs",
+  "simples_annex",
+  "service_column",
+  "net_amount",
+  "iss_section",
+  "iss_taxation",
+  "default_iss_taxation",
+  "service_municipality",
+  "default_service_municipality",
+  "iss_municipality",
+  "iss_column",
+  "iss_withheld",
+  "default_iss_withheld",
+  "iss_rate",
+  "iss_rate_from_table",
+  "iss_base",
+  "iss_amount",
+  "ibs_cbs_section",
+  "tax_classification",
+  "default_tax_classification",
+  "ibs_cbs_cst",
+  "operation_indicator",
+  "default_operation_indicator",
+  "ibs_cbs_column",
+  "ibs_cbs_base",
+  "cbs_rate",
+  "cbs_amount",
+  "ibs_state_rate",
+  "ibs_state_amount",
+  "ibs_municipal_rate",
+  "ibs_municipal_amount",
+  "simples_revenue",
+  "simples_cbs_rate",
+  "simples_cbs_amount",
+  "simples_ibs_rate",
+  "simples_ibs_amount"
+ ],
+ "fields": [
+  {
+   "fieldname": "national_service",
+   "fieldtype": "Link",
+   "label": "National Tax Code",
+   "options": "BR National Service",
+   "in_list_view": 1,
+   "columns": 3,
+   "read_only": 1
+  },
+  {
+   "fieldname": "nbs",
+   "fieldtype": "Link",
+   "label": "NBS",
+   "options": "BR NBS",
+   "read_only": 1
+  },
+  {
+   "fieldname": "simples_annex",
+   "fieldtype": "Data",
+   "label": "Simples Nacional Annex",
+   "read_only": 1
+  },
+  {
+   "fieldname": "service_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "net_amount",
+   "fieldtype": "Currency",
+   "label": "Net Amount (Company Currency)",
+   "options": "Company:company:default_currency",
+   "in_list_view": 1,
+   "columns": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "iss_section",
+   "fieldtype": "Section Break",
+   "label": "ISS"
+  },
+  {
+   "fieldname": "iss_taxation",
+   "fieldtype": "Select",
+   "label": "ISS Taxation",
+   "options": "\nTributável\nImunidade\nExportação de Serviço\nNão Incidência"
+  },
+  {
+   "fieldname": "default_iss_taxation",
+   "fieldtype": "Data",
+   "label": "Default ISS Taxation",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "service_municipality",
+   "fieldtype": "Link",
+   "label": "Municipality of Service",
+   "options": "BR Municipality"
+  },
+  {
+   "fieldname": "default_service_municipality",
+   "fieldtype": "Link",
+   "label": "Default Municipality of Service",
+   "options": "BR Municipality",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "iss_municipality",
+   "fieldtype": "Link",
+   "label": "ISS Due In",
+   "options": "BR Municipality",
+   "in_list_view": 1,
+   "columns": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "iss_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "iss_withheld",
+   "fieldtype": "Check",
+   "label": "ISS Withheld by the Customer",
+   "default": "0",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "default_iss_withheld",
+   "fieldtype": "Check",
+   "label": "Default ISS Withheld by the Customer",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "iss_rate",
+   "fieldtype": "Percent",
+   "label": "ISS Rate",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "iss_rate_from_table",
+   "fieldtype": "Check",
+   "label": "ISS Rate Comes from the Table",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "iss_base",
+   "fieldtype": "Currency",
+   "label": "ISS Base (Company Currency)",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "iss_amount",
+   "fieldtype": "Currency",
+   "label": "ISS Amount (Company Currency)",
+   "options": "Company:company:default_currency",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "ibs_cbs_section",
+   "fieldtype": "Section Break",
+   "label": "IBS and CBS"
+  },
+  {
+   "fieldname": "tax_classification",
+   "fieldtype": "Link",
+   "label": "IBS and CBS Tax Classification",
+   "options": "BR Tax Classification",
+   "link_filters": "[[\"BR Tax Classification\",\"nfse\",\"=\",1]]"
+  },
+  {
+   "fieldname": "default_tax_classification",
+   "fieldtype": "Link",
+   "label": "Default Tax Classification",
+   "options": "BR Tax Classification",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "ibs_cbs_cst",
+   "fieldtype": "Data",
+   "label": "IBS and CBS CST",
+   "length": 3,
+   "read_only": 1
+  },
+  {
+   "fieldname": "operation_indicator",
+   "fieldtype": "Link",
+   "label": "Operation Indicator",
+   "options": "BR Operation Indicator",
+   "link_filters": "[[\"BR Operation Indicator\",\"nfse\",\"=\",1]]"
+  },
+  {
+   "fieldname": "default_operation_indicator",
+   "fieldtype": "Link",
+   "label": "Default Operation Indicator",
+   "options": "BR Operation Indicator",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "ibs_cbs_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ibs_cbs_base",
+   "fieldtype": "Currency",
+   "label": "IBS and CBS Base (Company Currency)",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cbs_rate",
+   "fieldtype": "Percent",
+   "label": "CBS Rate",
+   "read_only": 1,
+   "precision": "4"
+  },
+  {
+   "fieldname": "cbs_amount",
+   "fieldtype": "Currency",
+   "label": "CBS Amount (Company Currency)",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ibs_state_rate",
+   "fieldtype": "Percent",
+   "label": "State IBS Rate",
+   "read_only": 1,
+   "precision": "4"
+  },
+  {
+   "fieldname": "ibs_state_amount",
+   "fieldtype": "Currency",
+   "label": "State IBS Amount (Company Currency)",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ibs_municipal_rate",
+   "fieldtype": "Percent",
+   "label": "Municipal IBS Rate",
+   "read_only": 1,
+   "precision": "4"
+  },
+  {
+   "fieldname": "ibs_municipal_amount",
+   "fieldtype": "Currency",
+   "label": "Municipal IBS Amount (Company Currency)",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "simples_revenue",
+   "fieldtype": "Currency",
+   "label": "Simples Nacional Gross Revenue (Company Currency)",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "simples_cbs_rate",
+   "fieldtype": "Percent",
+   "label": "CBS Rate in Simples Nacional",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "simples_cbs_amount",
+   "fieldtype": "Currency",
+   "label": "CBS Amount in Simples Nacional (Company Currency)",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "simples_ibs_rate",
+   "fieldtype": "Percent",
+   "label": "IBS Rate in Simples Nacional",
+   "read_only": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "simples_ibs_amount",
+   "fieldtype": "Currency",
+   "label": "IBS Amount in Simples Nacional (Company Currency)",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-29 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Brazil",
+ "name": "BR Invoice Service",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

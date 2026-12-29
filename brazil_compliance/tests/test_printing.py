@@ -77,6 +77,25 @@ class TestPrinting(IntegrationTestCase):
 		)
 		self.assertIn("Imposto (", html)
 
+	def test_iss_withheld_from_only_some_services(self):
+		html = self.render((EXPENSE, "ISS deduzido", -60), (PAYABLE, "ISS a recolher", 50))
+		self.assertNotIn("ISS a recolher", html)
+		self.assertNotIn("ISS deduzido", html)
+		self.assertIn(frappe._("ISS Withheld by the Customer"), html)
+
+	def test_iss_of_each_service(self):
+		services = [
+			{"national_service": code, "iss_taxation": "Tributável", "iss_rate": rate, "iss_amount": amount}
+			for code, rate, amount in (("010101", 5, 50), ("140201", 2, 6.67))
+		]
+		html = self.render(br_iss_taxation="Tributável", br_services=services)
+		for text in ("01.01.01", "14.02.01", "6,67", "50,00"):
+			self.assertIn(text, html.replace("6.67", "6,67").replace("50.00", "50,00"))
+		self.assertNotIn(frappe._("Municipality of Service"), html)
+		# A single one uses the fields of the invoice.
+		html = self.render(br_iss_taxation="Tributável", br_services=services[:1])
+		self.assertIn(frappe._("Municipality of Service"), html)
+
 	def test_outstanding_amount_in_the_currency_of_the_account(self):
 		values = {
 			"docstatus": 1,

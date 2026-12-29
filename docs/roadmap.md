@@ -15,10 +15,10 @@ A coluna Dependências cita outras funcionalidades deste roadmap ou de outro pro
 
 Versões ainda não publicadas, em ordem prevista de entrega. O release-please define o número da versão pelos commits; veja [automação](automation.md). As versões publicadas ficam apenas no [changelog](changelog.md).
 
-| Versão  | Funcionalidades                                                  |
-| ------- | ---------------------------------------------------------------- |
-| v0.17.0 | Cadastro na API pública em Python e total aproximado de tributos |
-| v0.18.0 | Tomador estrangeiro e tabela de países                           |
+| Versão  | Funcionalidades                                                                           |
+| ------- | ----------------------------------------------------------------------------------------- |
+| v0.17.0 | Cadastro na API pública em Python, fatura com várias NFS-e e total aproximado de tributos |
+| v0.18.0 | Tomador estrangeiro e tabela de países                                                    |
 
 ## Cadastro
 
@@ -94,6 +94,8 @@ Versões ainda não publicadas, em ordem prevista de entrega. O release-please d
 | Município de prestação do serviço                               | Completo   | Municípios IBGE, lista nacional de serviços da NFS-e                                               | A fatura de serviço registra o município da prestação, com padrão pelo serviço e pelos endereços da empresa e do cliente, e calcula o município em que o ISS é devido. Veja [ISS na fatura](iss.md#na-fatura-de-venda).                                             |
 | Tributação, exigibilidade e retenção do ISS                     | Completo   | —                                                                                                  | A fatura informa se o serviço é tributável, imune, exportação ou não incidência, se a exigibilidade está suspensa e se o ISS é retido, e recusa a retenção que a NFS-e não aceita. Veja [ISS na fatura](iss.md#na-fatura-de-venda).                                 |
 | Conferência do ISS com os impostos da fatura                    | Completo   | Alíquota de ISS por município e serviço                                                            | Com as contas de ISS na Company, a fatura avisa quando os impostos não batem com o ISS calculado. Veja [conferência](iss-calculation.md#conferencia-dos-impostos).                                                                                                  |
+| Fatura com várias NFS-e                                         | Em revisão | Tributação, exigibilidade e retenção do ISS, IBS e CBS no Item e na fatura                         | Uma fatura com serviços de códigos, NBS ou classificações diferentes tem uma só cobrança, calcula o ISS, o IBS e a CBS de cada NFS-e, e a soma delas é a da fatura, em centavos. Veja [fatura com vários serviços](invoice-services.md).                            |
+| Retenções federais por NFS-e                                    | Pendente   | Fatura com várias NFS-e, retenções federais em serviços                                            | A fatura calcula serviços com tipos de retenção diferentes e divide as retenções entre as NFS-e.                                                                                                                                                                    |
 | Impressão da fatura de venda                                    | Completo   | Nome comum, razão social e nome fantasia                                                           | A fatura é impressa em português com razão social, CNPJ, inscrições e endereços completos, os dados do ISS e o valor por extenso; o modelo escolhido pelo site é mantido. Veja [impressão](invoice-print.md).                                                       |
 | Retenções federais em serviços                                  | Em revisão | Supplier: optante pelo Simples Nacional e MEI, contas de tributos federais retidos                 | As faturas de venda e de compra calculam IRRF, PIS, COFINS, CSLL e INSS por vigência, sem retenção indevida de optantes do Simples Nacional, e os modelos de impostos nativos os descontam do total. Veja [retenções federais](federal-withholdings.md).            |
 | Retenções federais de órgãos públicos                           | Pendente   | Retenções federais em serviços                                                                     | A fatura para órgão público calcula as retenções pela tabela do ente e do que é fornecido.                                                                                                                                                                          |

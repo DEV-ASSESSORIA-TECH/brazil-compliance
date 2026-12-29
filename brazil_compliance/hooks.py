@@ -62,6 +62,7 @@ doctype_js = {
 	"Company": ["public/js/cnpj_form.js", "public/js/company.js"],
 	"Customer": ["public/js/cnpj_form.js", "public/js/customer.js"],
 	"Item": "public/js/item.js",
+	"Sales Invoice": "public/js/sales_invoice.js",
 	"Supplier": "public/js/cnpj_form.js",
 }
 
@@ -99,8 +100,10 @@ doc_events = {
 	},
 	"Sales Invoice": {
 		"before_validate": [
+			"brazil_compliance.validators.service_taxes.restore_tax_rows",
 			"brazil_compliance.validators.iss.set_simples_withholding",
 			"brazil_compliance.validators.ibs_cbs.set_tax_rates",
+			"brazil_compliance.validators.service_taxes.set_tax_rows",
 			"brazil_compliance.validators.withholdings.set_tax_rates",
 		],
 		"validate": [

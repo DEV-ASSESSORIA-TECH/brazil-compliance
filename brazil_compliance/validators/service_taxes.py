@@ -1,0 +1,129 @@
+"""Tax rows of a sales invoice whose services go in more than one NFS-e.
+
+A row of ERPNext has one rate over the whole invoice, and each service has its own: the rows of the ISS, the
+IBS and the CBS receive their amounts. Never creates a row."""
+
+import frappe
+from frappe.utils import flt
+
+from brazil_compliance.core.taxes.simples import situation_from_crt
+from brazil_compliance.validators import ibs_cbs, iss
+from brazil_compliance.validators.invoice import get_final_date, get_services, load_taxes_template
+from brazil_compliance.validators.invoice_services import TABLE, get_parts, get_returned_parts, is_divided
+
+ACCOUNTS = ("br_iss_expense_account", "br_iss_payable_account", *ibs_cbs.TAX_ACCOUNTS)
+CHARGE_TYPES = ("On Net Total", "On Previous Row Total", "Actual")
+
+
+def set_tax_rows(doc, method=None):
+	"""`before_validate` hook for Sales Invoice, before ERPNext calculates the total."""
+	company = get_company(doc)
+	if not company:
+		return
+	is_return = bool(doc.get("is_return") and doc.get("return_against"))
+	parts = get_returned_parts(doc) if is_return else get_parts(doc)
+	if not is_divided(parts):
+		return
+	# The amounts of the items, which ERPNext calculates in `validate`, in the same way.
+	doc.set_missing_values(for_validate=True)
+	load_taxes_template(doc)
+	doc.calculate_taxes_and_totals()
+	if is_return:
+		set_return_rows(doc, company)
+		return
+
+	for part in parts:
+		part.posting_date = get_final_date(doc)
+	iss.calculate_iss(doc, company, parts)
+	expected = iss.get_expected_taxes(company, parts) or {}
+	warnings = ibs_cbs.calculate_ibs_cbs(doc, company, parts)
+	if not warnings and situation_from_crt(company.get("br_crt")):
+		expected.update(ibs_cbs.get_expected_taxes(parts))
+	before = doc.get_doc_before_save()
+	for account, amount in get_amounts_by_account(company, expected).items():
+		if row := get_tax_row(doc, account):
+			set_amount(doc, row, amount)
+	# What is no longer known does not keep the amount calculated before. A typed one is kept.
+	for account in get_accounts(company, set(ACCOUNTS) - set(expected)):
+		if has_calculated_amount(doc, before, account):
+			get_tax_row(doc, account).tax_amount = 0
+
+
+def set_return_rows(doc, company) -> None:
+	"""ERPNext copies the rows of the invoice, with the whole amount: the return has only its items."""
+	iss.repeat_returned_invoice(doc)
+	ibs_cbs.repeat_returned_invoice(doc)
+	parts = get_returned_parts(doc)
+	expected = {**(iss.get_expected_taxes(company, parts) or {}), **ibs_cbs.get_expected_taxes(parts)}
+	for account, amount in get_amounts_by_account(company, expected).items():
+		row = get_tax_row(doc, account)
+		# Without an amount, what the row has was typed in the invoice.
+		if row and row.charge_type == "Actual" and amount:
+			set_amount(doc, row, amount)
+
+
+def restore_tax_rows(doc, method=None):
+	"""`before_validate` hook for Sales Invoice, before the ones that put the rates in the rows: an invoice that
+	had several services and now has one uses the rows of the template again."""
+	before = doc.get_doc_before_save()
+	if not before or len(before.get(TABLE) or []) < 2 or doc.get("is_return"):
+		return
+	company = frappe.get_cached_doc("Company", doc.company)
+	if get_company(doc) and is_divided(get_parts(doc)):
+		return
+	template = {}
+	if doc.get("taxes_and_charges"):
+		rows = frappe.get_cached_doc("Sales Taxes and Charges Template", doc.taxes_and_charges).taxes
+		template = {row.account_head: row for row in rows}
+	for account in get_accounts(company, ACCOUNTS):
+		if has_calculated_amount(doc, before, account):
+			source = template.get(account) or frappe._dict(charge_type="On Net Total")
+			values = {"charge_type": source.charge_type, "rate": flt(source.rate), "row_id": source.row_id}
+			get_tax_row(doc, account).update({**values, "tax_amount": 0})
+
+
+def get_company(doc):
+	"""The Company, when it is in Brazil and the invoice has services."""
+	if doc.get("is_opening") == "Yes" or not doc.get("company"):
+		return None
+	company = frappe.get_cached_doc("Company", doc.company)
+	return company if company.country == "Brazil" and get_services(doc) else None
+
+
+def get_accounts(company, fields) -> set[str]:
+	return {company.get(field) for field in fields if company.get(field)}
+
+
+def get_amounts_by_account(company, expected: dict[str, float]) -> dict[str, float]:
+	"""Taxes that share an account share the row."""
+	amounts = {}
+	for field, amount in expected.items():
+		if account := company.get(field):
+			amounts[account] = amounts.get(account, 0) + amount
+	return amounts
+
+
+def get_tax_row(doc, account: str):
+	"""The row of the account, when there is only one. ERPNext refuses an amount included in the price."""
+	rows = [tax for tax in doc.taxes if tax.account_head == account]
+	if len(rows) != 1 or rows[0].charge_type not in CHARGE_TYPES or rows[0].get("included_in_print_rate"):
+		return None
+	return rows[0]
+
+
+def set_amount(doc, row, amount: float) -> None:
+	amount = flt(amount / (flt(doc.conversion_rate) or 1), row.precision("tax_amount"))
+	row.update({"charge_type": "Actual", "rate": 0, "row_id": None, "tax_amount": amount})
+
+
+def has_calculated_amount(doc, before, account: str) -> bool:
+	"""Whether the row still has the amount of the last version, when that one had several services."""
+	if not before or len(before.get(TABLE) or []) < 2:
+		return False
+	row, previous = get_tax_row(doc, account), get_tax_row(before, account)
+	return bool(
+		row
+		and previous
+		and row.charge_type == previous.charge_type == "Actual"
+		and flt(flt(row.tax_amount) - flt(previous.tax_amount), 6) == 0
+	)

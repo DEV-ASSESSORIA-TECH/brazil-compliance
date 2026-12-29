@@ -37,6 +37,7 @@ Conventions are in [CONTRIBUTING.md](CONTRIBUTING.md) (Portuguese). Brazilian te
 - `brazil_compliance/tables/ibs_cbs_rates.py`: IBS and CBS rates by date and whether they are charged or only a test, from `data/`, shown in `BR IBS CBS Rate`. See `docs/ibs-cbs-rates.md`.
 - `brazil_compliance/tables/iss_rates.py`: ISS rate in force and import of the official rates files of the NFS-e portal into `BR ISS Rate`; the screen is `BR ISS Rate Import`. No rates are bundled. See `docs/iss-rates.md`.
 - `brazil_compliance/validators/invoice.py`: what the ISS, the IBS and CBS and the federal withholdings share: services, date, rows of the template, comparison with the taxes and warnings.
+- `brazil_compliance/validators/invoice_services.py`: separates the services of a Sales Invoice by NFS-e, in the `br_services` table; the ISS, IBS and CBS are calculated for each part. `validators/service_taxes.py` puts their sum in the tax rows of an invoice with more than one. See `docs/invoice-services.md`.
 - `brazil_compliance/validators/iss.py`: municipality, rate, amount and withholding of the ISS, hooked to Sales Invoice; never creates tax rows, and only updates the rate of the withheld ISS row in Simples Nacional. See `docs/iss-calculation.md`.
 - `brazil_compliance/validators/ibs_cbs.py`: classification, base, rates and amounts of the IBS and CBS of services, hooked to Sales Invoice after the ISS; never creates tax rows, and only updates the rates of the IBS and CBS rows of the template. See `docs/ibs-cbs.md`.
 - `brazil_compliance/validators/withholdings.py`: IRRF, PIS, COFINS, CSLL and INSS withheld, hooked to Sales Invoice (after the ISS and the IBS and CBS) and Purchase Invoice; never creates tax rows, and only updates the type, rate and amount of the rows of the template. See `docs/federal-withholdings.md`.
@@ -76,6 +77,7 @@ Conventions are in [CONTRIBUTING.md](CONTRIBUTING.md) (Portuguese). Brazilian te
 - `docs/ibs-cbs.md`: IBS and CBS in the Item and in the Sales Invoice, warnings and rules.
 - `docs/federal-withholdings.md`: federal withholdings in the Item and in the invoices, warnings, rates and who withholds.
 - `docs/iss.md`: how to invoice a service with ISS, and its warnings; `docs/iss-calculation.md`: how the app calculates and checks it.
+- `docs/invoice-services.md`: invoice with services of more than one NFS-e.
 - `docs/iss-taxes.md`: how to configure the ISS with native tax templates.
 - `docs/simples-nacional.md`: how to use the Simples Nacional months, rates and alerts.
 - `docs/pgdas-d.md`: the report with the revenue that the PGDAS-D asks for.

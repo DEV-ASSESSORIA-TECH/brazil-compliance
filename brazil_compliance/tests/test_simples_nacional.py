@@ -183,7 +183,7 @@ class TestSimplesMonths(IntegrationTestCase):
 
 	def invoice(self, day, amount, item="Service", **values):
 		name = f"BR-SIMPLES-{frappe.generate_hash(length=8)}"
-		row = {key: values.pop(key) for key in ("br_simples_annex",) if key in values}
+		row = {key: values.pop(key) for key in ("br_simples_annex", "br_service_number") if key in values}
 		if item == "Service":
 			row["br_national_service"] = SOFTWARE
 		self.insert(
@@ -589,6 +589,46 @@ class TestSimplesMonths(IntegrationTestCase):
 		self.assertIn("National Tax Code", message)
 		self.assertIn("<br>", message)
 
+	def test_pgdas_report_separates_the_services_of_an_invoice(self):
+		self.add_history()
+		invoice = {"br_iss_taxation": "Tributável", "br_iss_withheld": 0}
+		name = self.invoice("2027-03-01", 1000, br_service_number=1, **invoice)
+		groups = (
+			{"iss_taxation": "Tributável", "iss_withheld": 1, "iss_municipality": SANTOS},
+			{"iss_taxation": "Exportação de Serviço"},
+		)
+		for number, values in enumerate(groups, 1):
+			self.insert(
+				"BR Invoice Service",
+				f"{name}-{number}",
+				parent=name,
+				parenttype="Sales Invoice",
+				parentfield="br_services",
+				idx=number,
+				**values,
+			)
+		self.insert(
+			"Sales Invoice Item",
+			f"{name}-2",
+			parent=name,
+			parenttype="Sales Invoice",
+			parentfield="items",
+			item_code=self.items["Service"],
+			br_national_service=SOFTWARE,
+			br_service_number=2,
+			base_net_amount=300,
+		)
+		_columns, data, _message = br_pgdas_d_revenue.execute(
+			{"company": self.company, "month": "March", "year": 2027}
+		)
+		self.assertEqual(
+			{(row["market"], row["iss"], row["municipality"]): row["amount"] for row in data[:-1]},
+			{
+				("Domestic Market", "Withheld by the customer", "Santos/SP"): 1000,
+				("Foreign Market", "Exportação de Serviço", None): 300,
+			},
+		)
+
 	def test_alerts_are_sent_once_for_each_level(self):
 		branch = self.add_company("Brazil Simples Branch", "BSB", "11.222.333/0002-62")
 		allowed = self.add_user("Accounts Manager")
@@ -668,10 +708,11 @@ class TestSimplesMonths(IntegrationTestCase):
 		no_annex = [{"br_national_service": SOFTWARE}]
 		self.assertEqual(get_invoice(before=doc, items=no_annex, taxes=[row]).taxes[0].rate, 0)
 		self.assertEqual(get_invoice(items=no_annex).taxes[0].rate, -2)
-		# Services that need separate invoices.
+		# Each service has its rate, and only an amount in the row would be the ISS of both.
 		services = [{"br_national_service": code, "br_simples_annex": ANNEX_III} for code in (SOFTWARE, "x")]
 		several = get_invoice(items=services)
-		self.assertEqual((several.br_iss_rate, several.taxes[0].rate), (0, -2))
+		self.assertEqual([row.iss_rate for row in several.br_services], [3.43, 3.43])
+		self.assertEqual(several.taxes[0].rate, -2)
 		# An imported invoice keeps its date.
 		with patch.dict(frappe.flags, in_import=True):
 			self.assertEqual(get_invoice(posting_date="2020-01-01").br_iss_rate, 0)
