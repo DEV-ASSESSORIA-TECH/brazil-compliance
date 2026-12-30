@@ -12,20 +12,9 @@ brazil_compliance.CNPJ_FIELDS = [
 	"br_registration_status_date",
 ];
 
-brazil_compliance.toggle_cnpj_lookup = function (frm) {
-	const label = __("Look Up CNPJ");
-	const allowed = frappe.boot.br_lookups_enabled && frm.perm[0]?.write;
-	if (frm.doctype === "Company") {
-		// The button is a field, next to the tax ID.
-		frm.toggle_display("br_lookup_cnpj", Boolean(allowed));
-		return;
-	}
-	frm.remove_custom_button(label);
-	// Customer has no country.
-	const in_brazil = frm.doctype === "Customer" || frm.doc.country === "Brazil";
-	if (!allowed || !in_brazil) return;
-	frm.add_custom_button(label, () => brazil_compliance.lookup_cnpj(frm));
-};
+// The button is a field, next to the tax ID; its `depends_on` has the country and the type.
+brazil_compliance.toggle_cnpj_lookup = (frm) =>
+	frm.toggle_display("br_lookup_cnpj", Boolean(frappe.boot.br_lookups_enabled && frm.perm[0]?.write));
 
 brazil_compliance.get_status_pill = (result) =>
 	`<p><span class="indicator-pill ${result.active ? "green" : "red"}">

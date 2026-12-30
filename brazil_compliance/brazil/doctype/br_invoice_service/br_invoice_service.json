@@ -75,7 +75,7 @@
   {
    "fieldname": "net_amount",
    "fieldtype": "Currency",
-   "label": "Net Amount (Company Currency)",
+   "label": "Net Amount",
    "options": "Company:company:default_currency",
    "in_list_view": 1,
    "columns": 2,
@@ -160,14 +160,14 @@
   {
    "fieldname": "iss_base",
    "fieldtype": "Currency",
-   "label": "ISS Base (Company Currency)",
+   "label": "ISS Base",
    "options": "Company:company:default_currency",
    "read_only": 1
   },
   {
    "fieldname": "iss_amount",
    "fieldtype": "Currency",
-   "label": "ISS Amount (Company Currency)",
+   "label": "ISS Amount",
    "options": "Company:company:default_currency",
    "in_list_view": 1,
    "columns": 1,
@@ -222,7 +222,7 @@
   {
    "fieldname": "ibs_cbs_base",
    "fieldtype": "Currency",
-   "label": "IBS and CBS Base (Company Currency)",
+   "label": "IBS and CBS Base",
    "options": "Company:company:default_currency",
    "read_only": 1
   },
@@ -236,7 +236,7 @@
   {
    "fieldname": "cbs_amount",
    "fieldtype": "Currency",
-   "label": "CBS Amount (Company Currency)",
+   "label": "CBS Amount",
    "options": "Company:company:default_currency",
    "read_only": 1
   },
@@ -250,7 +250,7 @@
   {
    "fieldname": "ibs_state_amount",
    "fieldtype": "Currency",
-   "label": "State IBS Amount (Company Currency)",
+   "label": "State IBS Amount",
    "options": "Company:company:default_currency",
    "read_only": 1
   },
@@ -264,14 +264,14 @@
   {
    "fieldname": "ibs_municipal_amount",
    "fieldtype": "Currency",
-   "label": "Municipal IBS Amount (Company Currency)",
+   "label": "Municipal IBS Amount",
    "options": "Company:company:default_currency",
    "read_only": 1
   },
   {
    "fieldname": "simples_revenue",
    "fieldtype": "Currency",
-   "label": "Simples Nacional Gross Revenue (Company Currency)",
+   "label": "Simples Nacional Gross Revenue",
    "options": "Company:company:default_currency",
    "read_only": 1
   },
@@ -285,7 +285,7 @@
   {
    "fieldname": "simples_cbs_amount",
    "fieldtype": "Currency",
-   "label": "CBS Amount in Simples Nacional (Company Currency)",
+   "label": "CBS Amount in Simples Nacional",
    "options": "Company:company:default_currency",
    "read_only": 1
   },
@@ -299,7 +299,7 @@
   {
    "fieldname": "simples_ibs_amount",
    "fieldtype": "Currency",
-   "label": "IBS Amount in Simples Nacional (Company Currency)",
+   "label": "IBS Amount in Simples Nacional",
    "options": "Company:company:default_currency",
    "read_only": 1
   },

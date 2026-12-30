@@ -20,13 +20,13 @@ As duas escolhas são do contador. As opções estão na página da [classifica�
 
 ## Faturar
 
-1. Crie a **Fatura de Venda** com o serviço e salve. A seção **IBS e CBS** é preenchida.
+1. Crie a **Fatura de Venda** com o serviço e salve. A seção **IBS e CBS**, que vem recolhida, é preenchida; os valores aparecem quando não são zero.
 1. Escolha o [modelo de impostos](#modelo-de-impostos) e salve de novo.
 1. Se esta operação for diferente da do Item, como uma exportação, troque a classificação ou o indicador na fatura e salve de novo.
 
 O valor escolhido na fatura é mantido. O que veio do Item acompanha o Item.
 
-**IBS e CBS São Cobrados** fica desmarcado enquanto o destaque é só um teste; veja os [períodos](ibs-cbs-rates.md#tabela).
+Enquanto o destaque é só um teste, os valores não são somados ao total; veja os [períodos](ibs-cbs-rates.md#tabela).
 
 ## Somar ao total { #modelo-de-impostos }
 

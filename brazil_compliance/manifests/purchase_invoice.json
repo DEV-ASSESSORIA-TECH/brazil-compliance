@@ -12,7 +12,8 @@
 				"label": "Federal Withholdings",
 				"insert_after": "total_taxes_and_charges",
 				"depends_on": "eval:(doc.items || []).some((row) => row.br_withholding_type || row.br_has_inss_withholding)",
-				"description": "The taxes template deducts them from the total."
+				"collapsible": 1,
+				"description": ""
 			}
 		},
 		{
@@ -67,7 +68,7 @@
 				"dt": "Purchase Invoice",
 				"fieldname": "br_inss_deductions",
 				"fieldtype": "Currency",
-				"label": "INSS Base Deductions (Company Currency)",
+				"label": "INSS Base Deductions",
 				"insert_after": "br_inss_waived",
 				"depends_on": "eval:(doc.items || []).some((row) => row.br_has_inss_withholding)",
 				"options": "Company:company:default_currency",
@@ -85,11 +86,12 @@
 				"dt": "Purchase Invoice",
 				"fieldname": "br_withholding_base",
 				"fieldtype": "Currency",
-				"label": "IRRF, PIS, COFINS and CSLL Base (Company Currency)",
+				"label": "IRRF, PIS, COFINS and CSLL Base",
 				"insert_after": "br_inss_deductions",
 				"options": "Company:company:default_currency",
 				"read_only": 1,
-				"no_copy": 1
+				"no_copy": 1,
+				"depends_on": "eval:doc.br_irrf_withheld_rate || doc.br_pis_withheld_rate || doc.br_cofins_withheld_rate || doc.br_csll_withheld_rate"
 			}
 		},
 		{
@@ -102,11 +104,12 @@
 				"dt": "Purchase Invoice",
 				"fieldname": "br_inss_base",
 				"fieldtype": "Currency",
-				"label": "INSS Base (Company Currency)",
+				"label": "INSS Base",
 				"insert_after": "br_withholding_base",
 				"options": "Company:company:default_currency",
 				"read_only": 1,
-				"no_copy": 1
+				"no_copy": 1,
+				"depends_on": "br_inss_withheld_rate"
 			}
 		},
 		{
@@ -136,7 +139,8 @@
 				"insert_after": "br_withholdings_column",
 				"precision": "4",
 				"read_only": 1,
-				"no_copy": 1
+				"no_copy": 1,
+				"depends_on": "br_irrf_withheld_rate"
 			}
 		},
 		{
@@ -149,11 +153,12 @@
 				"dt": "Purchase Invoice",
 				"fieldname": "br_irrf_withheld_amount",
 				"fieldtype": "Currency",
-				"label": "Withheld IRRF (Company Currency)",
+				"label": "Withheld IRRF",
 				"insert_after": "br_irrf_withheld_rate",
 				"options": "Company:company:default_currency",
 				"read_only": 1,
-				"no_copy": 1
+				"no_copy": 1,
+				"depends_on": "br_irrf_withheld_rate"
 			}
 		},
 		{
@@ -170,7 +175,8 @@
 				"insert_after": "br_irrf_withheld_amount",
 				"precision": "4",
 				"read_only": 1,
-				"no_copy": 1
+				"no_copy": 1,
+				"depends_on": "br_pis_withheld_rate"
 			}
 		},
 		{
@@ -183,11 +189,12 @@
 				"dt": "Purchase Invoice",
 				"fieldname": "br_pis_withheld_amount",
 				"fieldtype": "Currency",
-				"label": "Withheld PIS (Company Currency)",
+				"label": "Withheld PIS",
 				"insert_after": "br_pis_withheld_rate",
 				"options": "Company:company:default_currency",
 				"read_only": 1,
-				"no_copy": 1
+				"no_copy": 1,
+				"depends_on": "br_pis_withheld_rate"
 			}
 		},
 		{
@@ -204,7 +211,8 @@
 				"insert_after": "br_pis_withheld_amount",
 				"precision": "4",
 				"read_only": 1,
-				"no_copy": 1
+				"no_copy": 1,
+				"depends_on": "br_cofins_withheld_rate"
 			}
 		},
 		{
@@ -217,11 +225,12 @@
 				"dt": "Purchase Invoice",
 				"fieldname": "br_cofins_withheld_amount",
 				"fieldtype": "Currency",
-				"label": "Withheld COFINS (Company Currency)",
+				"label": "Withheld COFINS",
 				"insert_after": "br_cofins_withheld_rate",
 				"options": "Company:company:default_currency",
 				"read_only": 1,
-				"no_copy": 1
+				"no_copy": 1,
+				"depends_on": "br_cofins_withheld_rate"
 			}
 		},
 		{
@@ -238,7 +247,8 @@
 				"insert_after": "br_cofins_withheld_amount",
 				"precision": "4",
 				"read_only": 1,
-				"no_copy": 1
+				"no_copy": 1,
+				"depends_on": "br_csll_withheld_rate"
 			}
 		},
 		{
@@ -251,11 +261,12 @@
 				"dt": "Purchase Invoice",
 				"fieldname": "br_csll_withheld_amount",
 				"fieldtype": "Currency",
-				"label": "Withheld CSLL (Company Currency)",
+				"label": "Withheld CSLL",
 				"insert_after": "br_csll_withheld_rate",
 				"options": "Company:company:default_currency",
 				"read_only": 1,
-				"no_copy": 1
+				"no_copy": 1,
+				"depends_on": "br_csll_withheld_rate"
 			}
 		},
 		{
@@ -272,7 +283,8 @@
 				"insert_after": "br_csll_withheld_amount",
 				"precision": "4",
 				"read_only": 1,
-				"no_copy": 1
+				"no_copy": 1,
+				"depends_on": "br_inss_withheld_rate"
 			}
 		},
 		{
@@ -285,11 +297,12 @@
 				"dt": "Purchase Invoice",
 				"fieldname": "br_inss_withheld_amount",
 				"fieldtype": "Currency",
-				"label": "Withheld INSS (Company Currency)",
+				"label": "Withheld INSS",
 				"insert_after": "br_inss_withheld_rate",
 				"options": "Company:company:default_currency",
 				"read_only": 1,
-				"no_copy": 1
+				"no_copy": 1,
+				"depends_on": "br_inss_withheld_rate"
 			}
 		},
 		{

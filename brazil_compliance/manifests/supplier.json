@@ -4,6 +4,18 @@
 	"resources": [
 		{
 			"type": "custom_field",
+			"id": "supplier.br_lookup_cnpj",
+			"spec": {
+				"dt": "Supplier",
+				"fieldname": "br_lookup_cnpj",
+				"fieldtype": "Button",
+				"label": "Look Up CNPJ",
+				"depends_on": "eval:doc.country == 'Brazil' && doc.supplier_type != 'Individual'",
+				"insert_after": "tax_id"
+			}
+		},
+		{
+			"type": "custom_field",
 			"id": "supplier.br_legal_name",
 			"spec": {
 				"dt": "Supplier",
@@ -35,21 +47,65 @@
 		},
 		{
 			"type": "custom_field",
+			"id": "supplier.br_fiscal_details_section",
+			"spec": {
+				"dt": "Supplier",
+				"fieldname": "br_fiscal_details_section",
+				"fieldtype": "Section Break",
+				"insert_after": "image",
+				"label": "Fiscal Registration",
+				"depends_on": "eval:doc.country == 'Brazil'",
+				"collapsible": 0
+			}
+		},
+		{
+			"type": "custom_field",
 			"id": "supplier.br_state_registration",
+			"depends_on": [
+				"supplier.br_fiscal_details_section"
+			],
 			"spec": {
 				"dt": "Supplier",
 				"fieldname": "br_state_registration",
 				"fieldtype": "Data",
 				"label": "State Registration",
-				"insert_after": "tax_id",
+				"insert_after": "br_fiscal_details_section",
 				"depends_on": "eval:doc.country == 'Brazil'"
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "supplier.br_municipal_registration",
+			"depends_on": [
+				"supplier.br_state_registration"
+			],
+			"spec": {
+				"dt": "Supplier",
+				"fieldname": "br_municipal_registration",
+				"fieldtype": "Data",
+				"label": "Municipal Registration",
+				"insert_after": "br_state_registration",
+				"depends_on": "eval:doc.country == 'Brazil'"
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "supplier.br_fiscal_details_column",
+			"depends_on": [
+				"supplier.br_municipal_registration"
+			],
+			"spec": {
+				"dt": "Supplier",
+				"fieldname": "br_fiscal_details_column",
+				"fieldtype": "Column Break",
+				"insert_after": "br_municipal_registration"
 			}
 		},
 		{
 			"type": "custom_field",
 			"id": "supplier.br_taxpayer_indicator",
 			"depends_on": [
-				"supplier.br_state_registration"
+				"supplier.br_fiscal_details_column"
 			],
 			"spec": {
 				"dt": "Supplier",
@@ -58,59 +114,46 @@
 				"label": "Taxpayer Indicator",
 				"options": "\nContribuinte\nContribuinte isento\nNão contribuinte",
 				"description": "",
-				"insert_after": "br_state_registration",
+				"insert_after": "br_fiscal_details_column",
 				"depends_on": "eval:doc.country == 'Brazil'"
 			}
 		},
 		{
 			"type": "custom_field",
 			"id": "supplier.br_fiscal_email",
+			"depends_on": [
+				"supplier.br_taxpayer_indicator"
+			],
 			"spec": {
 				"dt": "Supplier",
 				"fieldname": "br_fiscal_email",
 				"fieldtype": "Data",
 				"options": "Email",
 				"label": "Fiscal Documents Email",
-				"insert_after": "tax_withholding_group",
+				"insert_after": "br_taxpayer_indicator",
 				"depends_on": "eval:doc.country == 'Brazil'"
 			}
 		},
 		{
 			"type": "custom_field",
-			"id": "supplier.br_fiscal_details_section",
+			"id": "supplier.br_taxation_section",
 			"depends_on": [
 				"supplier.br_fiscal_email"
 			],
 			"spec": {
 				"dt": "Supplier",
-				"fieldname": "br_fiscal_details_section",
+				"fieldname": "br_taxation_section",
 				"fieldtype": "Section Break",
-				"insert_after": "br_fiscal_email",
-				"label": "Other Fiscal Data",
-				"collapsible": 1,
-				"depends_on": "eval:doc.country == 'Brazil' || doc.br_lookup_source"
-			}
-		},
-		{
-			"type": "custom_field",
-			"id": "supplier.br_municipal_registration",
-			"depends_on": [
-				"supplier.br_fiscal_details_section"
-			],
-			"spec": {
-				"dt": "Supplier",
-				"fieldname": "br_municipal_registration",
-				"fieldtype": "Data",
-				"label": "Municipal Registration",
-				"insert_after": "br_fiscal_details_section",
-				"depends_on": "eval:doc.country == 'Brazil'"
+				"label": "Taxation",
+				"depends_on": "eval:doc.country == 'Brazil'",
+				"insert_after": "br_fiscal_email"
 			}
 		},
 		{
 			"type": "custom_field",
 			"id": "supplier.br_simples_nacional_option",
 			"depends_on": [
-				"supplier.br_municipal_registration"
+				"supplier.br_taxation_section"
 			],
 			"spec": {
 				"dt": "Supplier",
@@ -118,28 +161,31 @@
 				"fieldtype": "Select",
 				"label": "Simples Nacional Option",
 				"options": "\nNão optante\nME/EPP\nMEI",
-				"insert_after": "br_municipal_registration",
+				"insert_after": "br_taxation_section",
 				"depends_on": "eval:doc.country == 'Brazil'"
 			}
 		},
 		{
 			"type": "custom_field",
-			"id": "supplier.br_fiscal_details_column",
-			"spec": {
-				"dt": "Supplier",
-				"fieldname": "br_fiscal_details_column",
-				"fieldtype": "Column Break",
-				"insert_after": "br_simples_nacional_option"
-			},
+			"id": "supplier.br_activities_section",
 			"depends_on": [
 				"supplier.br_simples_nacional_option"
-			]
+			],
+			"spec": {
+				"dt": "Supplier",
+				"fieldname": "br_activities_section",
+				"fieldtype": "Section Break",
+				"label": "Economic Activities",
+				"collapsible": 1,
+				"depends_on": "eval:doc.country == 'Brazil'",
+				"insert_after": "br_simples_nacional_option"
+			}
 		},
 		{
 			"type": "custom_field",
 			"id": "supplier.br_main_cnae",
 			"depends_on": [
-				"supplier.br_fiscal_details_column"
+				"supplier.br_activities_section"
 			],
 			"spec": {
 				"dt": "Supplier",
@@ -147,15 +193,28 @@
 				"fieldtype": "Link",
 				"options": "BR CNAE",
 				"label": "Main CNAE",
-				"insert_after": "br_fiscal_details_column",
+				"insert_after": "br_activities_section",
 				"depends_on": "eval:doc.country == 'Brazil'"
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "supplier.br_activities_column",
+			"depends_on": [
+				"supplier.br_main_cnae"
+			],
+			"spec": {
+				"dt": "Supplier",
+				"fieldname": "br_activities_column",
+				"fieldtype": "Column Break",
+				"insert_after": "br_main_cnae"
 			}
 		},
 		{
 			"type": "custom_field",
 			"id": "supplier.br_secondary_cnaes",
 			"depends_on": [
-				"supplier.br_main_cnae"
+				"supplier.br_activities_column"
 			],
 			"spec": {
 				"dt": "Supplier",
@@ -163,22 +222,38 @@
 				"fieldtype": "Table MultiSelect",
 				"options": "BR Secondary CNAE",
 				"label": "Secondary CNAEs",
-				"insert_after": "br_main_cnae",
+				"insert_after": "br_activities_column",
 				"depends_on": "eval:doc.country == 'Brazil'"
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "supplier.br_registration_section",
+			"depends_on": [
+				"supplier.br_secondary_cnaes"
+			],
+			"spec": {
+				"dt": "Supplier",
+				"fieldname": "br_registration_section",
+				"fieldtype": "Section Break",
+				"label": "CNPJ Registration",
+				"collapsible": 1,
+				"depends_on": "br_lookup_source",
+				"insert_after": "br_secondary_cnaes"
 			}
 		},
 		{
 			"type": "custom_field",
 			"id": "supplier.br_lookup_source",
 			"depends_on": [
-				"supplier.br_secondary_cnaes"
+				"supplier.br_registration_section"
 			],
 			"spec": {
 				"dt": "Supplier",
 				"fieldname": "br_lookup_source",
 				"fieldtype": "Data",
 				"label": "Lookup Source",
-				"insert_after": "br_secondary_cnaes",
+				"insert_after": "br_registration_section",
 				"depends_on": "eval:doc.br_lookup_source",
 				"read_only": 1,
 				"no_copy": 1
@@ -186,19 +261,107 @@
 		},
 		{
 			"type": "custom_field",
-			"id": "supplier.br_lookup_date",
+			"id": "supplier.br_registration_column",
 			"depends_on": [
 				"supplier.br_lookup_source"
+			],
+			"spec": {
+				"dt": "Supplier",
+				"fieldname": "br_registration_column",
+				"fieldtype": "Column Break",
+				"insert_after": "br_lookup_source"
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "supplier.br_lookup_date",
+			"depends_on": [
+				"supplier.br_registration_column"
 			],
 			"spec": {
 				"dt": "Supplier",
 				"fieldname": "br_lookup_date",
 				"fieldtype": "Datetime",
 				"label": "Lookup Date",
-				"insert_after": "br_lookup_source",
+				"insert_after": "br_registration_column",
 				"depends_on": "eval:doc.br_lookup_source",
 				"read_only": 1,
 				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "supplier.br_portal_section",
+			"spec": {
+				"dt": "Supplier",
+				"fieldname": "br_portal_section",
+				"fieldtype": "Section Break",
+				"label": "Portal Users",
+				"collapsible": 1,
+				"insert_after": "prevent_pos"
+			}
+		},
+		{
+			"type": "document",
+			"policy": "default",
+			"id": "supplier.field_order",
+			"depends_on": [
+				"supplier.br_lookup_cnpj",
+				"supplier.br_legal_name",
+				"supplier.br_trade_name",
+				"supplier.br_fiscal_details_section",
+				"supplier.br_state_registration",
+				"supplier.br_municipal_registration",
+				"supplier.br_fiscal_details_column",
+				"supplier.br_taxpayer_indicator",
+				"supplier.br_fiscal_email",
+				"supplier.br_taxation_section",
+				"supplier.br_simples_nacional_option",
+				"supplier.br_activities_section",
+				"supplier.br_main_cnae",
+				"supplier.br_activities_column",
+				"supplier.br_secondary_cnaes",
+				"supplier.br_registration_section",
+				"supplier.br_lookup_source",
+				"supplier.br_registration_column",
+				"supplier.br_lookup_date",
+				"supplier.br_portal_section"
+			],
+			"spec": {
+				"doctype": "Property Setter",
+				"identity": {
+					"fields": {
+						"doctype_or_field": "DocType",
+						"doc_type": "Supplier",
+						"property": "field_order"
+					}
+				},
+				"fields": {
+					"property_type": "Data",
+					"value": "[\"overview_tab\", \"overview_html\", \"details_tab\", \"naming_series\", \"tax_id\", \"br_lookup_cnpj\", \"supplier_name\", \"br_legal_name\", \"br_trade_name\", \"column_break0\", \"supplier_type\", \"gender\", \"supplier_group\", \"country\", \"default_currency\", \"default_price_list\", \"image\", \"br_fiscal_details_section\", \"br_state_registration\", \"br_municipal_registration\", \"br_fiscal_details_column\", \"br_taxpayer_indicator\", \"br_fiscal_email\", \"br_taxation_section\", \"br_simples_nacional_option\", \"br_activities_section\", \"br_main_cnae\", \"br_activities_column\", \"br_secondary_cnaes\", \"br_registration_section\", \"br_lookup_source\", \"br_registration_column\", \"br_lookup_date\", \"contact_and_address_tab\", \"address_contacts\", \"address_html\", \"column_break1\", \"contact_html\", \"primary_address_and_contact_detail_section\", \"supplier_primary_address\", \"primary_address\", \"column_break_mglr\", \"supplier_primary_contact\", \"mobile_no\", \"email_id\", \"accounting_tab\", \"defaults_section\", \"payment_terms\", \"column_break_10\", \"default_bank_account\", \"taxation_section\", \"tax_category\", \"column_break_27\", \"tax_withholding_category\", \"tax_withholding_group\", \"default_accounts_section\", \"accounts\", \"internal_supplier_section\", \"is_internal_supplier\", \"represents_company\", \"column_break_16\", \"section_break_pgad\", \"companies\", \"items_tab\", \"frequently_bought_html\", \"party_specific_items_section\", \"party_specific_items_html\", \"settings_tab\", \"company_restrictions_section\", \"restrict_to_companies\", \"allowed_companies\", \"invoice_settings_section\", \"is_transporter\", \"allow_purchase_invoice_creation_without_purchase_order\", \"allow_purchase_invoice_creation_without_purchase_receipt\", \"column_break_54\", \"disabled\", \"is_frozen\", \"block_supplier_section\", \"on_hold\", \"hold_type\", \"release_date\", \"rfq_and_purchase_order_settings_section\", \"warn_rfqs\", \"prevent_rfqs\", \"column_break_oxjw\", \"warn_pos\", \"prevent_pos\", \"br_portal_section\", \"portal_users\", \"more_info_tab\", \"column_break2\", \"alias\", \"website\", \"language\", \"column_break_30\", \"supplier_details\", \"section_break_jqla\", \"customer_numbers\", \"dashboard_tab\", \"tax_tab\", \"portal_users_tab\"]"
+				}
+			}
+		},
+		{
+			"type": "property_setter",
+			"policy": "default",
+			"id": "supplier.taxation_section.label",
+			"spec": {
+				"doc_type": "Supplier",
+				"field_name": "taxation_section",
+				"property": "label",
+				"value": "Taxes"
+			}
+		},
+		{
+			"type": "property_setter",
+			"policy": "default",
+			"id": "supplier.tax_id.description",
+			"spec": {
+				"doc_type": "Supplier",
+				"field_name": "tax_id",
+				"property": "description",
+				"value": ""
 			}
 		}
 	]

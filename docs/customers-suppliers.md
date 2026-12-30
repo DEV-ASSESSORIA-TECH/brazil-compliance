@@ -22,9 +22,9 @@ O país e a UF do endereço decidem se o CPF ou CNPJ e a Inscrição Estadual do
 
 ## Completar os dados fiscais
 
-Abra o cadastro e vá à aba **Imposto**. **Outros Dados Fiscais** vem recolhida.
+Abra o cadastro na aba **Detalhes**. Ela tem o CPF ou CNPJ com **Buscar CNPJ** ao lado, os nomes, a moeda, a lista de preço e os dados fiscais. **Atividades Econômicas** e **Cartão CNPJ** vêm recolhidas.
 
-![Dados fiscais de um cliente na aba Imposto](assets/screenshots/customer-tax-data.png){ .br-shot width="700" }
+![Dados de um cliente na aba Detalhes](assets/screenshots/customer-tax-data.png){ .br-shot width="700" }
 
 - **Cliente que é órgão público:** marque [Administração Pública](pgdas-d.md#administracao-publica).
 - **Cliente que é filial:** o app procura a matriz entre os clientes; veja [cartão CNPJ](cnpj-registration.md).
@@ -32,6 +32,8 @@ Abra o cadastro e vá à aba **Imposto**. **Outros Dados Fiscais** vem recolhida
 
 ## O que você precisa saber
 
+- A moeda de faturamento de um cadastro novo do Brasil vem como `BRL`. A lista de preço fica vazia e segue a padrão.
+- A equipe de vendas e os pontos de fidelidade ficam em **Mais Informações**, e os usuários do portal, em **Configurações**.
 - O e-mail do CNPJ não é preenchido na criação: costuma ser o do contador.
 - A busca também grava os CNAEs e, no cliente, os dados do cartão CNPJ, que não aparecem no diálogo.
 - A situação cadastral só aparece no diálogo quando o CNPJ não está ativo. Ela informa e não bloqueia vendas.
@@ -41,5 +43,9 @@ Abra o cadastro e vá à aba **Imposto**. **Outros Dados Fiscais** vem recolhida
 Regras de cada dado: [nomes](names.md) · [CPF e CNPJ](tax-id.md) · [Inscrição Estadual](state-registration.md) · [cartão CNPJ](cnpj-registration.md) · [CNAE](cnae.md) · [telefones](phone.md)
 
 ## Detalhes técnicos
+
+A ordem dos campos vem dos [manifestos](provisioning.md). Um site que a mudou em **Personalizar Formulário** mantém a sua. A moeda é preenchida em `brazil_compliance/validators/party.py`; sem o endereço do cliente, vale o país informado no diálogo de criação. Sem ele, ou sem o país do fornecedor, vale o do site.
+
+Os campos da [retenção de impostos do ERPNext](federal-withholdings.md#retencao-do-erpnext) só aparecem se estiverem preenchidos.
 
 Campos que o site tornou obrigatórios ou incluiu no cadastro rápido aparecem no fim do diálogo. Código em `brazil_compliance/public/js/party_quick_entry.js`.

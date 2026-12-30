@@ -149,6 +149,7 @@ FIELDS = {
 		"br_registration_status_date",
 		"br_simples_nacional_option",
 		"br_public_administration",
+		"br_lookup_cnpj",
 		"br_legal_name",
 		"br_trade_name",
 		"br_municipal_registration",
@@ -167,6 +168,7 @@ FIELDS = {
 		"br_state_registration",
 		"br_taxpayer_indicator",
 		"br_fiscal_email",
+		"br_lookup_cnpj",
 		"br_simples_nacional_option",
 	],
 }
@@ -203,12 +205,38 @@ class TestManifests(IntegrationTestCase):
 			self.assertTrue(field.collapsible, section)
 			self.assertTrue(field.collapsible_depends_on.startswith("eval:"), section)
 
-	def test_fiscal_sections_stay_in_the_tax_tab(self):
+	def test_customer_and_supplier_layout(self):
 		for doctype in ("Customer", "Supplier"):
-			fields = [field.fieldname for field in frappe.get_meta(doctype).fields]
-			tab = fields[fields.index("tax_tab") : fields.index("items_tab")]
-			self.assertLess(tab.index("br_fiscal_details_section"), tab.index("br_main_cnae"))
-			self.assertEqual(tab[tab.index("br_main_cnae") + 1], "br_secondary_cnaes")
+			with self.subTest(doctype=doctype):
+				meta = frappe.get_meta(doctype)
+				fields = [field.fieldname for field in meta.fields]
+				native = [field.fieldname for field in frappe.get_doc("DocType", doctype).fields]
+				self.assertCountEqual([name for name in fields if name in native], native)
+				details = fields[fields.index("details_tab") : fields.index("contact_and_address_tab")]
+				self.assertEqual(details[details.index("tax_id") + 1], "br_lookup_cnpj")
+				for name in ("default_currency", "br_state_registration", "br_simples_nacional_option"):
+					self.assertIn(name, details)
+				self.assertEqual(meta.get_field("br_activities_section").collapsible, 1)
+				# Frappe hides an empty tab. A site with its own order may have fields in them.
+				for tab in ("tax_tab", "portal_users_tab"):
+					self.assertFalse(meta.get_field(tab).hidden)
+					after = meta.fields[fields.index(tab) + 1 :]
+					self.assertTrue(all(field.fieldtype == "Tab Break" for field in after), tab)
+
+	def test_native_withholding_is_shown_only_when_filled(self):
+		for doctype, fieldname in (
+			("Customer", "tax_withholding_category"),
+			("Supplier", "tax_withholding_group"),
+			("Item", "purchase_tax_withholding_category"),
+			("Sales Invoice", "apply_tds"),
+			("Purchase Invoice", "apply_tds"),
+			("Purchase Invoice Item", "apply_tds"),
+			("Payment Entry", "apply_tds"),
+			("Purchase Taxes and Charges", "is_tax_withholding_account"),
+		):
+			self.assertTrue(
+				frappe.get_meta(doctype).get_field(fieldname).depends_on, f"{doctype}.{fieldname}"
+			)
 
 	def test_company_layout_customized_on_the_site_is_kept(self):
 		name = "Company-stock_tab-depends_on"

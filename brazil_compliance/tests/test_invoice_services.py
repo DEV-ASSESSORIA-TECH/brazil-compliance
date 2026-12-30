@@ -44,6 +44,17 @@ class TestInvoiceServices(LedgerTestCase):
 			self.assertAlmostEqual(doc.get(f"br_{field}"), total, 2, field)
 		self.assertAlmostEqual(sum(row.net_amount for row in doc.br_services), doc.base_net_total, 2)
 
+	def test_added_template_follows_the_withholding_of_each_service(self):
+		items = [{**item, "br_has_inss_withholding": 1} for item in self.two_services()]
+		doc = self.draft("ISS Retido pelo Cliente e Retenções Federais", items=items, br_iss_withheld=1)
+		doc.br_services[1].iss_withheld = 0
+		doc.update({"taxes_and_charges": None, "taxes": []})
+		self.save(doc)
+		self.assertEqual(doc.taxes_and_charges, "ISS a Recolher e Retenções Federais - BIL")
+		self.assertEqual([row.iss_withheld for row in doc.br_services], [1, 0])
+		payable = [tax.tax_amount for tax in doc.taxes if ISS_PAYABLE in tax.account_head]
+		self.assertEqual(payable, [6.67])
+
 	def test_one_charge_and_one_group_for_each_service(self):
 		doc = self.submit("ISS a Recolher", items=self.two_services())
 		doc.reload()

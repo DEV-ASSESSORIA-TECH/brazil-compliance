@@ -1,5 +1,4 @@
-// Company in Brazil: currency of a new company, CNPJ typed with its separators and lookup button next to
-// the tax ID.
+// Company in Brazil: currency of a new company, CNPJ typed with its separators.
 frappe.ui.form.on("Company", {
 	refresh(frm) {
 		brazil_compliance.mask_tax_id_input(frm.fields_dict.tax_id?.$input, () =>
@@ -13,5 +12,4 @@ frappe.ui.form.on("Company", {
 			frm.set_value("default_currency", "BRL");
 		}
 	},
-	br_lookup_cnpj: (frm) => brazil_compliance.lookup_cnpj(frm),
 });

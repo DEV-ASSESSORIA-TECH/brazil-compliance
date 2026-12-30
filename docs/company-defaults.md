@@ -36,6 +36,8 @@ As demais são iguais em todas as empresas:
 | ISS, CBS e IBS a recolher       | `ISS a Recolher`, `CBS a Recolher` e `IBS a Recolher`                                                     |
 | Contas das Retenções Federais   | As [contas dos tributos retidos](#contas-de-tributos)                                                     |
 
+O modo de pagamento em dinheiro da empresa nova usa a mesma conta `Caixa`. Nas empresas já cadastradas, confira-a em **Modo de Pagamento**.
+
 ### Contas de tributos { #contas-de-tributos }
 
 O plano tem estas contas, do tipo Tax, em toda empresa, qualquer que seja o CRT:

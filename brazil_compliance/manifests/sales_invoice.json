@@ -11,7 +11,9 @@
 				"fieldtype": "Section Break",
 				"label": "NFS-e Services",
 				"insert_after": "total_taxes_and_charges",
-				"depends_on": "eval:(doc.br_services || []).length > 1"
+				"depends_on": "eval:(doc.br_services || []).length > 1",
+				"collapsible": 1,
+				"collapsible_depends_on": "eval:doc.docstatus == 0"
 			}
 		},
 		{
@@ -27,7 +29,7 @@
 				"label": "Services by NFS-e",
 				"insert_after": "br_services_section",
 				"options": "BR Invoice Service",
-				"description": "One NFS-e for each row. What is chosen in the invoice applies to all of them; change a row only if it is an exception.",
+				"description": "Change a row only if it is an exception to what was chosen in the invoice.",
 				"no_copy": 1,
 				"print_hide": 1
 			}
@@ -44,7 +46,9 @@
 				"fieldtype": "Section Break",
 				"label": "ISS",
 				"insert_after": "br_services",
-				"depends_on": "eval:(doc.items || []).some((row) => row.br_national_service)"
+				"depends_on": "eval:(doc.items || []).some((row) => row.br_national_service)",
+				"collapsible": 1,
+				"collapsible_depends_on": "eval:doc.docstatus == 0"
 			}
 		},
 		{
@@ -75,8 +79,8 @@
 				"label": "Municipality of Service",
 				"insert_after": "br_iss_taxation",
 				"options": "BR Municipality",
-				"description": "Filled when saving, if empty.",
-				"no_copy": 1
+				"no_copy": 1,
+				"description": ""
 			}
 		},
 		{
@@ -190,7 +194,7 @@
 				"fieldtype": "Percent",
 				"label": "ISS Rate",
 				"insert_after": "br_iss_withheld",
-				"description": "Comes from the ISS rates table. In Simples Nacional, it is calculated when the ISS is withheld, and a typed rate is kept.",
+				"description": "In Simples Nacional, only when the ISS is withheld.",
 				"no_copy": 1,
 				"read_only_depends_on": "eval:(doc.br_services || []).length > 1"
 			}
@@ -224,11 +228,12 @@
 				"dt": "Sales Invoice",
 				"fieldname": "br_iss_base",
 				"fieldtype": "Currency",
-				"label": "ISS Base (Company Currency)",
+				"label": "ISS Base",
 				"insert_after": "br_iss_rate_from_table",
 				"options": "Company:company:default_currency",
 				"read_only": 1,
-				"no_copy": 1
+				"no_copy": 1,
+				"depends_on": "br_iss_amount"
 			}
 		},
 		{
@@ -241,11 +246,12 @@
 				"dt": "Sales Invoice",
 				"fieldname": "br_iss_amount",
 				"fieldtype": "Currency",
-				"label": "ISS Amount (Company Currency)",
+				"label": "ISS Amount",
 				"insert_after": "br_iss_base",
 				"options": "Company:company:default_currency",
 				"read_only": 1,
-				"no_copy": 1
+				"no_copy": 1,
+				"depends_on": "br_iss_amount"
 			}
 		},
 		{
@@ -261,7 +267,8 @@
 				"label": "IBS and CBS",
 				"insert_after": "br_iss_amount",
 				"depends_on": "eval:(doc.items || []).some((row) => row.br_national_service)",
-				"description": "While they are charged, the taxes template adds the CBS and the IBS of the regular regime to the total."
+				"collapsible": 1,
+				"description": ""
 			}
 		},
 		{
@@ -278,8 +285,8 @@
 				"insert_after": "br_ibs_cbs_section",
 				"options": "BR Tax Classification",
 				"link_filters": "[[\"BR Tax Classification\",\"nfse\",\"=\",1]]",
-				"description": "Filled when saving, if empty.",
-				"no_copy": 1
+				"no_copy": 1,
+				"description": ""
 			}
 		},
 		{
@@ -315,7 +322,8 @@
 				"insert_after": "br_default_tax_classification",
 				"length": 3,
 				"read_only": 1,
-				"no_copy": 1
+				"no_copy": 1,
+				"hidden": 1
 			}
 		},
 		{
@@ -332,8 +340,8 @@
 				"insert_after": "br_ibs_cbs_cst",
 				"options": "BR Operation Indicator",
 				"link_filters": "[[\"BR Operation Indicator\",\"nfse\",\"=\",1]]",
-				"description": "Filled when saving, if empty.",
-				"no_copy": 1
+				"no_copy": 1,
+				"description": ""
 			}
 		},
 		{
@@ -370,7 +378,8 @@
 				"default": "0",
 				"read_only": 1,
 				"no_copy": 1,
-				"print_hide": 1
+				"print_hide": 1,
+				"hidden": 1
 			}
 		},
 		{
@@ -396,9 +405,9 @@
 				"dt": "Sales Invoice",
 				"fieldname": "br_ibs_cbs_base",
 				"fieldtype": "Currency",
-				"label": "IBS and CBS Base (Company Currency)",
+				"label": "IBS and CBS Base",
 				"insert_after": "br_ibs_cbs_column",
-				"depends_on": "eval:doc.br_ibs_cbs_base || !doc.br_simples_revenue",
+				"depends_on": "br_ibs_cbs_base",
 				"options": "Company:company:default_currency",
 				"read_only": 1,
 				"no_copy": 1
@@ -416,7 +425,7 @@
 				"fieldtype": "Percent",
 				"label": "CBS Rate",
 				"insert_after": "br_ibs_cbs_base",
-				"depends_on": "eval:doc.br_ibs_cbs_base || !doc.br_simples_revenue",
+				"depends_on": "br_cbs_rate",
 				"precision": "4",
 				"read_only": 1,
 				"no_copy": 1
@@ -432,9 +441,9 @@
 				"dt": "Sales Invoice",
 				"fieldname": "br_cbs_amount",
 				"fieldtype": "Currency",
-				"label": "CBS Amount (Company Currency)",
+				"label": "CBS Amount",
 				"insert_after": "br_cbs_rate",
-				"depends_on": "eval:doc.br_ibs_cbs_base || !doc.br_simples_revenue",
+				"depends_on": "br_cbs_amount",
 				"options": "Company:company:default_currency",
 				"read_only": 1,
 				"no_copy": 1
@@ -452,7 +461,7 @@
 				"fieldtype": "Percent",
 				"label": "State IBS Rate",
 				"insert_after": "br_cbs_amount",
-				"depends_on": "eval:doc.br_ibs_cbs_base || !doc.br_simples_revenue",
+				"depends_on": "br_ibs_state_rate",
 				"precision": "4",
 				"read_only": 1,
 				"no_copy": 1
@@ -468,9 +477,9 @@
 				"dt": "Sales Invoice",
 				"fieldname": "br_ibs_state_amount",
 				"fieldtype": "Currency",
-				"label": "State IBS Amount (Company Currency)",
+				"label": "State IBS Amount",
 				"insert_after": "br_ibs_state_rate",
-				"depends_on": "eval:doc.br_ibs_cbs_base || !doc.br_simples_revenue",
+				"depends_on": "br_ibs_state_amount",
 				"options": "Company:company:default_currency",
 				"read_only": 1,
 				"no_copy": 1
@@ -488,7 +497,7 @@
 				"fieldtype": "Percent",
 				"label": "Municipal IBS Rate",
 				"insert_after": "br_ibs_state_amount",
-				"depends_on": "eval:doc.br_ibs_cbs_base || !doc.br_simples_revenue",
+				"depends_on": "br_ibs_municipal_rate",
 				"precision": "4",
 				"read_only": 1,
 				"no_copy": 1
@@ -504,9 +513,9 @@
 				"dt": "Sales Invoice",
 				"fieldname": "br_ibs_municipal_amount",
 				"fieldtype": "Currency",
-				"label": "Municipal IBS Amount (Company Currency)",
+				"label": "Municipal IBS Amount",
 				"insert_after": "br_ibs_municipal_rate",
-				"depends_on": "eval:doc.br_ibs_cbs_base || !doc.br_simples_revenue",
+				"depends_on": "br_ibs_municipal_amount",
 				"options": "Company:company:default_currency",
 				"read_only": 1,
 				"no_copy": 1
@@ -522,7 +531,7 @@
 				"dt": "Sales Invoice",
 				"fieldname": "br_simples_revenue",
 				"fieldtype": "Currency",
-				"label": "Simples Nacional Gross Revenue (Company Currency)",
+				"label": "Simples Nacional Gross Revenue",
 				"insert_after": "br_ibs_municipal_amount",
 				"depends_on": "eval:doc.br_simples_revenue",
 				"options": "Company:company:default_currency",
@@ -558,7 +567,7 @@
 				"dt": "Sales Invoice",
 				"fieldname": "br_simples_cbs_amount",
 				"fieldtype": "Currency",
-				"label": "CBS Amount in Simples Nacional (Company Currency)",
+				"label": "CBS Amount in Simples Nacional",
 				"insert_after": "br_simples_cbs_rate",
 				"depends_on": "eval:doc.br_simples_revenue",
 				"options": "Company:company:default_currency",
@@ -594,7 +603,7 @@
 				"dt": "Sales Invoice",
 				"fieldname": "br_simples_ibs_amount",
 				"fieldtype": "Currency",
-				"label": "IBS Amount in Simples Nacional (Company Currency)",
+				"label": "IBS Amount in Simples Nacional",
 				"insert_after": "br_simples_ibs_rate",
 				"depends_on": "eval:doc.br_simples_revenue",
 				"options": "Company:company:default_currency",
@@ -615,7 +624,8 @@
 				"label": "Federal Withholdings",
 				"insert_after": "br_simples_ibs_amount",
 				"depends_on": "eval:(doc.items || []).some((row) => row.br_withholding_type || row.br_has_inss_withholding)",
-				"description": "The taxes template deducts them from the total."
+				"collapsible": 1,
+				"description": ""
 			}
 		},
 		{
@@ -670,7 +680,7 @@
 				"dt": "Sales Invoice",
 				"fieldname": "br_inss_deductions",
 				"fieldtype": "Currency",
-				"label": "INSS Base Deductions (Company Currency)",
+				"label": "INSS Base Deductions",
 				"insert_after": "br_inss_waived",
 				"depends_on": "eval:(doc.items || []).some((row) => row.br_has_inss_withholding)",
 				"options": "Company:company:default_currency",
@@ -688,11 +698,12 @@
 				"dt": "Sales Invoice",
 				"fieldname": "br_withholding_base",
 				"fieldtype": "Currency",
-				"label": "IRRF, PIS, COFINS and CSLL Base (Company Currency)",
+				"label": "IRRF, PIS, COFINS and CSLL Base",
 				"insert_after": "br_inss_deductions",
 				"options": "Company:company:default_currency",
 				"read_only": 1,
-				"no_copy": 1
+				"no_copy": 1,
+				"depends_on": "eval:doc.br_irrf_withheld_rate || doc.br_pis_withheld_rate || doc.br_cofins_withheld_rate || doc.br_csll_withheld_rate"
 			}
 		},
 		{
@@ -705,11 +716,12 @@
 				"dt": "Sales Invoice",
 				"fieldname": "br_inss_base",
 				"fieldtype": "Currency",
-				"label": "INSS Base (Company Currency)",
+				"label": "INSS Base",
 				"insert_after": "br_withholding_base",
 				"options": "Company:company:default_currency",
 				"read_only": 1,
-				"no_copy": 1
+				"no_copy": 1,
+				"depends_on": "br_inss_withheld_rate"
 			}
 		},
 		{
@@ -739,7 +751,8 @@
 				"insert_after": "br_withholdings_column",
 				"precision": "4",
 				"read_only": 1,
-				"no_copy": 1
+				"no_copy": 1,
+				"depends_on": "br_irrf_withheld_rate"
 			}
 		},
 		{
@@ -752,11 +765,12 @@
 				"dt": "Sales Invoice",
 				"fieldname": "br_irrf_withheld_amount",
 				"fieldtype": "Currency",
-				"label": "Withheld IRRF (Company Currency)",
+				"label": "Withheld IRRF",
 				"insert_after": "br_irrf_withheld_rate",
 				"options": "Company:company:default_currency",
 				"read_only": 1,
-				"no_copy": 1
+				"no_copy": 1,
+				"depends_on": "br_irrf_withheld_rate"
 			}
 		},
 		{
@@ -773,7 +787,8 @@
 				"insert_after": "br_irrf_withheld_amount",
 				"precision": "4",
 				"read_only": 1,
-				"no_copy": 1
+				"no_copy": 1,
+				"depends_on": "br_pis_withheld_rate"
 			}
 		},
 		{
@@ -786,11 +801,12 @@
 				"dt": "Sales Invoice",
 				"fieldname": "br_pis_withheld_amount",
 				"fieldtype": "Currency",
-				"label": "Withheld PIS (Company Currency)",
+				"label": "Withheld PIS",
 				"insert_after": "br_pis_withheld_rate",
 				"options": "Company:company:default_currency",
 				"read_only": 1,
-				"no_copy": 1
+				"no_copy": 1,
+				"depends_on": "br_pis_withheld_rate"
 			}
 		},
 		{
@@ -807,7 +823,8 @@
 				"insert_after": "br_pis_withheld_amount",
 				"precision": "4",
 				"read_only": 1,
-				"no_copy": 1
+				"no_copy": 1,
+				"depends_on": "br_cofins_withheld_rate"
 			}
 		},
 		{
@@ -820,11 +837,12 @@
 				"dt": "Sales Invoice",
 				"fieldname": "br_cofins_withheld_amount",
 				"fieldtype": "Currency",
-				"label": "Withheld COFINS (Company Currency)",
+				"label": "Withheld COFINS",
 				"insert_after": "br_cofins_withheld_rate",
 				"options": "Company:company:default_currency",
 				"read_only": 1,
-				"no_copy": 1
+				"no_copy": 1,
+				"depends_on": "br_cofins_withheld_rate"
 			}
 		},
 		{
@@ -841,7 +859,8 @@
 				"insert_after": "br_cofins_withheld_amount",
 				"precision": "4",
 				"read_only": 1,
-				"no_copy": 1
+				"no_copy": 1,
+				"depends_on": "br_csll_withheld_rate"
 			}
 		},
 		{
@@ -854,11 +873,12 @@
 				"dt": "Sales Invoice",
 				"fieldname": "br_csll_withheld_amount",
 				"fieldtype": "Currency",
-				"label": "Withheld CSLL (Company Currency)",
+				"label": "Withheld CSLL",
 				"insert_after": "br_csll_withheld_rate",
 				"options": "Company:company:default_currency",
 				"read_only": 1,
-				"no_copy": 1
+				"no_copy": 1,
+				"depends_on": "br_csll_withheld_rate"
 			}
 		},
 		{
@@ -875,7 +895,8 @@
 				"insert_after": "br_csll_withheld_amount",
 				"precision": "4",
 				"read_only": 1,
-				"no_copy": 1
+				"no_copy": 1,
+				"depends_on": "br_inss_withheld_rate"
 			}
 		},
 		{
@@ -888,11 +909,29 @@
 				"dt": "Sales Invoice",
 				"fieldname": "br_inss_withheld_amount",
 				"fieldtype": "Currency",
-				"label": "Withheld INSS (Company Currency)",
+				"label": "Withheld INSS",
 				"insert_after": "br_inss_withheld_rate",
 				"options": "Company:company:default_currency",
 				"read_only": 1,
-				"no_copy": 1
+				"no_copy": 1,
+				"depends_on": "br_inss_withheld_rate"
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "sales_invoice.br_added_taxes_template",
+			"depends_on": [
+				"sales_invoice.br_inss_withheld_amount"
+			],
+			"spec": {
+				"dt": "Sales Invoice",
+				"fieldname": "br_added_taxes_template",
+				"fieldtype": "Data",
+				"label": "Taxes Template Added by the App",
+				"insert_after": "br_inss_withheld_amount",
+				"read_only": 1,
+				"hidden": 1,
+				"print_hide": 1
 			}
 		},
 		{

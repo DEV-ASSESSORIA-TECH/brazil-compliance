@@ -8,6 +8,7 @@ from brazil_compliance.validators.withholdings import AMOUNTS, FIELDS, RATES, TA
 
 NORMAL = "3 - Regime Normal"
 SIMPLES = "1 - Simples Nacional"
+SIMPLES_OVER_SUBLIMIT = "2 - Simples Nacional - excesso de sublimite de receita bruta"
 WITH_PIS_AND_COFINS, WITHOUT_PIS_AND_COFINS = "2027-02-28", "2027-03-01"
 SALES_TEMPLATE = "ISS Retido pelo Cliente e Retenções Federais"
 PURCHASE_TEMPLATE = "Retenções Federais de Terceiros"
@@ -88,13 +89,25 @@ class TestWithholdings(IntegrationTestCase):
 			.name
 		)
 
-	def invoice(self, *services, doctype="Sales Invoice", party=None, day=WITH_PIS_AND_COFINS, **values):
-		"""Saved invoice. Each service is `(type, price)` or `(type, price, has_inss)`."""
+	def invoice(self, *services, **values):
+		"""Saved invoice, with the rows of its template."""
+		doc = self.invoice_values(*services, **values)
+		doc.append_taxes_from_master()
+		if doc.doctype == "Sales Invoice":
+			# The municipal rate of the ISS has its own tests.
+			doc.taxes[0].rate = 0
+		frappe.clear_messages()
+		return doc.insert()
+
+	def invoice_values(
+		self, *services, doctype="Sales Invoice", party=None, day=WITH_PIS_AND_COFINS, **values
+	):
+		"""Each service is `(type, price)` or `(type, price, has_inss)`."""
 		sales = doctype == "Sales Invoice"
 		company = frappe.get_doc("Company", self.company)
 		kind = "Customer" if sales else "Supplier"
 		price_list = "selling" if sales else "buying"
-		doc = frappe.get_doc(
+		return frappe.get_doc(
 			{
 				"doctype": doctype,
 				"company": self.company,
@@ -112,12 +125,6 @@ class TestWithholdings(IntegrationTestCase):
 				**values,
 			}
 		)
-		doc.append_taxes_from_master()
-		if sales:
-			# The municipal rate of the ISS has its own tests.
-			doc.taxes[0].rate = 0
-		frappe.clear_messages()
-		return doc.insert()
 
 	def row(self, sales, company, service_type, price, has_inss=0):
 		return {
@@ -191,6 +198,77 @@ class TestWithholdings(IntegrationTestCase):
 		debit_note.insert()
 		self.assertEqual(debit_note.grand_total, -4167.5)
 		self.assertEqual(self.amounts(debit_note), (-50, -32.5, -150, -50, -550))
+
+	def invoice_without_taxes(self, *services, template=None, **values):
+		"""As the form saves it when the rows of the template were cleared or never chosen."""
+		doc = self.invoice_values(*services, **values)
+		doc.taxes_and_charges = template and f"{template} - BWH"
+		return doc
+
+	def test_missing_rows_are_added(self):
+		service = (PROFESSIONAL, 1000)
+		for template in (None, PURCHASE_TEMPLATE):
+			with self.subTest(template=template):
+				doc = self.invoice_without_taxes(
+					service, template=template, doctype="Purchase Invoice", bill_no="1"
+				).insert()
+				self.assertEqual(doc.taxes_and_charges, f"{PURCHASE_TEMPLATE} - BWH")
+				self.assertEqual((len(doc.taxes), doc.grand_total), (3, 938.5))
+				self.assertNotIn("withholdings of this invoice", self.messages())
+				doc.submit()
+		for withheld, title in ((0, "ISS a Recolher e Retenções Federais"), (1, SALES_TEMPLATE)):
+			with self.subTest(withheld=withheld):
+				doc = self.invoice_without_taxes(service, br_iss_withheld=withheld).insert()
+				self.assertEqual(doc.taxes_and_charges, f"{title} - BWH")
+
+	def test_rows_are_not_added_without_a_withholding(self):
+		for service, values in (
+			((None, 1000), {}),
+			((PROFESSIONAL, 100), {}),
+			((PROFESSIONAL, 1000), {"br_irrf_waived": 1, "br_social_contributions_waived": 1}),
+		):
+			with self.subTest(service=service, values=values):
+				doc = self.invoice_without_taxes(service, **values).insert()
+				self.assertFalse(doc.taxes)
+
+	def test_rows_are_not_added_while_submitting(self):
+		doc = self.invoice_without_taxes(
+			(PROFESSIONAL, 1000), doctype="Purchase Invoice", bill_no="1"
+		).insert()
+		frappe.db.delete("Purchase Taxes and Charges", {"parent": doc.name})
+		doc = frappe.get_doc(doc.doctype, doc.name)
+		frappe.clear_messages()
+		doc.submit()
+		self.assertEqual((len(doc.taxes), doc.grand_total), (0, 1000))
+		self.assertIn("withholdings of this invoice", self.messages())
+
+	def test_iss_paid_in_the_das_is_not_deducted(self):
+		frappe.db.set_value("Company", self.company, "br_crt", SIMPLES)
+		frappe.clear_document_cache("Company", self.company)
+		doc = self.invoice_without_taxes((LABOR, 1000, 1))
+		doc.items[0].br_simples_annex = "Anexo IV"
+		doc.insert()
+		self.assertEqual((doc.br_inss_withheld_amount, doc.grand_total), (110, 890))
+		# The template that was added is not a choice, whether the rows were cleared or waived in between.
+		doc.taxes = []
+		doc.save()
+		self.assertEqual(doc.grand_total, 890)
+		doc.update({"br_inss_waived": 1, "taxes": []})
+		doc.save()
+		self.assertEqual((doc.taxes, doc.grand_total), ([], 1000))
+		doc.br_inss_waived = 0
+		doc.save()
+		self.assertEqual(doc.grand_total, 890)
+		# The rates of a chosen template are kept.
+		doc = self.invoice_without_taxes((LABOR, 1000, 1), template=SALES_TEMPLATE)
+		doc.items[0].br_simples_annex = "Anexo IV"
+		self.assertEqual(doc.insert().grand_total, 840)
+		# Over the sublimit, the ISS is paid as in the regular regime.
+		frappe.db.set_value("Company", self.company, "br_crt", SIMPLES_OVER_SUBLIMIT)
+		frappe.clear_document_cache("Company", self.company)
+		doc = self.invoice_without_taxes((LABOR, 1000, 1))
+		doc.items[0].br_simples_annex = "Anexo IV"
+		self.assertEqual(doc.insert().taxes_and_charges, "ISS a Recolher e Retenções Federais - BWH")
 
 	def test_payment_after_february_has_no_pis_and_cofins(self):
 		for values in ({"due_date": WITHOUT_PIS_AND_COFINS}, {"day": WITHOUT_PIS_AND_COFINS}):
@@ -344,8 +422,8 @@ class TestWithholdings(IntegrationTestCase):
 		self.invoice((PROFESSIONAL, 1000), party={"br_simples_nacional_option": None})
 		self.assertIn("Simples Nacional Option", self.messages())
 		doc = self.invoice((PROFESSIONAL, 1000))
-		doc.taxes = []
-		doc.taxes_and_charges = None
+		# The other rows stay, so the ones of the template are not added.
+		doc.taxes = [tax for tax in doc.taxes if tax.account_head != self.get_account("IRRF a Compensar")]
 		frappe.clear_messages()
 		doc.save()
 		self.assertEqual(self.amounts(doc), (15, 6.5, 30, 10, 0))
