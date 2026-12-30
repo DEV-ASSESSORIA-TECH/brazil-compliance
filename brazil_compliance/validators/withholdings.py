@@ -104,7 +104,11 @@ def add_tax_rows(doc, method=None):
 	if not doc.taxes:
 		return
 	if not chosen and doc.doctype == SALES:
-		set_iss_rows(doc, company)
+		# `set_added_iss_rows` puts the rate, after the hooks that find it.
+		doc.flags.br_added_tax_rows = True
+		if in_das(doc, company):
+			for row in get_iss_rows(doc, company).values():
+				row.rate = 0
 	frappe.msgprint(
 		_("Taxes added from the template {0}").format(frappe.bold(doc.taxes_and_charges)),
 		alert=True,
@@ -124,32 +128,102 @@ def get_company_with_withheld_iss(doc):
 	return company if any(part.get("br_iss_withheld") for part in get_parts(doc)) else None
 
 
-def set_iss_rows(doc, company) -> None:
-	"""The rows of an added template have the maximum rate: put the one of the invoice, when it is known. With
-	several services, `service_taxes.set_tax_rows` puts their amounts."""
+def set_added_iss_rows(doc, method=None):
+	"""`before_validate` hook for Sales Invoice: the ISS rows of a template added by `add_tax_rows` follow the
+	ISS of the draft in every save, until the user changes them. With several services,
+	`service_taxes.set_tax_rows` puts their amounts."""
+	is_new = doc.flags.pop("br_added_tax_rows", False)
+	template = doc.get("br_added_taxes_template")
+	if not template or template != doc.get("taxes_and_charges") or doc.docstatus != 0 or is_return(doc):
+		return
+	company = service_taxes.get_company(doc)
+	if not company or not situation_from_crt(company.get("br_crt")):
+		return
+	parts = get_parts(doc)
+	if is_divided(parts):
+		return
 	rows = {
+		sign: row
+		for sign, row in get_iss_rows(doc, company).items()
+		if is_new or is_automatic(doc, company, sign, row)
+	}
+	if not rows:
+		return
+	if in_das(doc, company):
+		for row in rows.values():
+			set_rate(row, 0)
+		return
+	# ERPNext puts this date in `validate`, and the rate depends on it.
+	doc.posting_date = get_final_date(doc)
+	doc.set_missing_values(for_validate=True)
+	only_services = all(item.get("br_national_service") for item in doc.items)
+	for _attempt in range(service_taxes.MAX_ATTEMPTS):
+		doc.calculate_taxes_and_totals()
+		amounts = [item.base_net_amount for item in doc.items]
+		iss.calculate_iss(doc, company, parts)
+		if doc.flags.br_iss_is_unknown:
+			return
+		for sign, row in rows.items():
+			if only_services:
+				set_rate(row, sign * flt(doc.br_iss_rate))
+			else:
+				# A rate would be over the other items too.
+				service_taxes.set_amount(doc, row, sign * doc.br_iss_amount)
+		# A discount on the grand total depends on the rows, which depend on it.
+		doc.calculate_taxes_and_totals()
+		if amounts == [item.base_net_amount for item in doc.items]:
+			break
+
+
+def in_das(doc, company) -> bool:
+	"""Whether the ISS of the invoice is paid in the DAS, and not in its tax rows."""
+	return not doc.get("br_iss_withheld") and situation_from_crt(company.br_crt).iss_in_simples
+
+
+def get_iss_rows(doc, company) -> dict:
+	"""Rows of the ISS by the sign of their amount."""
+	return {
 		sign: row
 		for field, sign in (("br_iss_expense_account", -1), ("br_iss_payable_account", 1))
 		if company.get(field) and (row := service_taxes.get_tax_row(doc, company.get(field)))
 	}
-	if not doc.get("br_iss_withheld") and situation_from_crt(company.br_crt).iss_in_simples:
-		# Paid in the DAS.
-		for row in rows.values():
-			row.rate = 0
-		return
-	parts = get_parts(doc)
-	if not parts or is_divided(parts):
-		return
-	iss.set_simples_withholding(doc)
-	iss.calculate_iss(doc, company, parts)
-	if doc.flags.br_iss_is_unknown:
-		return
-	for sign, row in rows.items():
-		if all(item.get("br_national_service") for item in doc.items):
-			row.rate = sign * flt(doc.br_iss_rate)
-		else:
-			# A rate would be over the other items too.
-			service_taxes.set_amount(doc, row, sign * doc.br_iss_amount)
+
+
+def set_rate(row, rate: float) -> None:
+	row.update({"charge_type": "On Net Total", "rate": rate, "row_id": None})
+
+
+def is_automatic(doc, company, sign: int, row) -> bool:
+	"""Whether the row still has what the template or the last save put in it."""
+	before = doc.get_doc_before_save()
+	previous = before and get_iss_rows(before, company).get(sign)
+	if not previous:
+		return False
+	from_template = row.charge_type == "On Net Total" and flt(row.rate) == flt(
+		frappe.db.get_value(
+			"Sales Taxes and Charges",
+			{
+				"parent": doc.taxes_and_charges,
+				"parenttype": SALES_TEMPLATE,
+				"account_head": row.account_head,
+			},
+			"rate",
+		)
+	)
+	if len(before.get("br_services") or []) > 1:
+		# `service_taxes.restore_tax_rows` put the row of the template back.
+		return from_template
+	if row.charge_type != previous.charge_type:
+		return False
+	if row.charge_type == "Actual":
+		calculated = service_taxes.to_invoice_currency(before, previous, sign * flt(before.br_iss_amount))
+		return flt(row.tax_amount - previous.tax_amount, 6) == flt(previous.tax_amount - calculated, 6) == 0
+	if flt(row.rate - previous.rate, 6):
+		return False
+	# Without a known rate, the row keeps the one of the template.
+	return not flt(previous.rate - sign * flt(before.br_iss_rate), 6) or (
+		not before.br_iss_rate and from_template
+	)
 
 
 def get_template(doc, company, has_withholdings: bool) -> str | None:
