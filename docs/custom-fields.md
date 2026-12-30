@@ -219,6 +219,12 @@ A seção Serviços por NFS-e aparece quando a fatura tem mais de uma nota; as l
 
 A seção Retenções Federais tem os mesmos campos da [Sales Invoice](#sales-invoice), de `br_withholdings_section` a `br_inss_withheld_amount`, após `total_taxes_and_charges`.
 
+## Purchase Taxes and Charges
+
+| Campo                | Tipo  | Rótulo         | Posição                                                                                                           |
+| -------------------- | ----- | -------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `br_calculated_rate` | Float | Taxa Calculada | após `account_head`; taxa do ISS retido que gerou o valor da linha, em compras com serviços e mercadorias; oculto |
+
 ## Purchase Invoice Item
 
 | Campo                     | Tipo  | Rótulo                    | Posição                                             |

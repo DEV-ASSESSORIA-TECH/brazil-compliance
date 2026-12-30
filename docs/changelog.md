@@ -27,12 +27,18 @@ A primeira empresa já nasce com CNPJ, dados fiscais e endereço, e outros apps 
 
 ### 🐛 Correções
 
+- **ISS retido marcado depois de salvar:** a fatura troca o modelo de impostos que o app incluiu, e o total acompanha a retenção. [Como faturar](iss.md#na-fatura-de-venda)
+- **ISS só sobre os serviços:** em faturas com mercadorias, de venda ou de compra, o imposto não incide mais sobre elas. [Ver as regras](iss-calculation.md#conferencia-dos-impostos)
+- **Compra com desconto sobre o total:** o valor não muda mais a cada gravação. [Ver as retenções](federal-withholdings.md)
+- **Avisos do ISS mais claros:** a fatura avisa quando o ISS está nos impostos sem código de serviço, sem a retenção marcada ou sem a alíquota do município, e para de pedir a alíquota que já foi digitada. [Ver os avisos](iss.md#se-aparecer-um-aviso)
+- **Fornecedor MEI ou do Simples:** a compra não pede mais para separar serviços dos quais nada é retido. [Ver os avisos](federal-withholdings.md#se-aparecer-um-aviso)
 - **CPF e CNPJ sem máscara:** o cliente salvo antes de ter endereço também tem o número formatado, e os cadastros existentes são corrigidos. [Ver as regras](tax-id.md)
 - **Pagamento em dinheiro:** nas empresas novas, usa a conta `Caixa`, e não `Fundo Fixo de Caixa`. [Ver as contas](company-defaults.md)
 - **Contas de estoque e depreciação com o plano do ERPNext:** as contas padrão de ajuste de estoque e de depreciação são da atividade geral, e não da rural, e a de estoque recebido e não faturado tem nome em português. [Ver as contas](company-defaults.md#plano-do-erpnext)
 
 ### ⚠️ Ao atualizar
 
+- Rascunhos com serviços e mercadorias, ou com desconto sobre o total, podem mudar de valor na próxima gravação. Faturas já enviadas não mudam.
 - Uma fatura com ISS retido e sem alíquota não pode mais ser enviada: preencha a [receita](simples-nacional.md) ou digite a alíquota. As já enviadas não mudam.
 - Serviços do mesmo código com NBS ou classificação tributária diferente passam a ser calculados como notas separadas. Faturas já enviadas não mudam.
 - Rode `bench --site <site> migrate` para aplicar a organização dos formulários. Um site que mudou a ordem dos campos da empresa, do cliente ou do fornecedor em **Personalizar Formulário** mantém a sua.
