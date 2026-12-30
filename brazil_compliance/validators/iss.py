@@ -2,7 +2,7 @@
 
 import frappe
 from frappe import _
-from frappe.utils import flt
+from frappe.utils import flt, get_url_to_list
 
 from brazil_compliance.core.taxes import calculate_amount
 from brazil_compliance.core.taxes.iss import (
@@ -32,8 +32,8 @@ from brazil_compliance.validators.invoice_services import (
 	clear_rows,
 	get_parts,
 	get_returned_parts,
-	get_warnings,
 	is_divided,
+	join_warnings,
 	save_parts,
 )
 
@@ -131,10 +131,19 @@ def validate_iss(doc, method=None):
 
 	parts = get_parts(doc)
 	warnings = calculate_iss(doc, company, parts)
+	if doc.docstatus == 1:
+		validate_withheld_rate(parts, warnings)
 	expected = get_expected_taxes(company, parts)
 	if expected is not None:
 		compare_with_taxes(doc, company, expected, warnings)
 	show_warnings(warnings, _("Check the ISS"))
+
+
+def validate_withheld_rate(parts: list, warnings: list[str]) -> None:
+	"""The customer takes the withheld ISS out of the payment: a submitted invoice needs its rate."""
+	if any(part.br_iss_withheld and part.flags.br_iss_is_unknown for part in parts):
+		message = _("The customer withholds the ISS, and its rate is unknown. Fix it before submitting:")
+		frappe.throw("<br><br>".join([message, *warnings]), title=_("Missing ISS Rate"))
 
 
 def calculate_iss(doc, company, parts: list) -> list[str]:
@@ -144,9 +153,9 @@ def calculate_iss(doc, company, parts: list) -> list[str]:
 	for part in parts:
 		part_warnings = []
 		calculate_part(part, company, situation, part_warnings)
-		warnings += get_warnings(part, part_warnings)
+		warnings.append(part_warnings)
 	save_parts(doc, parts, FIELDS)
-	return warnings
+	return join_warnings(parts, warnings)
 
 
 def calculate_part(doc, company, situation, warnings: list[str]) -> None:
@@ -306,13 +315,7 @@ def set_rate(doc, service: str, in_simples: bool, warnings: list[str]) -> bool:
 		if doc.br_iss_rate_from_table:
 			rate = doc.br_iss_rate
 		elif not doc.br_iss_rate:
-			if doc.flags.br_iss_rate_reason:
-				warnings.append(
-					_("The ISS rate was not calculated: {0}.").format(doc.flags.br_iss_rate_reason)
-				)
-			warnings.append(
-				_("Enter the ISS rate: without it in the NFS-e, the customer withholds {0}%").format(MAX_RATE)
-			)
+			warnings.append(get_missing_rate_warning(doc.flags.br_iss_rate_reason))
 	elif not doc.br_iss_municipality:
 		doc.br_iss_rate = 0
 		warnings.append(
@@ -342,6 +345,19 @@ def set_rate(doc, service: str, in_simples: bool, warnings: list[str]) -> bool:
 			_("The ISS rate must be between 0% and {0}%").format(MAX_RATE), title=_("Invalid ISS Rate")
 		)
 	return rate is not None or bool(doc.br_iss_rate)
+
+
+def get_missing_rate_warning(reason: str | None) -> str:
+	"""For a company in Simples Nacional, whose rate is not the one of the municipality."""
+	months = get_link_to_list("BR Simples Nacional Month", _("Simples Nacional Months"))
+	message = _(
+		"In Simples Nacional, the rate of the withheld ISS comes from the revenue in BR > Simples Nacional > {0}, and not from the rates of the municipality. Type the rate if you already know it: without it in the NFS-e, the customer withholds {1}%."
+	).format(months, MAX_RATE)
+	return _("The ISS rate was not calculated: {0}.").format(reason) + " " + message if reason else message
+
+
+def get_link_to_list(doctype: str, label: str) -> str:
+	return f'<a href="{get_url_to_list(doctype)}">{label}</a>'
 
 
 def clear_previous_rate(doc) -> None:

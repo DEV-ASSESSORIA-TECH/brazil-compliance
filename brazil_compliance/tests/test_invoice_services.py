@@ -55,6 +55,50 @@ class TestInvoiceServices(LedgerTestCase):
 		payable = [tax.tax_amount for tax in doc.taxes if ISS_PAYABLE in tax.account_head]
 		self.assertEqual(payable, [6.67])
 
+	def test_withheld_iss_adds_its_rows(self):
+		def save(items, has_warning=False, **values):
+			doc = frappe.copy_doc(self.draft("ISS a Recolher", items=self.two_services()))
+			doc.update({"taxes_and_charges": None, "taxes": [], "items": items, "br_services": [], **values})
+			doc.save() if has_warning else self.save(doc)
+			return doc
+
+		one = [self.item(333.33, REPAIR, PROFESSIONS)]
+		# Without the withholding, the missing rows are only a warning.
+		doc = save(one, has_warning=True)
+		self.assertEqual((doc.taxes, doc.taxes_and_charges), ([], None))
+		doc = save(one, br_iss_withheld=1)
+		self.assertEqual(doc.taxes_and_charges, "ISS Retido pelo Cliente - BIL")
+		# The rate of the municipality, and not the one of the template.
+		self.assertEqual((doc.br_iss_rate, doc.taxes[0].rate, doc.taxes[0].tax_amount), (2, -2, -6.67))
+		# Other items are not in the ISS. The rows of the IBS and the CBS do not fit this invoice.
+		goods = self.item(100, None, None)
+		doc = save([*one, goods], has_warning=True, br_iss_withheld=1)
+		self.assertEqual((doc.taxes[0].charge_type, doc.taxes[0].tax_amount), ("Actual", -6.67))
+		doc = save(self.two_services(), br_iss_withheld=1)
+		self.assertEqual(doc.taxes[0].tax_amount, -56.67)
+		# Only one of them, in its row.
+		doc.update({"br_iss_withheld": 0, "taxes": []})
+		doc.save()
+		self.assertEqual(doc.taxes, [])
+		doc.br_services[1].iss_withheld = 1
+		self.save(doc)
+		self.assertEqual(doc.taxes_and_charges, "ISS a Recolher - BIL")
+		self.assertEqual([row.iss_withheld for row in doc.br_services], [0, 1])
+		payable = [tax.tax_amount for tax in doc.taxes if ISS_PAYABLE in tax.account_head]
+		self.assertEqual(payable, [50])
+
+	def test_withheld_iss_needs_its_rate_to_be_submitted(self):
+		crt = frappe.db.get_value("Company", self.company, "br_crt")
+		self.addCleanup(frappe.clear_document_cache, "Company", self.company)
+		self.addCleanup(frappe.db.set_value, "Company", self.company, "br_crt", crt)
+		frappe.db.set_value("Company", self.company, "br_crt", "1 - Simples Nacional")
+		frappe.clear_document_cache("Company", self.company)
+		doc = self.draft("ISS Retido pelo Cliente", items=[self.item(1000)], br_iss_withheld=1)
+		self.assertRaisesRegex(frappe.ValidationError, "rate is unknown", doc.submit)
+		doc = self.draft("ISS Retido pelo Cliente", items=[self.item(1000)], br_iss_withheld=1, br_iss_rate=3)
+		doc.submit()
+		self.assertEqual(doc.docstatus, 1)
+
 	def test_one_charge_and_one_group_for_each_service(self):
 		doc = self.submit("ISS a Recolher", items=self.two_services())
 		doc.reload()

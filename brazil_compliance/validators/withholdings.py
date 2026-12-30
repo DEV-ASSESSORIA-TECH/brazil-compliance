@@ -24,18 +24,22 @@ from brazil_compliance.core.taxes.withholdings import (
 from brazil_compliance.setup.company import (
 	PURCHASE_TEMPLATE,
 	PURCHASE_WITHHOLDINGS,
+	SALES_ISS,
 	SALES_TEMPLATE,
+	SALES_WITHHELD_ISS,
 	SALES_WITHHOLDINGS,
 	SALES_WITHHOLDINGS_AND_ISS,
 )
+from brazil_compliance.validators import iss, service_taxes
 from brazil_compliance.validators.customer import get_customer_address
 from brazil_compliance.validators.invoice import (
 	compare_accounts,
 	get_final_date,
+	get_services,
 	load_taxes_template,
 	show_warnings,
 )
-from brazil_compliance.validators.invoice_services import get_parts
+from brazil_compliance.validators.invoice_services import get_parts, is_divided
 
 SALES = "Sales Invoice"
 TAXES = ("irrf", "pis", "cofins", "csll", "inss")
@@ -71,33 +75,36 @@ FIELDS = (
 
 def add_tax_rows(doc, method=None):
 	"""`before_validate` hook for Sales and Purchase Invoice, before the ones that set the rates: an invoice with
-	something to withhold and no tax rows receives the ones of its template or, without one, of the template
-	of the withholdings. A tax that is not withheld has its own check."""
-	# The total of a draft does not change while it is submitted; `compare_with_taxes` warns.
+	something to withhold, the ISS of a sale included, and no tax rows receives the ones of its template or,
+	without one, of the template of its case. A tax that is not withheld has its own check."""
+	# The total of a draft does not change while it is submitted; the comparisons with the taxes warn.
 	if doc.get("taxes") or doc.docstatus != 0 or is_return(doc) or doc.flags.dont_auto_add_taxes:
 		return
 	company = get_company(doc)
-	if not company or not get_accounts(doc, company):
+	has_withholdings = bool(company and get_accounts(doc, company))
+	iss_company = get_company_with_withheld_iss(doc)
+	if not has_withholdings and not iss_company:
 		return
 	doc.set_missing_values(for_validate=True)
 	doc.calculate_taxes_and_totals()
-	rates, _unknown = calculate_rates(doc, company, getdate(get_final_date(doc)))
-	if doc.get("taxes") or rates == Withholdings():
+	if has_withholdings:
+		rates, _unknown = calculate_rates(doc, company, getdate(get_final_date(doc)))
+		has_withholdings = rates != Withholdings()
+	if doc.get("taxes") or not (has_withholdings or iss_company):
 		return
+	company = company or iss_company
 	# A template that was added here before is not a choice of the user.
 	chosen = doc.get("taxes_and_charges")
 	if chosen and chosen == doc.get("br_added_taxes_template"):
 		chosen = None
-	doc.taxes_and_charges = chosen or get_template(doc, company)
+	doc.taxes_and_charges = chosen or get_template(doc, company, has_withholdings)
 	if doc.doctype == SALES:
 		doc.br_added_taxes_template = None if chosen else doc.taxes_and_charges
 	doc.append_taxes_from_master()
 	if not doc.taxes:
 		return
-	if not chosen and doc.doctype == SALES and not has_iss_row(doc, company):
-		for row in doc.taxes:
-			if row.account_head == company.br_iss_expense_account:
-				row.rate = 0
+	if not chosen and doc.doctype == SALES:
+		set_iss_rows(doc, company)
 	frappe.msgprint(
 		_("Taxes added from the template {0}").format(frappe.bold(doc.taxes_and_charges)),
 		alert=True,
@@ -105,20 +112,58 @@ def add_tax_rows(doc, method=None):
 	)
 
 
-def has_iss_row(doc, company) -> bool:
-	"""With the CRT 1 and the MEI, the ISS that the customer does not withhold is paid in the DAS."""
-	return bool(doc.get("br_iss_withheld")) or not situation_from_crt(company.br_crt).iss_in_simples
+def get_company_with_withheld_iss(doc):
+	"""The Company of a Sales Invoice in which the customer withholds the ISS of a service."""
+	if doc.doctype != SALES or doc.get("is_opening") == "Yes" or not get_services(doc):
+		return None
+	company = frappe.get_cached_doc("Company", doc.company)
+	if company.country != "Brazil" or not situation_from_crt(company.get("br_crt")):
+		return None
+	if not company.get("br_iss_expense_account"):
+		return None
+	return company if any(part.get("br_iss_withheld") for part in get_parts(doc)) else None
 
 
-def get_template(doc, company) -> str | None:
-	"""Template of the withholdings that `setup.company` creates in a new company."""
+def set_iss_rows(doc, company) -> None:
+	"""The rows of an added template have the maximum rate: put the one of the invoice, when it is known. With
+	several services, `service_taxes.set_tax_rows` puts their amounts."""
+	rows = {
+		sign: row
+		for field, sign in (("br_iss_expense_account", -1), ("br_iss_payable_account", 1))
+		if company.get(field) and (row := service_taxes.get_tax_row(doc, company.get(field)))
+	}
+	if not doc.get("br_iss_withheld") and situation_from_crt(company.br_crt).iss_in_simples:
+		# Paid in the DAS.
+		for row in rows.values():
+			row.rate = 0
+		return
+	parts = get_parts(doc)
+	if not parts or is_divided(parts):
+		return
+	iss.set_simples_withholding(doc)
+	iss.calculate_iss(doc, company, parts)
+	if doc.flags.br_iss_is_unknown:
+		return
+	for sign, row in rows.items():
+		if all(item.get("br_national_service") for item in doc.items):
+			row.rate = sign * flt(doc.br_iss_rate)
+		else:
+			# A rate would be over the other items too.
+			service_taxes.set_amount(doc, row, sign * doc.br_iss_amount)
+
+
+def get_template(doc, company, has_withholdings: bool) -> str | None:
+	"""Template that `setup.company` creates in a new company for the taxes that this invoice withholds."""
 	doctype, title = PURCHASE_TEMPLATE, PURCHASE_WITHHOLDINGS
 	if doc.doctype == SALES:
 		doctype = SALES_TEMPLATE
 		in_simples = situation_from_crt(company.br_crt).iss_in_simples
 		# Each NFS-e of the invoice can have its own withholding.
 		to_pay = not in_simples and any(not part.get("br_iss_withheld") for part in get_parts(doc) or [doc])
-		title = SALES_WITHHOLDINGS if to_pay else SALES_WITHHOLDINGS_AND_ISS
+		if has_withholdings:
+			title = SALES_WITHHOLDINGS if to_pay else SALES_WITHHOLDINGS_AND_ISS
+		else:
+			title = SALES_ISS if to_pay else SALES_WITHHELD_ISS
 	return frappe.db.get_value(doctype, {"company": doc.company, "title": title, "disabled": 0})
 
 

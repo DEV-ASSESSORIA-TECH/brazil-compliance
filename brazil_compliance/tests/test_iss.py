@@ -362,7 +362,13 @@ class TestISSInInvoice(IntegrationTestCase):
 		doc = self.invoice((SOFTWARE, 1000), br_iss_rate=3)
 		self.assertEqual(self.validate(doc), "[]")
 		self.assertEqual((doc.br_iss_rate, doc.br_iss_amount), (0, 0))
-		self.assertIn("5%", self.validate(self.invoice((SOFTWARE, 1000), br_iss_withheld=1)))
+		message = self.validate(self.invoice((SOFTWARE, 1000), br_iss_withheld=1))
+		self.assertIn("5%", message)
+		self.assertIn("br-simples-nacional-month", message)
+		# The same warning of all the services is shown once, without their names.
+		message = self.validate(self.invoice((SOFTWARE, 1000), (WORKS, 500), br_iss_withheld=1))
+		self.assertEqual(message.count("5%"), 1)
+		self.assertNotIn(format_service(SOFTWARE), message)
 		# The effective rate can be below the 2% of the municipalities.
 		doc = self.invoice((SOFTWARE, 1000), taxes=((EXPENSE, -18),), br_iss_withheld=1, br_iss_rate=1.8)
 		self.assertEqual(self.validate(doc), "[]")
