@@ -1957,6 +1957,9 @@ msgstr "BR Serviço da Fatura"
 msgid "Net Amount (Company Currency)"
 msgstr "Valor Líquido (Moeda da Empresa)"
 
+msgid "Company Tax Accounts"
+msgstr "Contas de Impostos da Empresa"
+
 msgid "Chosen Fields"
 msgstr "Campos Escolhidos"
 

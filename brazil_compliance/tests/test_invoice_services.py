@@ -243,3 +243,24 @@ class TestInvoiceServices(LedgerTestCase):
 			item.idx = number
 		doc.save()
 		self.assertEqual([(row.nbs, row.iss_withheld) for row in doc.br_services], [(second, 1), (first, 0)])
+
+	def test_return_after_the_accounts_changed(self):
+		invoice = self.submit("ISS a Recolher", items=self.two_services())
+		company = frappe.get_doc("Company", self.company)
+		payable, cbs = company.br_iss_payable_account, company.br_cbs_payable_account
+		# One account has another tax now, and the other is of no tax.
+		company.db_set({"br_iss_payable_account": cbs, "br_cbs_payable_account": None})
+		frappe.clear_document_cache("Company", self.company)
+		try:
+			doc = make_sales_return(invoice.name)
+			doc.update({"set_posting_time": 1, "posting_date": CHARGED, "items": [doc.items[1]]})
+			doc.insert()
+			doc.save()
+			doc.submit()
+			row = invoice.br_services[1]
+			self.assertLedger(
+				doc, **{ISS_EXPENSE: -6.67, ISS_PAYABLE: 6.67, CBS: row.cbs_amount, INCOME: 333.33}
+			)
+		finally:
+			company.db_set({"br_iss_payable_account": payable, "br_cbs_payable_account": cbs})
+			frappe.clear_document_cache("Company", self.company)

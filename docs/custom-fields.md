@@ -206,6 +206,12 @@ A seção Serviços por NFS-e aparece quando a fatura tem mais de uma nota; as l
 | `br_has_inss_withholding` | Check                           | Retenção de INSS                         | após `br_withholding_type`; vem do Item; só leitura                      |
 | `br_service_number`       | Int                             | Número do Serviço na Fatura              | após `br_has_inss_withholding`; número da linha em `br_services`; oculto |
 
+## Sales Taxes and Charges
+
+| Campo                 | Tipo       | Rótulo                        | Posição                                                                                                |
+| --------------------- | ---------- | ----------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `br_company_accounts` | Small Text | Contas de Impostos da Empresa | após `account_head`; campos da Company cujo imposto está na linha, em faturas com várias NFS-e; oculto |
+
 ## Purchase Invoice
 
 A seção Retenções Federais tem os mesmos campos da [Sales Invoice](#sales-invoice), de `br_withholdings_section` a `br_inss_withheld_amount`, após `total_taxes_and_charges`.

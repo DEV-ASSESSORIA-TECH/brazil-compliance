@@ -60,6 +60,8 @@ def set_calculated_rows(doc, company, parts: list) -> None:
 	for account, amount in get_amounts_by_account(company, expected).items():
 		if row := get_tax_row(doc, account):
 			set_amount(doc, row, amount)
+			# A return finds the row by it, even when the Company has other accounts by then.
+			row.br_company_accounts = ",".join(field for field in ACCOUNTS if company.get(field) == account)
 	# What is no longer known does not keep the amount calculated before. A typed one is kept.
 	for account in get_accounts(company, set(ACCOUNTS) - set(expected)):
 		if has_calculated_amount(doc, before, account):
@@ -70,10 +72,11 @@ def set_return_rows(doc, company) -> None:
 	"""ERPNext copies the rows of the invoice, with the whole amount: the return has only its items."""
 	iss.repeat_returned_invoice(doc)
 	ibs_cbs.repeat_returned_invoice(doc)
-	returned = get_possible_amounts(company, get_returned_parts(doc))
 	invoice = frappe.get_doc("Sales Invoice", doc.return_against)
-	original = get_possible_amounts(company, get_saved_parts(invoice))
-	for account in get_accounts(company, ACCOUNTS):
+	accounts = get_invoice_accounts(company, invoice)
+	returned = get_possible_amounts(accounts, get_returned_parts(doc))
+	original = get_possible_amounts(accounts, get_saved_parts(invoice))
+	for account in get_accounts(accounts, ACCOUNTS):
 		row = get_tax_row(doc, account)
 		# An amount that is not the calculated one was typed in the invoice.
 		position = find_calculated(invoice, account, original)
@@ -98,7 +101,7 @@ def restore_tax_rows(doc, method=None):
 		if has_calculated_amount(doc, before, account):
 			source = template.get(account) or frappe._dict(charge_type="On Net Total")
 			values = {"charge_type": source.charge_type, "rate": flt(source.rate), "row_id": source.row_id}
-			get_tax_row(doc, account).update({**values, "tax_amount": 0})
+			get_tax_row(doc, account).update({**values, "tax_amount": 0, "br_company_accounts": None})
 
 
 def get_company(doc):
@@ -107,6 +110,16 @@ def get_company(doc):
 		return None
 	company = frappe.get_cached_doc("Company", doc.company)
 	return company if company.country == "Brazil" and get_services(doc) else None
+
+
+def get_invoice_accounts(company, invoice) -> dict[str, str | None]:
+	"""Accounts of the Company, by field, as they were when the invoice was calculated."""
+	accounts = {field: company.get(field) for field in ACCOUNTS}
+	for row in invoice.taxes:
+		for field in (row.get("br_company_accounts") or "").split(","):
+			if field in accounts:
+				accounts[field] = row.account_head
+	return accounts
 
 
 def get_accounts(company, fields) -> set[str]:
