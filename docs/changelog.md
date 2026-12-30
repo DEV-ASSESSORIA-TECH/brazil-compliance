@@ -11,6 +11,11 @@ A primeira empresa já nasce com CNPJ, dados fiscais e endereço, e outros apps 
 - **Fatura com vários serviços:** serviços com códigos diferentes cabem na mesma fatura e na mesma cobrança. O app calcula o ISS, o IBS e a CBS de cada NFS-e e põe a soma nos impostos. [Como usar](invoice-services.md)
 - **Plano de contas brasileiro próprio:** numerado e enxuto, com as contas do que a empresa faz: serviços, comércio, indústria ou mais de um. Os CNAEs sugerem as atividades, e uma nova atividade acrescenta só o que falta. [Ver o plano](chart-of-accounts.md)
 - **CNPJ e endereço na configuração inicial:** o assistente que cria a primeira empresa busca o CNPJ e o CEP e grava os dados fiscais e o endereço. [Como usar](company.md#primeira-empresa)
+- **Cliente e fornecedor como a empresa:** o CNPJ com **Buscar CNPJ**, os nomes, a moeda e os dados fiscais ficam na aba **Detalhes**, e as duas telas têm oito abas. As abas **Visão Geral** e **Itens** estão em português. [Ver os cadastros](customers-suppliers.md)
+- **Faturas mais curtas:** **IBS e CBS** e **Retenções Federais** vêm recolhidas, o **ISS** se recolhe depois do envio, e alíquotas e valores zerados não aparecem.
+- **Retenções sem escolher o modelo:** a fatura com algo a reter e sem linhas de imposto recebe as do modelo ao salvar. [Como funciona](federal-withholdings.md#sem-linhas)
+- **Moeda do cadastro:** um cliente ou fornecedor novo do Brasil vem com `BRL`.
+- **Sem a retenção de outros países:** os campos da retenção do ERPNext só aparecem se estiverem preenchidos. [Ver os campos](federal-withholdings.md#retencao-do-erpnext)
 - **Endereços da empresa em colunas:** cada endereço usa a largura do formulário. [Ver os endereços](address.md)
 - **Aba Contas mais curta:** os campos da empresa ocupam as duas colunas, e as seções sem uso ficam recolhidas. A função que aprova exceções de orçamento fica na aba **Encerramento de contas**. [Ver a empresa](company.md)
 - **Listas dos cadastros sem repetição:** CNAE, serviços, NBS, classificação tributária e demais tabelas mostram a descrição e o código uma vez cada, sem curtidas e comentários. A busca continua aceitando código ou descrição, e os campos dos outros formulários continuam mostrando os dois. [Ver as tabelas](service-tables.md#listas)
@@ -20,12 +25,15 @@ A primeira empresa já nasce com CNPJ, dados fiscais e endereço, e outros apps 
 
 ### 🐛 Correções
 
+- **CPF e CNPJ sem máscara:** o cliente salvo antes de ter endereço também tem o número formatado, e os cadastros existentes são corrigidos. [Ver as regras](tax-id.md)
+- **Pagamento em dinheiro:** nas empresas novas, usa a conta `Caixa`, e não `Fundo Fixo de Caixa`. [Ver as contas](company-defaults.md)
 - **Contas de estoque e depreciação com o plano do ERPNext:** as contas padrão de ajuste de estoque e de depreciação são da atividade geral, e não da rural, e a de estoque recebido e não faturado tem nome em português. [Ver as contas](company-defaults.md#plano-do-erpnext)
 
 ### ⚠️ Ao atualizar
 
 - Serviços do mesmo código com NBS ou classificação tributária diferente passam a ser calculados como notas separadas. Faturas já enviadas não mudam.
-- Rode `bench --site <site> migrate` para aplicar a organização da aba **Contas**. Um site que mudou a ordem dos campos da empresa em **Personalizar Formulário** mantém a sua.
+- Rode `bench --site <site> migrate` para aplicar a organização dos formulários. Um site que mudou a ordem dos campos da empresa, do cliente ou do fornecedor em **Personalizar Formulário** mantém a sua.
+- Nas empresas já cadastradas, a conta do pagamento em dinheiro não muda: confira-a em **Modo de Pagamento**.
 - Uma lista com colunas salvas no site, o que o Frappe faz ao ajustar a largura de uma coluna, continua com as repetidas: [remova-as](service-tables.md#listas).
 - O plano de contas e as contas padrão das empresas já cadastradas não mudam: [confira-as](company-defaults.md#empresas-ja-cadastradas).
 

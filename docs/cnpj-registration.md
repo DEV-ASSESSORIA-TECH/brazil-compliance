@@ -12,7 +12,7 @@ Dados do cartão CNPJ no Customer: matriz ou filial, data de abertura e situaç�
 | Situação Cadastral         | `br_registration_status`      | `Ativa`, `Suspensa`, `Inapta`, `Baixada` ou `Nula`              |
 | Data da Situação Cadastral | `br_registration_status_date` | Data em que a situação começou; se `Baixada`, é a data da baixa |
 
-Todos são opcionais e aparecem quando **CPF/CNPJ** tem 14 caracteres. [Buscar CNPJ](lookups.md#buscar-os-dados-de-um-cnpj) preenche todos menos a matriz; também dá para preencher à mão ou pela importação de dados.
+Ficam na aba **Detalhes**, na seção recolhida **Cartão CNPJ**. Todos são opcionais e aparecem quando **CPF/CNPJ** tem 14 caracteres. [Buscar CNPJ](lookups.md#buscar-os-dados-de-um-cnpj) preenche todos menos a matriz; também dá para preencher à mão ou pela importação de dados.
 
 A situação não é atualizada sozinha: vale a do último preenchimento. Ela só informa: não bloqueia vendas nem desativa o cliente. Para isso, use os campos nativos **Desativado** e **Está Congelado**.
 

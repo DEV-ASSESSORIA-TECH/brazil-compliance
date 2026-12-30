@@ -4,6 +4,18 @@
 	"resources": [
 		{
 			"type": "custom_field",
+			"id": "customer.br_lookup_cnpj",
+			"spec": {
+				"dt": "Customer",
+				"fieldname": "br_lookup_cnpj",
+				"fieldtype": "Button",
+				"label": "Look Up CNPJ",
+				"depends_on": "eval:doc.customer_type != 'Individual'",
+				"insert_after": "tax_id"
+			}
+		},
+		{
+			"type": "custom_field",
 			"id": "customer.br_legal_name",
 			"spec": {
 				"dt": "Customer",
@@ -34,20 +46,62 @@
 		},
 		{
 			"type": "custom_field",
+			"id": "customer.br_fiscal_details_section",
+			"spec": {
+				"dt": "Customer",
+				"fieldname": "br_fiscal_details_section",
+				"fieldtype": "Section Break",
+				"insert_after": "image",
+				"label": "Fiscal Registration",
+				"collapsible": 0
+			}
+		},
+		{
+			"type": "custom_field",
 			"id": "customer.br_state_registration",
+			"depends_on": [
+				"customer.br_fiscal_details_section"
+			],
 			"spec": {
 				"dt": "Customer",
 				"fieldname": "br_state_registration",
 				"fieldtype": "Data",
 				"label": "State Registration",
-				"insert_after": "tax_id"
+				"insert_after": "br_fiscal_details_section"
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "customer.br_municipal_registration",
+			"depends_on": [
+				"customer.br_state_registration"
+			],
+			"spec": {
+				"dt": "Customer",
+				"fieldname": "br_municipal_registration",
+				"fieldtype": "Data",
+				"label": "Municipal Registration",
+				"insert_after": "br_state_registration"
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "customer.br_fiscal_details_column",
+			"depends_on": [
+				"customer.br_municipal_registration"
+			],
+			"spec": {
+				"dt": "Customer",
+				"fieldname": "br_fiscal_details_column",
+				"fieldtype": "Column Break",
+				"insert_after": "br_municipal_registration"
 			}
 		},
 		{
 			"type": "custom_field",
 			"id": "customer.br_taxpayer_indicator",
 			"depends_on": [
-				"customer.br_state_registration"
+				"customer.br_fiscal_details_column"
 			],
 			"spec": {
 				"dt": "Customer",
@@ -56,71 +110,72 @@
 				"label": "Taxpayer Indicator",
 				"options": "\nContribuinte\nContribuinte isento\nNão contribuinte",
 				"description": "",
-				"insert_after": "br_state_registration"
+				"insert_after": "br_fiscal_details_column"
 			}
 		},
 		{
 			"type": "custom_field",
 			"id": "customer.br_fiscal_email",
+			"depends_on": [
+				"customer.br_taxpayer_indicator"
+			],
 			"spec": {
 				"dt": "Customer",
 				"fieldname": "br_fiscal_email",
 				"fieldtype": "Data",
 				"options": "Email",
 				"label": "Fiscal Documents Email",
-				"insert_after": "tax_withholding_category"
+				"insert_after": "br_taxpayer_indicator"
 			}
 		},
 		{
 			"type": "custom_field",
-			"id": "customer.br_fiscal_details_section",
+			"id": "customer.br_taxation_section",
 			"depends_on": [
 				"customer.br_fiscal_email"
 			],
 			"spec": {
 				"dt": "Customer",
-				"fieldname": "br_fiscal_details_section",
+				"fieldname": "br_taxation_section",
 				"fieldtype": "Section Break",
-				"insert_after": "br_fiscal_email",
-				"label": "Other Fiscal Data",
-				"collapsible": 1
-			}
-		},
-		{
-			"type": "custom_field",
-			"id": "customer.br_municipal_registration",
-			"depends_on": [
-				"customer.br_fiscal_details_section"
-			],
-			"spec": {
-				"dt": "Customer",
-				"fieldname": "br_municipal_registration",
-				"fieldtype": "Data",
-				"label": "Municipal Registration",
-				"insert_after": "br_fiscal_details_section"
+				"label": "Taxation",
+				"insert_after": "br_fiscal_email"
 			}
 		},
 		{
 			"type": "custom_field",
 			"id": "customer.br_simples_nacional_option",
 			"depends_on": [
-				"customer.br_municipal_registration"
+				"customer.br_taxation_section"
 			],
 			"spec": {
 				"dt": "Customer",
 				"fieldname": "br_simples_nacional_option",
 				"fieldtype": "Select",
 				"label": "Simples Nacional Option",
-				"insert_after": "br_municipal_registration",
+				"insert_after": "br_taxation_section",
 				"options": "\nNão optante\nME/EPP\nMEI",
 				"depends_on": "eval:doc.customer_type != 'Individual'"
 			}
 		},
 		{
 			"type": "custom_field",
-			"id": "customer.br_public_administration",
+			"id": "customer.br_taxation_column",
 			"depends_on": [
 				"customer.br_simples_nacional_option"
+			],
+			"spec": {
+				"dt": "Customer",
+				"fieldname": "br_taxation_column",
+				"fieldtype": "Column Break",
+				"insert_after": "br_simples_nacional_option"
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "customer.br_public_administration",
+			"depends_on": [
+				"customer.br_taxation_column"
 			],
 			"spec": {
 				"dt": "Customer",
@@ -128,15 +183,31 @@
 				"fieldtype": "Check",
 				"label": "Public Administration",
 				"default": "0",
-				"insert_after": "br_simples_nacional_option",
+				"insert_after": "br_taxation_column",
 				"description": "Government bodies and public agencies and foundations. Not for state-owned companies."
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "customer.br_activities_section",
+			"depends_on": [
+				"customer.br_public_administration"
+			],
+			"spec": {
+				"dt": "Customer",
+				"fieldname": "br_activities_section",
+				"fieldtype": "Section Break",
+				"label": "Economic Activities",
+				"collapsible": 1,
+				"depends_on": "eval:doc.customer_type != 'Individual'",
+				"insert_after": "br_public_administration"
 			}
 		},
 		{
 			"type": "custom_field",
 			"id": "customer.br_main_cnae",
 			"depends_on": [
-				"customer.br_public_administration"
+				"customer.br_activities_section"
 			],
 			"spec": {
 				"dt": "Customer",
@@ -144,14 +215,27 @@
 				"fieldtype": "Link",
 				"options": "BR CNAE",
 				"label": "Main CNAE",
-				"insert_after": "br_public_administration"
+				"insert_after": "br_activities_section"
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "customer.br_activities_column",
+			"depends_on": [
+				"customer.br_main_cnae"
+			],
+			"spec": {
+				"dt": "Customer",
+				"fieldname": "br_activities_column",
+				"fieldtype": "Column Break",
+				"insert_after": "br_main_cnae"
 			}
 		},
 		{
 			"type": "custom_field",
 			"id": "customer.br_secondary_cnaes",
 			"depends_on": [
-				"customer.br_main_cnae"
+				"customer.br_activities_column"
 			],
 			"spec": {
 				"dt": "Customer",
@@ -159,68 +243,37 @@
 				"fieldtype": "Table MultiSelect",
 				"options": "BR Secondary CNAE",
 				"label": "Secondary CNAEs",
-				"insert_after": "br_main_cnae"
+				"insert_after": "br_activities_column"
 			}
 		},
 		{
 			"type": "custom_field",
-			"id": "customer.br_lookup_source",
+			"id": "customer.br_registration_section",
 			"depends_on": [
 				"customer.br_secondary_cnaes"
 			],
 			"spec": {
 				"dt": "Customer",
-				"fieldname": "br_lookup_source",
-				"fieldtype": "Data",
-				"label": "Lookup Source",
-				"insert_after": "br_secondary_cnaes",
-				"depends_on": "eval:doc.br_lookup_source",
-				"read_only": 1,
-				"no_copy": 1
+				"fieldname": "br_registration_section",
+				"fieldtype": "Section Break",
+				"label": "CNPJ Registration",
+				"collapsible": 1,
+				"depends_on": "eval:(doc.tax_id || '').replace(/[^0-9A-Za-z]/g, '').length == 14",
+				"insert_after": "br_secondary_cnaes"
 			}
-		},
-		{
-			"type": "custom_field",
-			"id": "customer.br_lookup_date",
-			"depends_on": [
-				"customer.br_lookup_source"
-			],
-			"spec": {
-				"dt": "Customer",
-				"fieldname": "br_lookup_date",
-				"fieldtype": "Datetime",
-				"label": "Lookup Date",
-				"insert_after": "br_lookup_source",
-				"depends_on": "eval:doc.br_lookup_source",
-				"read_only": 1,
-				"no_copy": 1
-			}
-		},
-		{
-			"type": "custom_field",
-			"id": "customer.br_fiscal_details_column",
-			"spec": {
-				"dt": "Customer",
-				"fieldname": "br_fiscal_details_column",
-				"fieldtype": "Column Break",
-				"insert_after": "br_lookup_date"
-			},
-			"depends_on": [
-				"customer.br_lookup_date"
-			]
 		},
 		{
 			"type": "custom_field",
 			"id": "customer.br_establishment_type",
 			"depends_on": [
-				"customer.br_fiscal_details_column"
+				"customer.br_registration_section"
 			],
 			"spec": {
 				"dt": "Customer",
 				"fieldname": "br_establishment_type",
 				"fieldtype": "Select",
 				"label": "Establishment Type",
-				"insert_after": "br_fiscal_details_column",
+				"insert_after": "br_registration_section",
 				"depends_on": "eval:(doc.tax_id || '').replace(/[^0-9A-Za-z]/g, '').length == 14",
 				"options": "\nMatriz\nFilial",
 				"in_standard_filter": 1,
@@ -292,6 +345,171 @@
 				"insert_after": "br_registration_status",
 				"depends_on": "eval:(doc.tax_id || '').replace(/[^0-9A-Za-z]/g, '').length == 14",
 				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "customer.br_registration_column",
+			"depends_on": [
+				"customer.br_registration_status_date"
+			],
+			"spec": {
+				"dt": "Customer",
+				"fieldname": "br_registration_column",
+				"fieldtype": "Column Break",
+				"insert_after": "br_registration_status_date"
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "customer.br_lookup_source",
+			"depends_on": [
+				"customer.br_registration_column"
+			],
+			"spec": {
+				"dt": "Customer",
+				"fieldname": "br_lookup_source",
+				"fieldtype": "Data",
+				"label": "Lookup Source",
+				"insert_after": "br_registration_column",
+				"depends_on": "eval:doc.br_lookup_source",
+				"read_only": 1,
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "customer.br_lookup_date",
+			"depends_on": [
+				"customer.br_lookup_source"
+			],
+			"spec": {
+				"dt": "Customer",
+				"fieldname": "br_lookup_date",
+				"fieldtype": "Datetime",
+				"label": "Lookup Date",
+				"insert_after": "br_lookup_source",
+				"depends_on": "eval:doc.br_lookup_source",
+				"read_only": 1,
+				"no_copy": 1
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "customer.br_portal_section",
+			"spec": {
+				"dt": "Customer",
+				"fieldname": "br_portal_section",
+				"fieldtype": "Section Break",
+				"label": "Portal Users",
+				"collapsible": 1,
+				"insert_after": "release_date"
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "customer.br_sales_team_section",
+			"spec": {
+				"dt": "Customer",
+				"fieldname": "br_sales_team_section",
+				"fieldtype": "Section Break",
+				"label": "Sales Team",
+				"collapsible": 1,
+				"collapsible_depends_on": "eval:doc.account_manager || (doc.sales_team || []).length",
+				"insert_after": "supplier_numbers"
+			}
+		},
+		{
+			"type": "document",
+			"policy": "default",
+			"id": "customer.field_order",
+			"depends_on": [
+				"customer.br_lookup_cnpj",
+				"customer.br_legal_name",
+				"customer.br_trade_name",
+				"customer.br_fiscal_details_section",
+				"customer.br_state_registration",
+				"customer.br_municipal_registration",
+				"customer.br_fiscal_details_column",
+				"customer.br_taxpayer_indicator",
+				"customer.br_fiscal_email",
+				"customer.br_taxation_section",
+				"customer.br_simples_nacional_option",
+				"customer.br_taxation_column",
+				"customer.br_public_administration",
+				"customer.br_activities_section",
+				"customer.br_main_cnae",
+				"customer.br_activities_column",
+				"customer.br_secondary_cnaes",
+				"customer.br_registration_section",
+				"customer.br_establishment_type",
+				"customer.br_head_office",
+				"customer.br_opening_date",
+				"customer.br_registration_status",
+				"customer.br_registration_status_date",
+				"customer.br_registration_column",
+				"customer.br_lookup_source",
+				"customer.br_lookup_date",
+				"customer.br_portal_section",
+				"customer.br_sales_team_section"
+			],
+			"spec": {
+				"doctype": "Property Setter",
+				"identity": {
+					"fields": {
+						"doctype_or_field": "DocType",
+						"doc_type": "Customer",
+						"property": "field_order"
+					}
+				},
+				"fields": {
+					"property_type": "Data",
+					"value": "[\"overview_tab\", \"overview_html\", \"details_tab\", \"basic_info\", \"naming_series\", \"tax_id\", \"br_lookup_cnpj\", \"customer_name\", \"br_legal_name\", \"br_trade_name\", \"column_break0\", \"customer_type\", \"gender\", \"customer_group\", \"territory\", \"default_currency\", \"default_price_list\", \"image\", \"br_fiscal_details_section\", \"br_state_registration\", \"br_municipal_registration\", \"br_fiscal_details_column\", \"br_taxpayer_indicator\", \"br_fiscal_email\", \"br_taxation_section\", \"br_simples_nacional_option\", \"br_taxation_column\", \"br_public_administration\", \"br_activities_section\", \"br_main_cnae\", \"br_activities_column\", \"br_secondary_cnaes\", \"br_registration_section\", \"br_establishment_type\", \"br_head_office\", \"br_opening_date\", \"br_registration_status\", \"br_registration_status_date\", \"br_registration_column\", \"br_lookup_source\", \"br_lookup_date\", \"contact_and_address_tab\", \"address_contacts\", \"address_html\", \"column_break1\", \"contact_html\", \"primary_address_and_contact_detail\", \"column_break_26\", \"customer_primary_address\", \"primary_address\", \"column_break_nwor\", \"customer_primary_contact\", \"mobile_no\", \"email_id\", \"first_name\", \"last_name\", \"accounting_tab\", \"section_break_hwkr\", \"payment_terms\", \"column_break_yvyu\", \"default_bank_account\", \"taxation_section\", \"tax_category\", \"column_break_21\", \"tax_withholding_group\", \"tax_withholding_category\", \"default_receivable_accounts\", \"default_accounts_column\", \"accounts\", \"credit_limit_section\", \"credit_limit_column\", \"credit_limits\", \"internal_customer_section\", \"is_internal_customer\", \"represents_company\", \"section_break_nrvh\", \"companies\", \"items_tab\", \"frequently_bought_html\", \"party_specific_items_section\", \"party_specific_items_html\", \"settings_tab\", \"company_restrictions_section\", \"restrict_to_companies\", \"allowed_companies\", \"section_break_ario\", \"so_required\", \"dn_required\", \"column_break_53\", \"disabled\", \"is_frozen\", \"block_customer_section\", \"on_hold\", \"release_date\", \"br_portal_section\", \"portal_users\", \"more_info_tab\", \"references_section\", \"lead_name\", \"opportunity_name\", \"column_break_wlbg\", \"prospect_name\", \"section_break_objq\", \"market_segment\", \"industry\", \"alias\", \"website\", \"language\", \"customer_pos_id\", \"column_break_hdmn\", \"customer_details\", \"supplier_numbers_section\", \"supplier_numbers_column\", \"supplier_numbers\", \"br_sales_team_section\", \"account_manager\", \"sales_team\", \"sales_team_section\", \"default_sales_partner\", \"column_break_66\", \"default_commission_rate\", \"loyalty_points_tab\", \"loyalty_program\", \"column_break_54\", \"loyalty_program_tier\", \"connections_tab\", \"tax_tab\", \"sales_team_tab\", \"portal_users_tab\"]"
+				}
+			}
+		},
+		{
+			"type": "property_setter",
+			"policy": "default",
+			"id": "customer.tax_tab.hidden",
+			"spec": {
+				"doc_type": "Customer",
+				"field_name": "tax_tab",
+				"property": "hidden",
+				"value": 1
+			}
+		},
+		{
+			"type": "property_setter",
+			"policy": "default",
+			"id": "customer.portal_users_tab.hidden",
+			"spec": {
+				"doc_type": "Customer",
+				"field_name": "portal_users_tab",
+				"property": "hidden",
+				"value": 1
+			}
+		},
+		{
+			"type": "property_setter",
+			"policy": "default",
+			"id": "customer.sales_team_tab.hidden",
+			"spec": {
+				"doc_type": "Customer",
+				"field_name": "sales_team_tab",
+				"property": "hidden",
+				"value": 1
+			}
+		},
+		{
+			"type": "property_setter",
+			"policy": "default",
+			"id": "customer.taxation_section.label",
+			"spec": {
+				"doc_type": "Customer",
+				"field_name": "taxation_section",
+				"property": "label",
+				"value": "Taxes"
 			}
 		}
 	]

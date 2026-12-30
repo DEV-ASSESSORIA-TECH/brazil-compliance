@@ -1,6 +1,9 @@
 // Forms of Company, Customer and Supplier: CNPJ lookup, collapsed secondary CNAEs, and the address in a
 // dialog, after the first save and from the list of addresses.
-for (const doctype of ["Company", "Customer", "Supplier"]) {
+// Each of the three forms runs this file: registering again would repeat every handler.
+const cnpj_doctypes = brazil_compliance.has_cnpj_forms ? [] : ["Company", "Customer", "Supplier"];
+brazil_compliance.has_cnpj_forms = true;
+for (const doctype of cnpj_doctypes) {
 	frappe.ui.form.on(doctype, {
 		refresh(frm) {
 			frm.br_tax_id = brazil_compliance.normalize_tax_id(frm.doc.tax_id);
@@ -9,7 +12,7 @@ for (const doctype of ["Company", "Customer", "Supplier"]) {
 			brazil_compliance.add_address_edit_buttons(frm);
 			if (frm.doctype === "Company") brazil_compliance.show_address_columns(frm);
 		},
-		country: brazil_compliance.toggle_cnpj_lookup,
+		br_lookup_cnpj: (frm) => brazil_compliance.lookup_cnpj(frm),
 		br_secondary_cnaes: brazil_compliance.show_secondary_cnaes,
 		tax_id(frm) {
 			const tax_id = brazil_compliance.normalize_tax_id(frm.doc.tax_id);

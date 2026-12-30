@@ -22,7 +22,7 @@ Ao aplicar, **Origem da Consulta** (`br_lookup_source`) e **Data da Consulta** (
 
 ## Buscar os dados de um CNPJ
 
-1. Em Company, Customer ou Supplier, preencha **CPF/CNPJ** com o CNPJ, numérico ou alfanumérico, e clique em **Buscar CNPJ**. Em Company e Supplier, o botão aparece quando **País** é `Brasil`; na Company, fica ao lado do campo.
+1. Em Company, Customer ou Supplier, preencha **CPF/CNPJ** com o CNPJ, numérico ou alfanumérico, e clique em **Buscar CNPJ**. O botão fica ao lado do campo. Em Company e Supplier, aparece quando **País** é `Brasil`; em Customer e Supplier, só para empresas.
 1. A janela mostra a situação cadastral, em vermelho quando não é `ATIVA`, a opção pelo Simples Nacional e pelo MEI, e o valor atual e o encontrado de cada campo.
 1. Marque o que deve ser aplicado, clique em **Aplicar Selecionados** e salve.
 

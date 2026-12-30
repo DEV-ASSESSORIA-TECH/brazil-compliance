@@ -571,10 +571,6 @@ msgid "ISS Due In"
 msgstr "ISS Devido em"
 
 #: brazil_compliance/manifests/sales_invoice.json
-msgid "Filled when saving, if empty."
-msgstr "Preenchido ao salvar, se estiver vazio."
-
-#: brazil_compliance/manifests/sales_invoice.json
 msgid "ISS Suspended By"
 msgstr "ISS Suspenso por"
 
@@ -591,16 +587,12 @@ msgid "ISS Rate"
 msgstr "Alíquota do ISS"
 
 #: brazil_compliance/manifests/sales_invoice.json
-msgid "Comes from the ISS rates table. In Simples Nacional, it is calculated when the ISS is withheld, and a typed rate is kept."
-msgstr "Vem da tabela de alíquotas de ISS. No Simples Nacional, é calculada quando o ISS é retido, e a alíquota digitada é mantida."
+msgid "ISS Base"
+msgstr "Base do ISS"
 
 #: brazil_compliance/manifests/sales_invoice.json
-msgid "ISS Base (Company Currency)"
-msgstr "Base do ISS (Moeda da Empresa)"
-
-#: brazil_compliance/manifests/sales_invoice.json
-msgid "ISS Amount (Company Currency)"
-msgstr "Valor do ISS (Moeda da Empresa)"
+msgid "ISS Amount"
+msgstr "Valor do ISS"
 
 #: brazil_compliance/validators/iss.py
 msgid "Check the ISS"
@@ -910,10 +902,6 @@ msgstr "Nome da Empresa"
 msgid "The address found opens for review after you save."
 msgstr "O endereço encontrado abre para revisão depois que você salvar."
 
-#. Label of a section in Customer and Supplier
-msgid "Other Fiscal Data"
-msgstr "Outros Dados Fiscais"
-
 #. JS
 msgid "Street"
 msgstr "Logradouro"
@@ -1007,9 +995,6 @@ msgstr "{0} municípios"
 
 msgid "BR Sales Invoice"
 msgstr "Fatura de Venda (Brasil)"
-
-msgid "ISS Amount"
-msgstr "Valor do ISS"
 
 msgid "Commercial document. It does not replace the tax invoice (NF-e or NFS-e)."
 msgstr "Documento comercial. Não substitui a nota fiscal (NF-e ou NFS-e)."
@@ -1545,10 +1530,6 @@ msgid "IBS and CBS"
 msgstr "IBS e CBS"
 
 #: brazil_compliance/manifests/sales_invoice.json
-msgid "While they are charged, the taxes template adds the CBS and the IBS of the regular regime to the total."
-msgstr "Enquanto são cobrados, o modelo de impostos soma ao total a CBS e o IBS do regime regular."
-
-#: brazil_compliance/manifests/sales_invoice.json
 msgid "Default Tax Classification"
 msgstr "Classificação Tributária Padrão"
 
@@ -1557,20 +1538,20 @@ msgid "Default Operation Indicator"
 msgstr "Indicador da Operação Padrão"
 
 #: brazil_compliance/manifests/sales_invoice.json
-msgid "IBS and CBS Base (Company Currency)"
-msgstr "Base do IBS e da CBS (Moeda da Empresa)"
+msgid "IBS and CBS Base"
+msgstr "Base do IBS e da CBS"
 
 #: brazil_compliance/manifests/sales_invoice.json
-msgid "CBS Amount (Company Currency)"
-msgstr "Valor da CBS (Moeda da Empresa)"
+msgid "CBS Amount"
+msgstr "Valor da CBS"
 
 #: brazil_compliance/manifests/sales_invoice.json
-msgid "State IBS Amount (Company Currency)"
-msgstr "Valor do IBS Estadual (Moeda da Empresa)"
+msgid "State IBS Amount"
+msgstr "Valor do IBS Estadual"
 
 #: brazil_compliance/manifests/sales_invoice.json
-msgid "Municipal IBS Amount (Company Currency)"
-msgstr "Valor do IBS Municipal (Moeda da Empresa)"
+msgid "Municipal IBS Amount"
+msgstr "Valor do IBS Municipal"
 
 #: brazil_compliance/manifests/company.json
 msgid "IBS and CBS in the Regular Regime"
@@ -1653,24 +1634,24 @@ msgid "Not Allowed in Simples Nacional"
 msgstr "Não Permitida no Simples Nacional"
 
 #: brazil_compliance/manifests/sales_invoice.json
-msgid "Simples Nacional Gross Revenue (Company Currency)"
-msgstr "Receita Bruta do Simples Nacional (Moeda da Empresa)"
+msgid "Simples Nacional Gross Revenue"
+msgstr "Receita Bruta do Simples Nacional"
 
 #: brazil_compliance/manifests/sales_invoice.json
 msgid "CBS Rate in Simples Nacional"
 msgstr "Alíquota da CBS no Simples Nacional"
 
 #: brazil_compliance/manifests/sales_invoice.json
-msgid "CBS Amount in Simples Nacional (Company Currency)"
-msgstr "Valor da CBS no Simples Nacional (Moeda da Empresa)"
+msgid "CBS Amount in Simples Nacional"
+msgstr "Valor da CBS no Simples Nacional"
 
 #: brazil_compliance/manifests/sales_invoice.json
 msgid "IBS Rate in Simples Nacional"
 msgstr "Alíquota do IBS no Simples Nacional"
 
 #: brazil_compliance/manifests/sales_invoice.json
-msgid "IBS Amount in Simples Nacional (Company Currency)"
-msgstr "Valor do IBS no Simples Nacional (Moeda da Empresa)"
+msgid "IBS Amount in Simples Nacional"
+msgstr "Valor do IBS no Simples Nacional"
 
 #: brazil_compliance/validators/ibs_cbs.py
 msgid "The IBS was not calculated: {0}."
@@ -1705,10 +1686,6 @@ msgid "Federal Withholdings"
 msgstr "Retenções Federais"
 
 #: brazil_compliance/manifests/sales_invoice.json
-msgid "The taxes template deducts them from the total."
-msgstr "O modelo de impostos desconta as retenções do total."
-
-#: brazil_compliance/manifests/sales_invoice.json
 msgid "Do Not Withhold IRRF"
 msgstr "Não Reter IRRF"
 
@@ -1721,20 +1698,20 @@ msgid "Do Not Withhold INSS"
 msgstr "Não Reter INSS"
 
 #: brazil_compliance/manifests/sales_invoice.json
-msgid "INSS Base Deductions (Company Currency)"
-msgstr "Deduções da Base do INSS (Moeda da Empresa)"
+msgid "INSS Base Deductions"
+msgstr "Deduções da Base do INSS"
 
 #: brazil_compliance/manifests/sales_invoice.json
 msgid "Materials, equipment and other amounts itemized in the contract and in the NFS-e."
 msgstr "Materiais, equipamentos e outros valores discriminados no contrato e na NFS-e."
 
 #: brazil_compliance/manifests/sales_invoice.json
-msgid "IRRF, PIS, COFINS and CSLL Base (Company Currency)"
-msgstr "Base do IRRF, PIS, COFINS e CSLL (Moeda da Empresa)"
+msgid "IRRF, PIS, COFINS and CSLL Base"
+msgstr "Base do IRRF, PIS, COFINS e CSLL"
 
 #: brazil_compliance/manifests/sales_invoice.json
-msgid "INSS Base (Company Currency)"
-msgstr "Base do INSS (Moeda da Empresa)"
+msgid "INSS Base"
+msgstr "Base do INSS"
 
 #: brazil_compliance/manifests/company.json
 msgid "Federal Withholding Accounts"
@@ -1781,8 +1758,8 @@ msgid "Withheld IRRF Rate"
 msgstr "Alíquota do IRRF Retido"
 
 #: brazil_compliance/manifests/sales_invoice.json
-msgid "Withheld IRRF (Company Currency)"
-msgstr "IRRF Retido (Moeda da Empresa)"
+msgid "Withheld IRRF"
+msgstr "IRRF Retido"
 
 #: brazil_compliance/manifests/company.json
 msgid "IRRF Withheld by Customers Account"
@@ -1793,8 +1770,8 @@ msgid "Withheld PIS Rate"
 msgstr "Alíquota do PIS Retido"
 
 #: brazil_compliance/manifests/sales_invoice.json
-msgid "Withheld PIS (Company Currency)"
-msgstr "PIS Retido (Moeda da Empresa)"
+msgid "Withheld PIS"
+msgstr "PIS Retido"
 
 #: brazil_compliance/manifests/company.json
 msgid "PIS Withheld by Customers Account"
@@ -1805,8 +1782,8 @@ msgid "Withheld COFINS Rate"
 msgstr "Alíquota da COFINS Retida"
 
 #: brazil_compliance/manifests/sales_invoice.json
-msgid "Withheld COFINS (Company Currency)"
-msgstr "COFINS Retida (Moeda da Empresa)"
+msgid "Withheld COFINS"
+msgstr "COFINS Retida"
 
 #: brazil_compliance/manifests/company.json
 msgid "COFINS Withheld by Customers Account"
@@ -1817,8 +1794,8 @@ msgid "Withheld CSLL Rate"
 msgstr "Alíquota da CSLL Retida"
 
 #: brazil_compliance/manifests/sales_invoice.json
-msgid "Withheld CSLL (Company Currency)"
-msgstr "CSLL Retida (Moeda da Empresa)"
+msgid "Withheld CSLL"
+msgstr "CSLL Retida"
 
 #: brazil_compliance/manifests/company.json
 msgid "CSLL Withheld by Customers Account"
@@ -1829,8 +1806,8 @@ msgid "Withheld INSS Rate"
 msgstr "Alíquota do INSS Retido"
 
 #: brazil_compliance/manifests/sales_invoice.json
-msgid "Withheld INSS (Company Currency)"
-msgstr "INSS Retido (Moeda da Empresa)"
+msgid "Withheld INSS"
+msgstr "INSS Retido"
 
 #: brazil_compliance/manifests/company.json
 msgid "INSS Withheld by Customers Account"
@@ -1945,17 +1922,14 @@ msgstr "Serviços por NFS-e"
 msgid "Services by NFS-e"
 msgstr "Notas da Fatura"
 
-msgid "One NFS-e for each row. What is chosen in the invoice applies to all of them; change a row only if it is an exception."
-msgstr "Uma NFS-e por linha. O que é escolhido na fatura vale para todas; mude uma linha só se ela for exceção."
-
 msgid "NFS-e Service Number"
 msgstr "Número do Serviço na Fatura"
 
 msgid "BR Invoice Service"
 msgstr "BR Serviço da Fatura"
 
-msgid "Net Amount (Company Currency)"
-msgstr "Valor Líquido (Moeda da Empresa)"
+msgid "Net Amount"
+msgstr "Valor Líquido"
 
 msgid "Company Tax Accounts"
 msgstr "Contas de Impostos da Empresa"
@@ -1968,3 +1942,311 @@ msgstr "Tributação Padrão do ISS"
 
 msgid "Default ISS Withheld by the Customer"
 msgstr "ISS Retido pelo Cliente Padrão"
+
+#. Section and message of this app
+msgid "CNPJ Registration"
+msgstr "Cartão CNPJ"
+
+#. Section and message of this app
+msgid "Change a row only if it is an exception to what was chosen in the invoice."
+msgstr "Mude uma linha só se ela for exceção ao que foi escolhido na fatura."
+
+#. Section and message of this app
+msgid "In Simples Nacional, only when the ISS is withheld."
+msgstr "No Simples Nacional, só quando o ISS é retido."
+
+#. Section and message of this app
+msgid "Taxes added from the template {0}"
+msgstr "Impostos incluídos pelo modelo {0}"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "1 bill"
+msgstr "1 fatura"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "1 item"
+msgstr "1 item"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Across 1 purchase order"
+msgstr "Em 1 pedido de compra"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Across {0} purchase orders"
+msgstr "Em {0} pedidos de compra"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Add Customer Specific Item"
+msgstr "Adicionar Item Específico do Cliente"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Add Supplier Specific Item"
+msgstr "Adicionar Item Específico do Fornecedor"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Added {0} to {1}"
+msgstr "{0} adicionado a {1}"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Advances Paid"
+msgstr "Adiantamentos Pagos"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "After this, only items in Customer Specific Items can be sold to this customer."
+msgstr "Depois disso, só os itens de Itens Específicos do Cliente podem ser vendidos a este cliente."
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "After this, only items in Supplier Specific Items can be bought from this supplier."
+msgstr "Depois disso, só os itens de Itens Específicos do Fornecedor podem ser comprados deste fornecedor."
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Could not load payables"
+msgstr "Não foi possível carregar as contas a pagar"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Could not load purchases"
+msgstr "Não foi possível carregar as compras"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Covers"
+msgstr "Abrange"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Covers every item in this group and its sub-groups."
+msgstr "Abrange todos os itens deste grupo e dos seus subgrupos."
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Covers every item of this brand."
+msgstr "Abrange todos os itens desta marca."
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Customer Specific Items"
+msgstr "Itens Específicos do Cliente"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Debit balance, no bills to apply it to"
+msgstr "Saldo devedor, sem faturas para compensar"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Delivery Performance"
+msgstr "Desempenho das Entregas"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Frequently Bought"
+msgstr "Comprados com Frequência"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Invoiced and paid each month"
+msgstr "Faturado e pago a cada mês"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Items bought most often from this supplier are listed first."
+msgstr "Os itens mais comprados deste fornecedor aparecem primeiro."
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Items this customer orders most often are listed first."
+msgstr "Os itens que este cliente mais pede aparecem primeiro."
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Last Ordered"
+msgstr "Último Pedido"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Net Purchases"
+msgstr "Compras Líquidas"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "No bills in this period"
+msgstr "Nenhuma fatura de compra neste período"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "No invoices in this period"
+msgstr "Nenhuma fatura neste período"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "No items"
+msgstr "Nenhum item"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "No limits set. Every item can be bought from this supplier."
+msgstr "Sem restrições. Qualquer item pode ser comprado deste fornecedor."
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "No limits set. Every item can be sold to this customer."
+msgstr "Sem restrições. Qualquer item pode ser vendido a este cliente."
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "No purchase orders from this supplier yet."
+msgstr "Ainda não há pedidos de compra deste fornecedor."
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "No sales orders from this customer yet."
+msgstr "Ainda não há pedidos de venda deste cliente."
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Not applied to 1 unpaid bill"
+msgstr "Não aplicado a 1 fatura em aberto"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Not applied to {0} unpaid bills"
+msgstr "Não aplicado a {0} faturas em aberto"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Not available with your permissions"
+msgstr "Não disponível com as suas permissões"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Nothing to bill"
+msgstr "Nada a faturar"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Nothing to deliver"
+msgstr "Nada a entregar"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Nothing to receive"
+msgstr "Nada a receber"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Nothing unpaid"
+msgstr "Nada em aberto"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "On time"
+msgstr "No prazo"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Open Supplier Quotations"
+msgstr "Orçamentos de Fornecedor em Aberto"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Order lines received by their due date"
+msgstr "Linhas de pedido recebidas até a data prevista"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Overdue Deliveries"
+msgstr "Entregas Atrasadas"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Overdue {0} · {1}% of unpaid bills"
+msgstr "{0} em atraso · {1}% das faturas em aberto"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Paid {0} of {1} invoiced · {2}%"
+msgstr "{0} pagos de {1} faturados · {2}%"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Payables Ageing"
+msgstr "Vencimento das Contas a Pagar"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Pending Receipt"
+msgstr "Recebimento Pendente"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Purchase Period"
+msgstr "Período das Compras"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Purchases vs Payments"
+msgstr "Compras e Pagamentos"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Quotations, orders, bills and payments for this supplier will show up here."
+msgstr "Orçamentos, pedidos, faturas e pagamentos deste fornecedor aparecerão aqui."
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Received late"
+msgstr "Recebido com atraso"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Reconcile with 1 unpaid bill"
+msgstr "Conciliar com 1 fatura em aberto"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Reconcile with {0} unpaid bills"
+msgstr "Conciliar com {0} faturas em aberto"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Remove {0} from {1}?"
+msgstr "Remover {0} de {1}?"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Removed {0} from {1}"
+msgstr "{0} removido de {1}"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Scorecard"
+msgstr "Avaliação"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Submitted purchase orders that include this item"
+msgstr "Pedidos de compra enviados que incluem este item"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Submitted sales orders that include this item"
+msgstr "Pedidos de venda enviados que incluem este item"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Supplier Specific Items"
+msgstr "Itens Específicos do Fornecedor"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "The items ordered most often from this supplier."
+msgstr "Os itens mais pedidos deste fornecedor."
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "The items this customer orders most often."
+msgstr "Os itens que este cliente mais pede."
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "The same order can appear under Pending Receipt, Pending Billing and Overdue Deliveries."
+msgstr "O mesmo pedido pode aparecer em Recebimento Pendente, Faturamento Pendente e Entregas Atrasadas."
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "Unpaid bills by due date"
+msgstr "Faturas em aberto por vencimento"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "When buying from this supplier, only these items can be selected."
+msgstr "Nas compras deste fornecedor, só estes itens podem ser escolhidos."
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "When selling to this customer, only these items can be selected."
+msgstr "Nas vendas a este cliente, só estes itens podem ser escolhidos."
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "credit limit"
+msgstr "limite de crédito"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "deliveries"
+msgstr "entregas"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "next due {0}"
+msgstr "próximo vencimento {0}"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "oldest 1 day late"
+msgstr "a mais antiga com 1 dia de atraso"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "oldest {0} days late"
+msgstr "a mais antiga com {0} dias de atraso"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "received, not billed"
+msgstr "recebido, não faturado"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "{0} bills"
+msgstr "{0} faturas"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "{0} expiring this week"
+msgstr "{0} vencem nesta semana"
+
+#. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
+msgid "{0} items"
+msgstr "{0} itens"
