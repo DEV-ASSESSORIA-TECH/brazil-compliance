@@ -1,0 +1,176 @@
+{
+	"$schema": "https://raw.githubusercontent.com/DEV-ASSESSORIA-TECH/frappe-provisioning/v0.6.0/frappe_provisioning/schemas/manifest-v1.schema.json",
+	"policy": "default",
+	"resources": [
+		{
+			"type": "property_setter",
+			"id": "customer.tax_withholding_group.depends_on",
+			"spec": {
+				"doc_type": "Customer",
+				"field_name": "tax_withholding_group",
+				"property": "depends_on",
+				"value": "tax_withholding_group"
+			}
+		},
+		{
+			"type": "property_setter",
+			"id": "customer.tax_withholding_category.depends_on",
+			"spec": {
+				"doc_type": "Customer",
+				"field_name": "tax_withholding_category",
+				"property": "depends_on",
+				"value": "tax_withholding_category"
+			}
+		},
+		{
+			"type": "property_setter",
+			"id": "supplier.tax_withholding_group.depends_on",
+			"spec": {
+				"doc_type": "Supplier",
+				"field_name": "tax_withholding_group",
+				"property": "depends_on",
+				"value": "tax_withholding_group"
+			}
+		},
+		{
+			"type": "property_setter",
+			"id": "supplier.tax_withholding_category.depends_on",
+			"spec": {
+				"doc_type": "Supplier",
+				"field_name": "tax_withholding_category",
+				"property": "depends_on",
+				"value": "tax_withholding_category"
+			}
+		},
+		{
+			"type": "property_setter",
+			"id": "item.purchase_tax_withholding_category.depends_on",
+			"spec": {
+				"doc_type": "Item",
+				"field_name": "purchase_tax_withholding_category",
+				"property": "depends_on",
+				"value": "eval:doc.is_purchase_item && doc.purchase_tax_withholding_category"
+			}
+		},
+		{
+			"type": "property_setter",
+			"id": "item.sales_tax_withholding_category.depends_on",
+			"spec": {
+				"doc_type": "Item",
+				"field_name": "sales_tax_withholding_category",
+				"property": "depends_on",
+				"value": "eval:doc.is_sales_item && doc.sales_tax_withholding_category"
+			}
+		},
+		{
+			"type": "property_setter",
+			"id": "sales_invoice.apply_tds.depends_on",
+			"spec": {
+				"doc_type": "Sales Invoice",
+				"field_name": "apply_tds",
+				"property": "depends_on",
+				"value": "apply_tds"
+			}
+		},
+		{
+			"type": "property_setter",
+			"id": "sales_invoice_item.tax_withholding_category.depends_on",
+			"spec": {
+				"doc_type": "Sales Invoice Item",
+				"field_name": "tax_withholding_category",
+				"property": "depends_on",
+				"value": "tax_withholding_category"
+			}
+		},
+		{
+			"type": "property_setter",
+			"id": "sales_invoice_item.apply_tds.depends_on",
+			"spec": {
+				"doc_type": "Sales Invoice Item",
+				"field_name": "apply_tds",
+				"property": "depends_on",
+				"value": "tax_withholding_category"
+			}
+		},
+		{
+			"type": "property_setter",
+			"id": "purchase_invoice.apply_tds.depends_on",
+			"spec": {
+				"doc_type": "Purchase Invoice",
+				"field_name": "apply_tds",
+				"property": "depends_on",
+				"value": "apply_tds"
+			}
+		},
+		{
+			"type": "property_setter",
+			"id": "purchase_invoice_item.tax_withholding_category.depends_on",
+			"spec": {
+				"doc_type": "Purchase Invoice Item",
+				"field_name": "tax_withholding_category",
+				"property": "depends_on",
+				"value": "tax_withholding_category"
+			}
+		},
+		{
+			"type": "property_setter",
+			"id": "purchase_invoice_item.apply_tds.depends_on",
+			"spec": {
+				"doc_type": "Purchase Invoice Item",
+				"field_name": "apply_tds",
+				"property": "depends_on",
+				"value": "tax_withholding_category"
+			}
+		},
+		{
+			"type": "property_setter",
+			"id": "payment_entry.apply_tds.depends_on",
+			"spec": {
+				"doc_type": "Payment Entry",
+				"field_name": "apply_tds",
+				"property": "depends_on",
+				"value": "eval:doc.party_type == 'Supplier' && doc.apply_tds"
+			}
+		},
+		{
+			"type": "property_setter",
+			"id": "sales_taxes_and_charges.is_tax_withholding_account.depends_on",
+			"spec": {
+				"doc_type": "Sales Taxes and Charges",
+				"field_name": "is_tax_withholding_account",
+				"property": "depends_on",
+				"value": "is_tax_withholding_account"
+			}
+		},
+		{
+			"type": "property_setter",
+			"id": "purchase_taxes_and_charges.is_tax_withholding_account.depends_on",
+			"spec": {
+				"doc_type": "Purchase Taxes and Charges",
+				"field_name": "is_tax_withholding_account",
+				"property": "depends_on",
+				"value": "is_tax_withholding_account"
+			}
+		},
+		{
+			"type": "property_setter",
+			"id": "advance_taxes_and_charges.is_tax_withholding_account.depends_on",
+			"spec": {
+				"doc_type": "Advance Taxes and Charges",
+				"field_name": "is_tax_withholding_account",
+				"property": "depends_on",
+				"value": "is_tax_withholding_account"
+			}
+		},
+		{
+			"type": "property_setter",
+			"id": "purchase_invoice.claimed_landed_cost_amount.depends_on",
+			"spec": {
+				"doc_type": "Purchase Invoice",
+				"field_name": "claimed_landed_cost_amount",
+				"property": "depends_on",
+				"value": "claimed_landed_cost_amount"
+			}
+		}
+	]
+}
