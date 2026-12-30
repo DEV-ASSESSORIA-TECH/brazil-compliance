@@ -158,3 +158,88 @@ class TestInvoiceServices(LedgerTestCase):
 		frappe.db.set_value("Sales Invoice Item", {"parent": doc.name}, "br_service_number", 0)
 		doc.reload()
 		self.assertEqual(get_invoice_services(doc), current)
+
+	def test_discount_on_the_grand_total(self):
+		"""An amount and a percentage: the taxes are the ones of the final net amounts."""
+		for discount in ({"discount_amount": 100}, {"additional_discount_percentage": 10}):
+			with self.subTest(discount):
+				doc = self.draft(
+					"ISS a Recolher", items=self.two_services(), apply_discount_on="Grand Total", **discount
+				)
+				self.assertSums(doc)
+				first = [row.iss_base for row in doc.br_services], doc.grand_total
+				self.assertEqual(first[0], [item.base_net_amount for item in doc.items])
+				self.save(doc)
+				self.assertSums(doc)
+				self.assertEqual(([row.iss_base for row in doc.br_services], doc.grand_total), first)
+
+	def test_return_after_the_tax_regime_changed(self):
+		invoice = self.submit("ISS a Recolher", items=self.two_services())
+		company = frappe.get_doc("Company", self.company)
+		company.db_set(
+			"br_special_tax_regime",
+			frappe.get_meta("Company").get_field("br_special_tax_regime").options.split("\n")[-1],
+		)
+		frappe.clear_document_cache("Company", self.company)
+		try:
+			doc = make_sales_return(invoice.name)
+			doc.update({"set_posting_time": 1, "posting_date": CHARGED, "items": [doc.items[1]]})
+			doc.insert()
+			doc.submit()
+			self.assertLedger(doc, **{ISS_EXPENSE: -6.67, ISS_PAYABLE: 6.67, INCOME: 333.33})
+		finally:
+			company.db_set("br_special_tax_regime", None)
+			frappe.clear_document_cache("Company", self.company)
+
+	def test_return_of_a_service_without_ibs_and_cbs(self):
+		untaxed = self.item(200, REPAIR, "410999")
+		invoice = self.submit("ISS a Recolher", items=[self.item(1000), untaxed])
+		self.assertEqual(invoice.br_services[1].cbs_amount, 0)
+		doc = make_sales_return(invoice.name)
+		doc.update({"set_posting_time": 1, "posting_date": CHARGED, "items": [doc.items[1]]})
+		doc.insert()
+		doc.submit()
+		self.assertLedger(doc, **{"Clientes": -200, CBS: 0, IBS: 0, ISS_EXPENSE: -4})
+
+	def test_typed_amount_is_kept_in_every_save(self):
+		items = [self.item(1000, classification=None), self.item(500, REPAIR, None)]
+		doc = self.draft("ISS a Recolher", items=items)
+		row = next(tax for tax in doc.taxes if CBS in tax.account_head)
+		row.update({"charge_type": "Actual", "rate": 0, "row_id": None, "tax_amount": 20})
+		for _ in range(3):
+			doc.save()
+			self.assertEqual(row.tax_amount, 20)
+		doc.items = doc.items[:1]
+		doc.save()
+		self.assertEqual((row.charge_type, row.tax_amount), ("Actual", 20))
+
+	def test_choice_of_a_row_is_kept_when_the_default_becomes_equal_and_changes_again(self):
+		doc = self.draft("ISS a Recolher", TEST, items=self.two_services())
+		row = doc.br_services[1]
+		row.iss_withheld = 1
+		for withheld in (0, 1, 1, 0):
+			doc.br_iss_withheld = withheld
+			doc.save()
+			self.assertEqual([row.iss_withheld for row in doc.br_services], [withheld, 1])
+		# Back to the default, the row follows the invoice again.
+		doc.br_services[1].iss_withheld = 0
+		doc.save()
+		doc.br_iss_withheld = 1
+		doc.save()
+		doc.br_iss_withheld = 0
+		doc.save()
+		self.assertEqual([row.iss_withheld for row in doc.br_services], [0, 0])
+
+	def test_choice_follows_the_nbs_when_the_classification_changes(self):
+		first, second = frappe.get_all("BR NBS", limit=2, pluck="name", order_by="name")
+		doc = self.draft(
+			"ISS a Recolher", TEST, items=[self.item(br_nbs=first), self.item(500, br_nbs=second)]
+		)
+		doc.br_services[1].iss_withheld = 1
+		doc.save()
+		doc.br_tax_classification = PROFESSIONS
+		doc.items.reverse()
+		for number, item in enumerate(doc.items, 1):
+			item.idx = number
+		doc.save()
+		self.assertEqual([(row.nbs, row.iss_withheld) for row in doc.br_services], [(second, 1), (first, 0)])

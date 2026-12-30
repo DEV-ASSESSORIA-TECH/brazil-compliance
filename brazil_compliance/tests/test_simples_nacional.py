@@ -628,6 +628,12 @@ class TestSimplesMonths(IntegrationTestCase):
 				("Foreign Market", "Exportação de Serviço", None): 300,
 			},
 		)
+		month = datetime.date(2027, 3, 1)
+		revenue = simples_months.get_invoiced_revenue([self.company], month, month)
+		self.assertEqual(
+			{row.market: row.amount for row in revenue},
+			{simples_months.DOMESTIC: 1000, simples_months.EXPORT: 300},
+		)
 
 	def test_alerts_are_sent_once_for_each_level(self):
 		branch = self.add_company("Brazil Simples Branch", "BSB", "11.222.333/0002-62")

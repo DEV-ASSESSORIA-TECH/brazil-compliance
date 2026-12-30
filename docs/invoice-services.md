@@ -35,7 +35,7 @@ Se um serviço não puder ser calculado, o aviso diz qual, e a linha do imposto 
 - **O que separa as notas:** código de tributação nacional, NBS, classificação tributária e indicador da operação. No Simples Nacional, também o anexo.
 - **Classificação escolhida na fatura:** vale para todos os itens e não separa as notas.
 - **Soma:** a base e os valores da fatura são a soma dos valores já arredondados de cada nota. A alíquota e o município aparecem na fatura só quando são iguais em todas.
-- **Outros itens:** mercadorias e itens sem código de tributação nacional ficam fora das notas e dos impostos.
+- **Outros itens:** mercadorias e itens sem código de tributação nacional ficam fora das notas e do ISS, do IBS e da CBS calculados por nota. As retenções federais seguem as [próprias regras](federal-withholdings.md).
 - **Devolução:** repete as alíquotas e as escolhas de cada serviço devolvido, com o valor dos itens devolvidos.
 - **Fatura duplicada:** mantém as escolhas da fatura, mas não as das linhas.
 - **Retenções federais:** são calculadas [para a fatura inteira](federal-withholdings.md), que aceita um só tipo de retenção.

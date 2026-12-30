@@ -360,9 +360,12 @@ def get_expected_taxes(company, parts: list) -> dict[str, float] | None:
 		return None
 	if any(part.flags.br_iss_is_unknown or part.br_iss_suspension for part in parts):
 		return None
+	return get_account_totals(parts, situation.iss_in_simples)
+
+
+def get_account_totals(parts: list, in_simples: bool) -> dict[str, float]:
 	amounts = [
-		get_account_amounts(flt(part.br_iss_amount), situation.iss_in_simples, bool(part.br_iss_withheld))
-		for part in parts
+		get_account_amounts(flt(part.br_iss_amount), in_simples, bool(part.br_iss_withheld)) for part in parts
 	]
 	expense, payable = (sum(values) for values in zip(*amounts, strict=True))
 	return {"br_iss_expense_account": expense, "br_iss_payable_account": payable}

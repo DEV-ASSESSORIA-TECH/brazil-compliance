@@ -9,9 +9,17 @@ from frappe.utils import flt
 from brazil_compliance.core.taxes.simples import situation_from_crt
 from brazil_compliance.validators import ibs_cbs, iss
 from brazil_compliance.validators.invoice import get_final_date, get_services, load_taxes_template
-from brazil_compliance.validators.invoice_services import TABLE, get_parts, get_returned_parts, is_divided
+from brazil_compliance.validators.invoice_services import (
+	TABLE,
+	ServiceInvoice,
+	get_parts,
+	get_returned_parts,
+	is_divided,
+)
 
 ACCOUNTS = ("br_iss_expense_account", "br_iss_payable_account", *ibs_cbs.TAX_ACCOUNTS)
+# A discount in percentage depends on the taxes, which depend on it: each attempt is much closer.
+MAX_ATTEMPTS = 10
 CHARGE_TYPES = ("On Net Total", "On Previous Row Total", "Actual")
 
 
@@ -31,7 +39,16 @@ def set_tax_rows(doc, method=None):
 	if is_return:
 		set_return_rows(doc, company)
 		return
+	for _attempt in range(MAX_ATTEMPTS):
+		amounts = [item.base_net_amount for item in doc.items]
+		set_calculated_rows(doc, company, get_parts(doc))
+		# A discount on the grand total is shared in another way when the rows have amounts, not rates.
+		doc.calculate_taxes_and_totals()
+		if amounts == [item.base_net_amount for item in doc.items]:
+			break
 
+
+def set_calculated_rows(doc, company, parts: list) -> None:
 	for part in parts:
 		part.posting_date = get_final_date(doc)
 	iss.calculate_iss(doc, company, parts)
@@ -53,13 +70,15 @@ def set_return_rows(doc, company) -> None:
 	"""ERPNext copies the rows of the invoice, with the whole amount: the return has only its items."""
 	iss.repeat_returned_invoice(doc)
 	ibs_cbs.repeat_returned_invoice(doc)
-	parts = get_returned_parts(doc)
-	expected = {**(iss.get_expected_taxes(company, parts) or {}), **ibs_cbs.get_expected_taxes(parts)}
-	for account, amount in get_amounts_by_account(company, expected).items():
+	returned = get_possible_amounts(company, get_returned_parts(doc))
+	invoice = frappe.get_doc("Sales Invoice", doc.return_against)
+	original = get_possible_amounts(company, get_saved_parts(invoice))
+	for account in get_accounts(company, ACCOUNTS):
 		row = get_tax_row(doc, account)
-		# Without an amount, what the row has was typed in the invoice.
-		if row and row.charge_type == "Actual" and amount:
-			set_amount(doc, row, amount)
+		# An amount that is not the calculated one was typed in the invoice.
+		position = find_calculated(invoice, account, original)
+		if row and row.charge_type == "Actual" and position is not None:
+			set_amount(doc, row, returned[position][account])
 
 
 def restore_tax_rows(doc, method=None):
@@ -112,7 +131,7 @@ def get_tax_row(doc, account: str):
 
 
 def set_amount(doc, row, amount: float) -> None:
-	amount = flt(amount / (flt(doc.conversion_rate) or 1), row.precision("tax_amount"))
+	amount = to_invoice_currency(doc, row, amount)
 	row.update({"charge_type": "Actual", "rate": 0, "row_id": None, "tax_amount": amount})
 
 
@@ -121,9 +140,40 @@ def has_calculated_amount(doc, before, account: str) -> bool:
 	if not before or len(before.get(TABLE) or []) < 2:
 		return False
 	row, previous = get_tax_row(doc, account), get_tax_row(before, account)
-	return bool(
-		row
-		and previous
-		and row.charge_type == previous.charge_type == "Actual"
-		and flt(flt(row.tax_amount) - flt(previous.tax_amount), 6) == 0
-	)
+	if not row or not previous or row.charge_type != "Actual":
+		return False
+	if flt(flt(row.tax_amount) - flt(previous.tax_amount), 6):
+		return False
+	company = frappe.get_cached_doc("Company", before.company)
+	possible = get_possible_amounts(company, get_saved_parts(before))
+	return find_calculated(before, account, possible) is not None
+
+
+def get_saved_parts(invoice) -> list:
+	return [ServiceInvoice(invoice, row, []) for row in invoice.get(TABLE)]
+
+
+def get_possible_amounts(company, parts: list) -> list[dict[str, float]]:
+	"""Amounts of the parts by account, with the ISS out of the DAS and in it: the Company may have another
+	regime now than when the invoice was calculated."""
+	return [
+		get_amounts_by_account(
+			company, {**iss.get_account_totals(parts, in_simples), **ibs_cbs.get_expected_taxes(parts)}
+		)
+		for in_simples in (False, True)
+	]
+
+
+def find_calculated(invoice, account: str, possible: list[dict[str, float]]) -> int | None:
+	"""Position of the amounts that explain the row of a saved invoice. None when it was typed."""
+	row = get_tax_row(invoice, account)
+	if not row or row.charge_type != "Actual":
+		return None
+	for position, amounts in enumerate(possible):
+		if flt(flt(row.tax_amount) - to_invoice_currency(invoice, row, amounts[account]), 6) == 0:
+			return position
+	return None
+
+
+def to_invoice_currency(doc, row, amount: float) -> float:
+	return flt(amount / (flt(doc.conversion_rate) or 1), row.precision("tax_amount"))

@@ -237,7 +237,8 @@ def get_invoiced_revenue(
 			Case()
 			.when(service.name.isnotnull(), service[field])
 			.else_(invoice[f"br_{field}"])
-			.as_(f"br_{field}")
+			# Not the name of the column, which `GROUP BY` would also find in the tables.
+			.as_(f"service_{field}")
 		)
 
 	is_goods = Coalesce(item.is_stock_item, 0)
@@ -305,7 +306,7 @@ def get_invoiced_revenue(
 	for data in rows:
 		data.month = to_month(data.day)
 		if data.is_service:
-			is_export = data.br_iss_taxation == EXPORT_OF_SERVICE
+			is_export = data.service_iss_taxation == EXPORT_OF_SERVICE
 		else:
 			is_export = bool(data.country and data.country != "Brazil")
 		data.market = EXPORT if is_export else DOMESTIC

@@ -191,7 +191,7 @@ Os campos aparecem só quando **Manter estoque** está desmarcado; veja [serviç
 | `br_inss_withheld_rate`           | Percent                         | Alíquota do INSS Retido                              | após `br_csll_withheld_amount`; só leitura         |
 | `br_inss_withheld_amount`         | Currency                        | INSS Retido (Moeda da Empresa)                       | após `br_inss_withheld_rate`; só leitura           |
 
-A seção Serviços por NFS-e aparece quando a fatura tem mais de uma nota; as linhas têm os campos das seções ISS e IBS e CBS, sem o prefixo `br_`. Veja [fatura com vários serviços](invoice-services.md). As seções ISS e IBS e CBS aparecem só quando um item tem código de tributação nacional; veja [ISS na fatura](iss.md#na-fatura-de-venda) e [IBS e CBS na fatura](ibs-cbs.md). A seção Retenções Federais aparece quando um item tem o tipo de retenção ou a retenção de INSS; veja [retenções federais](federal-withholdings.md).
+A seção Serviços por NFS-e aparece quando a fatura tem mais de uma nota; as linhas têm os campos das seções ISS e IBS e CBS, sem o prefixo `br_`. `br_iss_suspension`, `br_iss_suspension_process` e `br_ibs_cbs_charged` existem só na fatura e valem para todas as notas. Veja [fatura com vários serviços](invoice-services.md). As seções ISS e IBS e CBS aparecem só quando um item tem código de tributação nacional; veja [ISS na fatura](iss.md#na-fatura-de-venda) e [IBS e CBS na fatura](ibs-cbs.md). A seção Retenções Federais aparece quando um item tem o tipo de retenção ou a retenção de INSS; veja [retenções federais](federal-withholdings.md).
 
 ## Sales Invoice Item
 

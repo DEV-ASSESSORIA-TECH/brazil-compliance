@@ -66,7 +66,7 @@ class ServiceInvoice:
 		self.update({f"br_{field}": row.get(field) for field in FIELDS})
 		# The row already has its default: whatever it has is a choice for the calculations.
 		self.update({f"br_default_{field}": None for field in CHOICES})
-		if not get_choice(invoice, "service_municipality"):
+		if not get_choice(invoice, "service_municipality") and not is_chosen(row, "service_municipality"):
 			# This default comes from the service and the addresses: `set_municipalities` finds it again.
 			self.br_default_service_municipality = row.default_service_municipality
 
@@ -166,24 +166,32 @@ def get_choice(doc, field: str):
 
 
 def match_rows(doc, groups: dict, previous: list) -> list:
-	"""The row that each group had, or a new one. A row follows its service when the classification changes."""
+	"""The row that each group had, or a new one. When the whole key is not found, because the classification
+	or the item changed, a row follows its service only if there is no doubt about which one it was."""
 	previous = list(previous)
 	found = {}
-	for exact in (True, False):
-		for key in groups:
-			if key in found:
-				continue
-			for row in previous:
-				if get_row_key(row) == key if exact else row.national_service == key[0]:
-					found[key] = row
-					previous.remove(row)
-					break
+	# The whole key; the code, the NBS and the annex; and only the code.
+	for size in (5, 3, 1):
+		for part in dict.fromkeys(key[:size] for key in groups):
+			keys = [key for key in groups if key not in found and key[:size] == part]
+			rows = [row for row in previous if get_row_key(row)[:size] == part]
+			if len(keys) == 1 and rows and all(has_same_choices(rows[0], row) for row in rows):
+				found[keys[0]] = rows[0]
+				previous.remove(rows[0])
 	rows = []
 	for key in groups:
 		row = found.get(key) or frappe.new_doc(DOCTYPE, parent_doc=doc, parentfield=TABLE)
 		row.national_service, row.nbs, row.simples_annex = key[:3]
 		rows.append(row)
 	return rows
+
+
+def has_same_choices(row, other) -> bool:
+	fields = [field for field in CHOICES if is_chosen(row, field)]
+	return fields == [field for field in CHOICES if is_chosen(other, field)] and all(
+		(row.get(field) or None) == (other.get(field) or None)
+		for field in (*fields, "iss_rate", "iss_rate_from_table")
+	)
 
 
 def set_rows(doc, rows: list, groups) -> None:
@@ -209,21 +217,38 @@ def has_no_iss(national_service: str) -> bool:
 
 
 def set_defaults(doc, row, key: tuple) -> None:
-	"""What the row has without a choice of its own. A value that is not its default was chosen, and is kept."""
+	"""What the row has without a choice of its own."""
+	before = doc.get_doc_before_save()
+	saved = next(
+		(old for old in (before and before.get(TABLE)) or [] if row.name and old.name == row.name), None
+	)
+	row.chosen_fields = ",".join(field for field in CHOICES if is_chosen(row, field, saved))
 	taxation = NOT_SUBJECT if has_no_iss(row.national_service) else doc.br_iss_taxation
 	set_default(row, "iss_taxation", taxation)
 	if municipality := get_choice(doc, "service_municipality"):
 		set_default(row, "service_municipality", municipality)
 	withheld = cint(bool(doc.get("br_iss_withheld")) and row.iss_taxation == TAXABLE)
-	if cint(row.iss_withheld) == cint(row.default_iss_withheld):
-		row.iss_withheld = withheld
-	row.default_iss_withheld = withheld
+	set_default(row, "iss_withheld", withheld)
 	set_default(row, "tax_classification", key[3])
 	set_default(row, "operation_indicator", key[4])
 
 
+def is_chosen(row, field: str, saved=None) -> bool:
+	"""Whether the row has a choice of its own: a value that is not its default, or that was chosen before the
+	default became equal to it. It ends when the user changes the value back to the default.
+
+	`saved` is the row of the last version, which tells the change of the user from the one of the default."""
+	value = row.get(field) or None
+	if value is None and field != "iss_withheld":
+		return False
+	if value != (row.get(f"default_{field}") or None):
+		return True
+	was_changed = saved and value != (saved.get(field) or None)
+	return field in (row.get("chosen_fields") or "").split(",") and not was_changed
+
+
 def set_default(row, field: str, default) -> None:
-	if row.get(field) in (None, "", row.get(f"default_{field}")):
+	if not is_chosen(row, field):
 		row.set(field, default)
 	row.set(f"default_{field}", default)
 
@@ -231,7 +256,7 @@ def set_default(row, field: str, default) -> None:
 def keep_choices(doc, row) -> None:
 	"""The invoice has only this service left: what was chosen in its row goes to the invoice."""
 	for field in CHOICES:
-		if (row.get(field) or None) != (row.get(f"default_{field}") or None):
+		if is_chosen(row, field):
 			doc.set(f"br_{field}", row.get(field))
 	doc.br_iss_rate, doc.br_iss_rate_from_table = row.iss_rate, row.iss_rate_from_table
 
@@ -239,6 +264,7 @@ def keep_choices(doc, row) -> None:
 def copy_to_row(doc, row) -> None:
 	row.update({field: doc.get(f"br_{field}") for field in FIELDS})
 	row.update({f"default_{field}": doc.get(f"br_{field}") for field in CHOICES})
+	row.chosen_fields = None
 
 
 def get_previous_part(before, row):
