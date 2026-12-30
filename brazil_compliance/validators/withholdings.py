@@ -35,6 +35,7 @@ from brazil_compliance.validators.invoice import (
 	load_taxes_template,
 	show_warnings,
 )
+from brazil_compliance.validators.invoice_services import get_parts
 
 SALES = "Sales Invoice"
 TAXES = ("irrf", "pis", "cofins", "csll", "inss")
@@ -83,8 +84,13 @@ def add_tax_rows(doc, method=None):
 	rates, _unknown = calculate_rates(doc, company, getdate(get_final_date(doc)))
 	if doc.get("taxes") or rates == Withholdings():
 		return
+	# A template that was added here before is not a choice of the user.
 	chosen = doc.get("taxes_and_charges")
+	if chosen and chosen == doc.get("br_added_taxes_template"):
+		chosen = None
 	doc.taxes_and_charges = chosen or get_template(doc, company)
+	if doc.doctype == SALES:
+		doc.br_added_taxes_template = None if chosen else doc.taxes_and_charges
 	doc.append_taxes_from_master()
 	if not doc.taxes:
 		return
@@ -109,7 +115,9 @@ def get_template(doc, company) -> str | None:
 	doctype, title = PURCHASE_TEMPLATE, PURCHASE_WITHHOLDINGS
 	if doc.doctype == SALES:
 		doctype = SALES_TEMPLATE
-		to_pay = has_iss_row(doc, company) and not doc.get("br_iss_withheld")
+		in_simples = situation_from_crt(company.br_crt).iss_in_simples
+		# Each NFS-e of the invoice can have its own withholding.
+		to_pay = not in_simples and any(not part.get("br_iss_withheld") for part in get_parts(doc) or [doc])
 		title = SALES_WITHHOLDINGS if to_pay else SALES_WITHHOLDINGS_AND_ISS
 	return frappe.db.get_value(doctype, {"company": doc.company, "title": title, "disabled": 0})
 

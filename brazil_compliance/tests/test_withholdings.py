@@ -249,6 +249,20 @@ class TestWithholdings(IntegrationTestCase):
 		doc.items[0].br_simples_annex = "Anexo IV"
 		doc.insert()
 		self.assertEqual((doc.br_inss_withheld_amount, doc.grand_total), (110, 890))
+		# The template that was added is not a choice, whether the rows were cleared or waived in between.
+		doc.taxes = []
+		doc.save()
+		self.assertEqual(doc.grand_total, 890)
+		doc.update({"br_inss_waived": 1, "taxes": []})
+		doc.save()
+		self.assertEqual((doc.taxes, doc.grand_total), ([], 1000))
+		doc.br_inss_waived = 0
+		doc.save()
+		self.assertEqual(doc.grand_total, 890)
+		# The rates of a chosen template are kept.
+		doc = self.invoice_without_taxes((LABOR, 1000, 1), template=SALES_TEMPLATE)
+		doc.items[0].br_simples_annex = "Anexo IV"
+		self.assertEqual(doc.insert().grand_total, 840)
 		# Over the sublimit, the ISS is paid as in the regular regime.
 		frappe.db.set_value("Company", self.company, "br_crt", SIMPLES_OVER_SUBLIMIT)
 		frappe.clear_document_cache("Company", self.company)

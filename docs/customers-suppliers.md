@@ -44,7 +44,7 @@ Regras de cada dado: [nomes](names.md) · [CPF e CNPJ](tax-id.md) · [Inscriçã
 
 ## Detalhes técnicos
 
-A ordem dos campos vem dos [manifestos](provisioning.md). Um site que a mudou em **Personalizar Formulário** mantém a sua. A moeda é preenchida em `brazil_compliance/validators/party.py`; sem o endereço do cliente ou o país do fornecedor, vale o país do site.
+A ordem dos campos vem dos [manifestos](provisioning.md). Um site que a mudou em **Personalizar Formulário** mantém a sua. A moeda é preenchida em `brazil_compliance/validators/party.py`; sem o endereço do cliente, vale o país informado no diálogo de criação. Sem ele, ou sem o país do fornecedor, vale o do site.
 
 Os campos da [retenção de impostos do ERPNext](federal-withholdings.md#retencao-do-erpnext) só aparecem se estiverem preenchidos.
 

@@ -12,9 +12,9 @@ A primeira empresa já nasce com CNPJ, dados fiscais e endereço, e outros apps 
 - **Plano de contas brasileiro próprio:** numerado e enxuto, com as contas do que a empresa faz: serviços, comércio, indústria ou mais de um. Os CNAEs sugerem as atividades, e uma nova atividade acrescenta só o que falta. [Ver o plano](chart-of-accounts.md)
 - **CNPJ e endereço na configuração inicial:** o assistente que cria a primeira empresa busca o CNPJ e o CEP e grava os dados fiscais e o endereço. [Como usar](company.md#primeira-empresa)
 - **Cliente e fornecedor como a empresa:** o CNPJ com **Buscar CNPJ**, os nomes, a moeda e os dados fiscais ficam na aba **Detalhes**, e as duas telas têm oito abas. As abas **Visão Geral** e **Itens** estão em português. [Ver os cadastros](customers-suppliers.md)
-- **Faturas mais curtas:** **IBS e CBS** e **Retenções Federais** vêm recolhidas, o **ISS** se recolhe depois do envio, e alíquotas e valores zerados não aparecem.
+- **Faturas mais curtas:** **IBS e CBS** e **Retenções Federais** vêm recolhidas, o **ISS** se recolhe depois do envio, e alíquotas e valores zerados não aparecem. Veja o [ISS](iss.md), o [IBS e a CBS](ibs-cbs.md) e as [retenções](federal-withholdings.md)
 - **Retenções sem escolher o modelo:** a fatura com algo a reter e sem linhas de imposto recebe as do modelo ao salvar. [Como funciona](federal-withholdings.md#sem-linhas)
-- **Moeda do cadastro:** um cliente ou fornecedor novo do Brasil vem com `BRL`.
+- **Moeda do cadastro:** um cliente ou fornecedor novo do Brasil vem com `BRL`. [Ver a regra](customers-suppliers.md#detalhes-tecnicos)
 - **Sem a retenção de outros países:** os campos da retenção do ERPNext só aparecem se estiverem preenchidos. [Ver os campos](federal-withholdings.md#retencao-do-erpnext)
 - **Endereços da empresa em colunas:** cada endereço usa a largura do formulário. [Ver os endereços](address.md)
 - **Aba Contas mais curta:** os campos da empresa ocupam as duas colunas, e as seções sem uso ficam recolhidas. A função que aprova exceções de orçamento fica na aba **Encerramento de contas**. [Ver a empresa](company.md)

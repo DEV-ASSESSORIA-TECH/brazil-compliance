@@ -443,7 +443,7 @@
 				"fieldtype": "Currency",
 				"label": "CBS Amount",
 				"insert_after": "br_cbs_rate",
-				"depends_on": "br_cbs_rate",
+				"depends_on": "br_cbs_amount",
 				"options": "Company:company:default_currency",
 				"read_only": 1,
 				"no_copy": 1
@@ -479,7 +479,7 @@
 				"fieldtype": "Currency",
 				"label": "State IBS Amount",
 				"insert_after": "br_ibs_state_rate",
-				"depends_on": "br_ibs_state_rate",
+				"depends_on": "br_ibs_state_amount",
 				"options": "Company:company:default_currency",
 				"read_only": 1,
 				"no_copy": 1
@@ -515,7 +515,7 @@
 				"fieldtype": "Currency",
 				"label": "Municipal IBS Amount",
 				"insert_after": "br_ibs_municipal_rate",
-				"depends_on": "br_ibs_municipal_rate",
+				"depends_on": "br_ibs_municipal_amount",
 				"options": "Company:company:default_currency",
 				"read_only": 1,
 				"no_copy": 1
@@ -915,6 +915,23 @@
 				"read_only": 1,
 				"no_copy": 1,
 				"depends_on": "br_inss_withheld_rate"
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "sales_invoice.br_added_taxes_template",
+			"depends_on": [
+				"sales_invoice.br_inss_withheld_amount"
+			],
+			"spec": {
+				"dt": "Sales Invoice",
+				"fieldname": "br_added_taxes_template",
+				"fieldtype": "Data",
+				"label": "Taxes Template Added by the App",
+				"insert_after": "br_inss_withheld_amount",
+				"read_only": 1,
+				"hidden": 1,
+				"print_hide": 1
 			}
 		},
 		{

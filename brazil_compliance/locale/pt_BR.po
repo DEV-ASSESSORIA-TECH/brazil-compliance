@@ -1393,6 +1393,9 @@ msgstr "Código de Classificação Tributária"
 msgid "Full Description"
 msgstr "Descrição Completa"
 
+msgid "Taxes Template Added by the App"
+msgstr "Modelo de Impostos Incluído pelo App"
+
 #: brazil_compliance/brazil/doctype/br_tax_classification/br_tax_classification.json
 msgid "IBS and CBS CST"
 msgstr "CST do IBS e da CBS"

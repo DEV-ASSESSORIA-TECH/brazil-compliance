@@ -217,8 +217,11 @@ class TestManifests(IntegrationTestCase):
 				for name in ("default_currency", "br_state_registration", "br_simples_nacional_option"):
 					self.assertIn(name, details)
 				self.assertEqual(meta.get_field("br_activities_section").collapsible, 1)
+				# Frappe hides an empty tab. A site with its own order may have fields in them.
 				for tab in ("tax_tab", "portal_users_tab"):
-					self.assertEqual(meta.get_field(tab).hidden, 1)
+					self.assertFalse(meta.get_field(tab).hidden)
+					after = meta.fields[fields.index(tab) + 1 :]
+					self.assertTrue(all(field.fieldtype == "Tab Break" for field in after), tab)
 
 	def test_native_withholding_is_shown_only_when_filled(self):
 		for doctype, fieldname in (

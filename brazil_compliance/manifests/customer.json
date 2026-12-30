@@ -471,39 +471,6 @@
 		{
 			"type": "property_setter",
 			"policy": "default",
-			"id": "customer.tax_tab.hidden",
-			"spec": {
-				"doc_type": "Customer",
-				"field_name": "tax_tab",
-				"property": "hidden",
-				"value": 1
-			}
-		},
-		{
-			"type": "property_setter",
-			"policy": "default",
-			"id": "customer.portal_users_tab.hidden",
-			"spec": {
-				"doc_type": "Customer",
-				"field_name": "portal_users_tab",
-				"property": "hidden",
-				"value": 1
-			}
-		},
-		{
-			"type": "property_setter",
-			"policy": "default",
-			"id": "customer.sales_team_tab.hidden",
-			"spec": {
-				"doc_type": "Customer",
-				"field_name": "sales_team_tab",
-				"property": "hidden",
-				"value": 1
-			}
-		},
-		{
-			"type": "property_setter",
-			"policy": "default",
 			"id": "customer.taxation_section.label",
 			"spec": {
 				"doc_type": "Customer",

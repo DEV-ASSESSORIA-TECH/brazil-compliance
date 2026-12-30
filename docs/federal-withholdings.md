@@ -58,7 +58,7 @@ Se há algo a reter e a tabela de impostos está vazia, o app inclui as linhas a
 
 - **Com um modelo escolhido:** as dele.
 - **Sem modelo, na compra:** as de `Retenções Federais de Terceiros`. Se a empresa também retém o ISS, troque o modelo.
-- **Sem modelo, na venda:** as do modelo da tabela acima, conforme **ISS Retido pelo Cliente**. Confira a taxa do ISS. Com o CRT 1 ou o MEI e sem retenção do ISS, a linha do ISS fica com taxa 0.
+- **Sem modelo, na venda:** as do modelo da tabela acima, conforme **ISS Retido pelo Cliente** em cada serviço. Confira a taxa do ISS. Com o CRT 1 ou o MEI e sem retenção do ISS, a linha do ISS fica com taxa 0.
 
 Para não reter, marque a dispensa: apagar as linhas não basta. Ao enviar, o app só avisa, sem mudar o total.
 
