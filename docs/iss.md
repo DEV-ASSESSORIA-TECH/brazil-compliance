@@ -20,7 +20,7 @@ O app define o município, a alíquota e o valor do ISS da fatura e confere os i
 
 ![Fatura com ISS retido: a linha de imposto acompanha a alíquota calculada](assets/screenshots/invoice-iss-withheld.png){ .br-shot width="700" }
 
-A seção **ISS** aparece quando a empresa é do Brasil e um item tem código de tributação nacional.
+A seção **ISS** aparece quando a empresa é do Brasil e um item tem código de tributação nacional. Fica aberta no rascunho e recolhida depois do envio.
 
 ## O que você pode mudar
 
