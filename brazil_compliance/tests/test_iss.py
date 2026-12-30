@@ -355,7 +355,8 @@ class TestISSInInvoice(IntegrationTestCase):
 	def test_withheld(self):
 		doc = self.invoice((SOFTWARE, 1000), taxes=((EXPENSE, -20),), br_iss_withheld=1)
 		self.assertEqual(self.validate(doc), "[]")
-		self.assertIn(PAYABLE, self.validate(self.invoice((SOFTWARE, 1000), taxes=((EXPENSE, -20),))))
+		message = self.validate(self.invoice((SOFTWARE, 1000), taxes=((EXPENSE, -20),)))
+		self.assertIn("ISS Withheld by the Customer", message)
 
 	def test_simples_nacional(self):
 		self.company.br_crt = SIMPLES
@@ -388,8 +389,9 @@ class TestISSInInvoice(IntegrationTestCase):
 					self.validate(self.invoice((SOFTWARE, 1000), br_iss_withheld=1, **values))
 
 	def test_missing_rate_warns_and_keeps_a_typed_one(self):
-		doc = self.invoice((LABOUR, 100), br_iss_rate=4)
-		message = self.validate(doc)
+		message = self.validate(self.invoice((LABOUR, 100)))
+		doc = self.invoice((LABOUR, 100), taxes=((EXPENSE, -4), (PAYABLE, 4)), br_iss_rate=4)
+		self.assertEqual(self.validate(doc), "[]")
 		self.assertIn("Campinas/SP", message)
 		self.assertIn(format_service(LABOUR), message)
 		self.assertEqual(doc.br_iss_amount, 4)
@@ -542,6 +544,15 @@ class TestISSInInvoice(IntegrationTestCase):
 		self.rates[CAMPINAS].update({"rate": 0}).save()
 		self.assertEqual(self.validate(self.invoice((WORKS, 100))), "[]")
 		self.assertIn(PAYABLE, self.validate(self.invoice((WORKS, 100), taxes=((PAYABLE, 3),))))
+
+	def test_iss_in_the_taxes_without_a_reason_warns(self):
+		withheld = ((EXPENSE, -50),)
+		message = self.validate(self.invoice((None, 1000), taxes=withheld))
+		self.assertIn("National Taxation Code", message)
+		message = self.validate(self.invoice((SOFTWARE, 1000), taxes=withheld))
+		self.assertIn("ISS Withheld by the Customer", message)
+		message = self.validate(self.invoice((LABOUR, 1000), taxes=((EXPENSE, -50), (PAYABLE, 50))))
+		self.assertIn("does not come from the rate", message)
 
 	def test_does_not_apply(self):
 		for country, item, values in (

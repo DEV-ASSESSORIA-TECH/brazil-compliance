@@ -418,6 +418,83 @@ class TestWithholdings(IntegrationTestCase):
 		self.assertEqual(self.amounts(doc), (0, 0, 0, 0, 110))
 		self.assertEqual(doc.grand_total, 1890)
 
+	def test_different_types_do_not_matter_without_a_withholding(self):
+		doc = self.invoice(
+			(PROFESSIONAL, 1000),
+			(LABOR, 1000),
+			doctype="Purchase Invoice",
+			party={"br_simples_nacional_option": "MEI"},
+		)
+		self.assertNotIn("different types", self.messages())
+		self.assertEqual(doc.grand_total, 2000)
+
+	def test_discount_on_the_total_is_the_same_in_every_save(self):
+		doc = self.invoice(
+			(LABOR, 5000, 1),
+			doctype="Purchase Invoice",
+			bill_no="1",
+			apply_discount_on="Grand Total",
+			discount_amount=123.45,
+		)
+		total = doc.grand_total
+		for _save in range(3):
+			doc.reload()
+			doc.save()
+			self.assertEqual(doc.grand_total, total)
+		# The discount is taken from what is paid: 5000 less the withholdings of 16.65%.
+		self.assertAlmostEqual(total, 5000 * (1 - 0.1665) - 123.45, 1)
+		self.assertNotIn("withholdings of this invoice", self.messages())
+		doc.submit()
+		self.assertEqual(doc.grand_total, total)
+		debit_note = make_debit_note(doc.name)
+		debit_note.insert()
+		self.assertAlmostEqual(debit_note.grand_total, -total, 2)
+
+	def test_purchase_iss_is_only_over_the_services(self):
+		doc = self.invoice_values(
+			(LABOR, 5000, 1),
+			(None, 200),
+			doctype="Purchase Invoice",
+			bill_no="1",
+			taxes_and_charges="ISS e Retenções Federais de Terceiros - BWH",
+		)
+		doc.append_taxes_from_master()
+		doc.insert()
+		self.assertEqual((doc.taxes[0].tax_amount, doc.grand_total), (250, 4117.5))
+		doc.items[0].rate = 2000
+		doc.save()
+		self.assertEqual(doc.taxes[0].tax_amount, 200)
+		# Without the goods the row has its rate again, and with them the rate that was typed.
+		goods = doc.items.pop()
+		doc.save()
+		self.assertEqual((doc.taxes[0].charge_type, doc.taxes[0].rate), ("On Net Total", 5))
+		doc.taxes[0].rate = 2
+		doc.append("items", {**goods.as_dict(no_default_fields=True), "name": None})
+		doc.save()
+		self.assertEqual(doc.taxes[0].tax_amount, 80)
+		doc.reload()
+		doc.submit()
+		debit_note = make_debit_note(doc.name)
+		debit_note.items = debit_note.items[1:]
+		debit_note.insert()
+		self.assertEqual(debit_note.taxes[0].tax_amount, 0)
+
+	def test_typed_purchase_iss_is_kept(self):
+		doc = self.invoice_values(
+			(LABOR, 1000),
+			(None, 200),
+			doctype="Purchase Invoice",
+			taxes_and_charges="ISS Retido de Terceiros - BWH",
+		)
+		doc.append_taxes_from_master()
+		doc.insert()
+		self.assertEqual(doc.taxes[0].tax_amount, 50)
+		doc.taxes[0].tax_amount = 33
+		doc.save()
+		doc.items[0].rate = 1000
+		doc.save()
+		self.assertEqual(doc.taxes[0].tax_amount, 33)
+
 	def test_warnings(self):
 		self.invoice((PROFESSIONAL, 1000), party={"br_simples_nacional_option": None})
 		self.assertIn("Simples Nacional Option", self.messages())

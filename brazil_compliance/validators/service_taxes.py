@@ -8,7 +8,12 @@ from frappe.utils import flt
 
 from brazil_compliance.core.taxes.simples import situation_from_crt
 from brazil_compliance.validators import ibs_cbs, iss
-from brazil_compliance.validators.invoice import get_final_date, get_services, load_taxes_template
+from brazil_compliance.validators.invoice import (
+	get_final_date,
+	get_services,
+	load_taxes_template,
+	repeat_until_stable,
+)
 from brazil_compliance.validators.invoice_services import (
 	TABLE,
 	ServiceInvoice,
@@ -18,8 +23,6 @@ from brazil_compliance.validators.invoice_services import (
 )
 
 ACCOUNTS = ("br_iss_expense_account", "br_iss_payable_account", *ibs_cbs.TAX_ACCOUNTS)
-# A discount in percentage depends on the taxes, which depend on it: each attempt is much closer.
-MAX_ATTEMPTS = 10
 CHARGE_TYPES = ("On Net Total", "On Previous Row Total", "Actual")
 
 
@@ -39,13 +42,8 @@ def set_tax_rows(doc, method=None):
 	if is_return:
 		set_return_rows(doc, company)
 		return
-	for _attempt in range(MAX_ATTEMPTS):
-		amounts = [item.base_net_amount for item in doc.items]
-		set_calculated_rows(doc, company, get_parts(doc))
-		# A discount on the grand total is shared in another way when the rows have amounts, not rates.
-		doc.calculate_taxes_and_totals()
-		if amounts == [item.base_net_amount for item in doc.items]:
-			break
+	# A discount on the grand total is shared in another way when the rows have amounts, not rates.
+	repeat_until_stable(doc, lambda: set_calculated_rows(doc, company, get_parts(doc)))
 
 
 def set_calculated_rows(doc, company, parts: list) -> None:

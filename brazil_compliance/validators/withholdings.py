@@ -8,9 +8,11 @@ invoice has none, and their values are set.
 from dataclasses import asdict
 
 import frappe
+from erpnext.controllers.accounts_controller import get_taxes_and_charges
 from frappe import _
 from frappe.utils import flt, getdate
 
+from brazil_compliance.core.taxes import calculate_amount
 from brazil_compliance.core.taxes.simples import ANNEX_IV, ME_EPP, situation_from_crt
 from brazil_compliance.core.taxes.withholdings import (
 	Party,
@@ -30,13 +32,15 @@ from brazil_compliance.setup.company import (
 	SALES_WITHHOLDINGS,
 	SALES_WITHHOLDINGS_AND_ISS,
 )
-from brazil_compliance.validators import iss, service_taxes
+from brazil_compliance.validators import iss, purchase_iss, service_taxes
 from brazil_compliance.validators.customer import get_customer_address
 from brazil_compliance.validators.invoice import (
 	compare_accounts,
 	get_final_date,
 	get_services,
 	load_taxes_template,
+	repeat_until_stable,
+	round_amount,
 	show_warnings,
 )
 from brazil_compliance.validators.invoice_services import get_parts, is_divided
@@ -78,7 +82,10 @@ def add_tax_rows(doc, method=None):
 	something to withhold, the ISS of a sale included, and no tax rows receives the ones of its template or,
 	without one, of the template of its case. A tax that is not withheld has its own check."""
 	# The total of a draft does not change while it is submitted; the comparisons with the taxes warn.
-	if doc.get("taxes") or doc.docstatus != 0 or is_return(doc) or doc.flags.dont_auto_add_taxes:
+	if doc.docstatus != 0 or is_return(doc) or doc.flags.dont_auto_add_taxes:
+		return
+	if doc.get("taxes"):
+		change_added_template(doc)
 		return
 	company = get_company(doc)
 	has_withholdings = bool(company and get_accounts(doc, company))
@@ -116,6 +123,62 @@ def add_tax_rows(doc, method=None):
 	)
 
 
+def change_added_template(doc) -> None:
+	"""A template that `add_tax_rows` chose follows the invoice: when the customer starts or stops withholding
+	the ISS, or a federal tax starts to be withheld, only the rows that differ between the two templates change.
+	Nothing changes when the user edited a row that would be removed."""
+	template = doc.get("br_added_taxes_template")
+	if doc.doctype != SALES or not template or template != doc.get("taxes_and_charges"):
+		return
+	company = service_taxes.get_company(doc) or get_company(doc)
+	if not company or not situation_from_crt(company.get("br_crt")):
+		return
+	title = frappe.db.get_value(SALES_TEMPLATE, template, "title")
+	has_withholdings = title in (SALES_WITHHOLDINGS, SALES_WITHHOLDINGS_AND_ISS)
+	if not has_withholdings and get_company(doc) and get_accounts(doc, company):
+		doc.set_missing_values(for_validate=True)
+		doc.calculate_taxes_and_totals()
+		rates, _unknown = calculate_rates(doc, company, getdate(get_final_date(doc)))
+		has_withholdings = rates != Withholdings()
+	new_template = get_template(doc, company, has_withholdings)
+	if not new_template or new_template == template:
+		return
+
+	old, new = (
+		{row.account_head: row for row in frappe.get_cached_doc(SALES_TEMPLATE, name).taxes}
+		for name in (template, new_template)
+	)
+	removed = [row for row in doc.taxes if row.account_head in old and row.account_head not in new]
+	iss_rows = {row.name or id(row): sign for sign, row in get_iss_rows(doc, company).items()}
+	before = doc.get_doc_before_save()
+	for row in removed:
+		sign = iss_rows.get(row.name or id(row))
+		if not sign or not (
+			is_automatic(doc, company, sign, row)
+			or service_taxes.has_calculated_amount(doc, before, row.account_head)
+		):
+			return
+	kept = [row for row in doc.taxes if row not in removed]
+	positions = {str(row.idx): str(position) for position, row in enumerate(kept, 1)}
+	if any(row.row_id and str(row.row_id) not in positions for row in kept):
+		return
+	for position, row in enumerate(kept, 1):
+		row.row_id = positions[str(row.row_id)] if row.row_id else None
+		row.idx = position
+	doc.set("taxes", kept)
+	doc.flags.br_added_accounts = set()
+	accounts = {row.account_head for row in kept}
+	for row in get_taxes_and_charges(SALES_TEMPLATE, new_template):
+		account = row["account_head"]
+		if account not in old and account not in accounts:
+			doc.append("taxes", {**row, "idx": None})
+			doc.flags.br_added_accounts.add(account)
+	doc.taxes_and_charges = doc.br_added_taxes_template = new_template
+	frappe.msgprint(
+		_("Taxes changed to the template {0}").format(frappe.bold(new_template)), alert=True, indicator="blue"
+	)
+
+
 def get_company_with_withheld_iss(doc):
 	"""The Company of a Sales Invoice in which the customer withholds the ISS of a service."""
 	if doc.doctype != SALES or doc.get("is_opening") == "Yes" or not get_services(doc):
@@ -130,11 +193,14 @@ def get_company_with_withheld_iss(doc):
 
 def set_added_iss_rows(doc, method=None):
 	"""`before_validate` hook for Sales Invoice: the ISS rows of a template added by `add_tax_rows` follow the
-	ISS of the draft in every save, until the user changes them. With several services,
-	`service_taxes.set_tax_rows` puts their amounts."""
+	ISS of the draft in every save, until the user changes them. The rate of a template that the user chose is
+	kept, but only over the services: a rate of ERPNext would be over the other items too. With several
+	services, `service_taxes.set_tax_rows` puts their amounts."""
 	is_new = doc.flags.pop("br_added_tax_rows", False)
-	template = doc.get("br_added_taxes_template")
-	if not template or template != doc.get("taxes_and_charges") or doc.docstatus != 0 or is_return(doc):
+	added_accounts = doc.flags.pop("br_added_accounts", None) or ()
+	doc.flags.br_iss_rows = None
+	template = doc.get("taxes_and_charges")
+	if not template or doc.docstatus != 0 or is_return(doc):
 		return
 	company = service_taxes.get_company(doc)
 	if not company or not situation_from_crt(company.get("br_crt")):
@@ -142,10 +208,21 @@ def set_added_iss_rows(doc, method=None):
 	parts = get_parts(doc)
 	if is_divided(parts):
 		return
+	is_chosen = template != doc.get("br_added_taxes_template")
+	load_taxes_template(doc)
+	rows = get_iss_rows(doc, company)
+	if is_chosen and (
+		in_das(doc, company)
+		or (has_only_services(doc) and not any(row.charge_type == "Actual" for row in rows.values()))
+	):
+		return
 	rows = {
 		sign: row
-		for sign, row in get_iss_rows(doc, company).items()
-		if is_new or is_automatic(doc, company, sign, row)
+		for sign, row in rows.items()
+		if is_new
+		or row.account_head in added_accounts
+		or (is_chosen and has_template_rate(doc, row))
+		or is_automatic(doc, company, sign, row)
 	}
 	if not rows:
 		return
@@ -156,23 +233,50 @@ def set_added_iss_rows(doc, method=None):
 	# ERPNext puts this date in `validate`, and the rate depends on it.
 	doc.posting_date = get_final_date(doc)
 	doc.set_missing_values(for_validate=True)
-	only_services = all(item.get("br_national_service") for item in doc.items)
-	for _attempt in range(service_taxes.MAX_ATTEMPTS):
-		doc.calculate_taxes_and_totals()
-		amounts = [item.base_net_amount for item in doc.items]
-		iss.calculate_iss(doc, company, parts)
-		if doc.flags.br_iss_is_unknown:
-			return
-		for sign, row in rows.items():
-			if only_services:
-				set_rate(row, sign * flt(doc.br_iss_rate))
-			else:
-				# A rate would be over the other items too.
-				service_taxes.set_amount(doc, row, sign * doc.br_iss_amount)
-		# A discount on the grand total depends on the rows, which depend on it.
-		doc.calculate_taxes_and_totals()
-		if amounts == [item.base_net_amount for item in doc.items]:
-			break
+	doc.calculate_taxes_and_totals()
+	doc.flags.br_iss_rows = rows
+	repeat_until_stable(doc, lambda: update_iss_rows(doc, company))
+
+
+def update_iss_rows(doc, company) -> None:
+	"""Put the ISS calculated from the items in the rows that follow it."""
+	parts = get_parts(doc)
+	if is_divided(parts):
+		service_taxes.set_calculated_rows(doc, company, parts)
+		return
+	rows = doc.flags.br_iss_rows
+	if not rows:
+		return
+	iss.calculate_iss(doc, company, parts)
+	for sign, row in rows.items():
+		# Without a known rate, the one of the template.
+		rate = get_template_rate(doc, row) if doc.flags.br_iss_is_unknown else flt(doc.br_iss_rate)
+		if has_only_services(doc):
+			set_rate(row, sign * rate)
+		else:
+			service_taxes.set_amount(doc, row, sign * calculate_iss_amount(doc, rate))
+
+
+def has_only_services(doc) -> bool:
+	return all(item.get("br_national_service") for item in doc.items)
+
+
+def calculate_iss_amount(doc, rate: float) -> float:
+	return round_amount(calculate_amount(flt(doc.br_iss_base), rate), doc.precision("br_iss_amount"))
+
+
+def get_template_rate(doc, row) -> float:
+	"""Rate of the row in the template of the invoice, without its sign."""
+	rate = frappe.db.get_value(
+		"Sales Taxes and Charges",
+		{"parent": doc.taxes_and_charges, "parenttype": SALES_TEMPLATE, "account_head": row.account_head},
+		"rate",
+	)
+	return abs(flt(rate))
+
+
+def has_template_rate(doc, row) -> bool:
+	return row.charge_type == "On Net Total" and abs(flt(row.rate)) == get_template_rate(doc, row)
 
 
 def in_das(doc, company) -> bool:
@@ -199,25 +303,25 @@ def is_automatic(doc, company, sign: int, row) -> bool:
 	previous = before and get_iss_rows(before, company).get(sign)
 	if not previous:
 		return False
-	from_template = row.charge_type == "On Net Total" and flt(row.rate) == flt(
-		frappe.db.get_value(
-			"Sales Taxes and Charges",
-			{
-				"parent": doc.taxes_and_charges,
-				"parenttype": SALES_TEMPLATE,
-				"account_head": row.account_head,
-			},
-			"rate",
-		)
-	)
+	from_template = has_template_rate(doc, row)
 	if len(before.get("br_services") or []) > 1:
 		# `service_taxes.restore_tax_rows` put the row of the template back.
 		return from_template
 	if row.charge_type != previous.charge_type:
 		return False
 	if row.charge_type == "Actual":
-		calculated = service_taxes.to_invoice_currency(before, previous, sign * flt(before.br_iss_amount))
-		return flt(row.tax_amount - previous.tax_amount, 6) == flt(previous.tax_amount - calculated, 6) == 0
+		if flt(row.tax_amount - previous.tax_amount, 6):
+			return False
+		amounts = [flt(before.br_iss_amount)]
+		if not before.br_iss_rate:
+			# The rate was not known: see `update_iss_rows`.
+			amounts.append(calculate_iss_amount(before, get_template_rate(doc, row)))
+		return any(
+			not flt(
+				previous.tax_amount - service_taxes.to_invoice_currency(before, previous, sign * amount), 6
+			)
+			for amount in amounts
+		)
 	if flt(row.rate - previous.rate, 6):
 		return False
 	# Without a known rate, the row keeps the one of the template.
@@ -257,9 +361,19 @@ def set_tax_rates(doc, method=None):
 	doc.set_missing_values(for_validate=True)
 	load_taxes_template(doc)
 	doc.calculate_taxes_and_totals()
-	rates, unknown = calculate_rates(doc, company, getdate(get_final_date(doc)))
+	day = getdate(get_final_date(doc))
+	_rates, unknown = calculate_rates(doc, company, day)
 	clear_previous_rates(doc, company, unknown)
-	set_tax_rows(doc, company, rates, *get_bases(doc, company), unknown)
+
+	def update():
+		if doc.doctype == SALES:
+			update_iss_rows(doc, company)
+		else:
+			purchase_iss.update_tax_row(doc)
+		rates, unknown = calculate_rates(doc, company, day)
+		set_tax_rows(doc, company, rates, *get_bases(doc, company), unknown)
+
+	repeat_until_stable(doc, update)
 
 
 def set_return_rows(doc, company) -> None:
@@ -269,13 +383,21 @@ def set_return_rows(doc, company) -> None:
 		return
 	doc.set_missing_values(for_validate=True)
 	doc.calculate_taxes_and_totals()
-	repeat_returned_invoice(doc)
-	bases = doc.br_withholding_base, doc.br_inss_base
-	set_tax_rows(doc, company, get_saved_rates(doc), *bases, get_typed_taxes(doc, company))
+
+	def update():
+		if doc.doctype != SALES:
+			purchase_iss.update_tax_row(doc)
+		repeat_returned_invoice(doc)
+		bases = doc.br_withholding_base, doc.br_inss_base
+		set_tax_rows(doc, company, get_saved_rates(doc), *bases, get_typed_taxes(doc, company))
+
+	repeat_until_stable(doc, update)
 
 
 def set_tax_rows(doc, company, rates, base: float, inss_base: float, unknown: tuple[str, ...]) -> None:
-	"""A rate when ERPNext gets the same amount from it, otherwise the amount."""
+	"""A rate when ERPNext gets the same amount from it, otherwise the amount. With a discount on the grand
+	total, a rate over the whole invoice is kept even if it is a cent away: ERPNext takes the amounts out of
+	what the discount is shared over, and the total would not be the one without them."""
 	amounts = get_amounts(doc, rates, base, inss_base)
 	total = sum(flt(row.base_net_amount) for row in doc.items)
 	sign = -1 if doc.doctype == SALES else 1
@@ -289,11 +411,18 @@ def set_tax_rows(doc, company, rates, base: float, inss_base: float, unknown: tu
 		amount = flt(sum(getattr(amounts, tax) for tax in withheld), doc.precision(AMOUNTS[taxes[0]]))
 		is_whole = all(abs((inss_base if tax == "inss" else base) - total) < 0.005 for tax in withheld)
 		# Each tax is rounded, so the rate of their sum can be a cent away from the sum of the amounts.
-		if is_whole and flt(total * rate / 100, doc.precision(AMOUNTS[taxes[0]])) == amount:
+		is_equal = flt(total * rate / 100, doc.precision(AMOUNTS[taxes[0]])) == amount
+		if is_whole and (is_equal or has_discount_on_total(doc)):
 			row.update({"charge_type": "On Net Total", "rate": sign * rate})
 			continue
 		amount = flt(sign * amount / (flt(doc.conversion_rate) or 1), row.precision("tax_amount"))
 		row.update({"charge_type": "Actual", "rate": 0, "tax_amount": amount})
+
+
+def has_discount_on_total(doc) -> bool:
+	return doc.get("apply_discount_on") == "Grand Total" and bool(
+		flt(doc.get("discount_amount")) or flt(doc.get("additional_discount_percentage"))
+	)
 
 
 def clear_previous_rates(doc, company, taxes: tuple[str, ...]) -> None:
@@ -328,23 +457,31 @@ def validate_withholdings(doc, method=None):
 	set_inss_deductions(doc, company)
 	rates, unknown = calculate_rates(doc, company, getdate(doc.posting_date))
 	warnings = []
-	if len(get_types(doc)) > 1:
+	if unknown and len(get_types(doc)) > 1:
 		warnings.append(
 			_(
 				"The invoice has services with different types of federal withholding. Use an invoice for each one: the IRRF, the PIS, the COFINS and the CSLL were not calculated."
 			)
 		)
-	elif unknown:
+	elif unknown and not has_typed_rates(doc, company, unknown):
+		if any(get_tax_row(doc, company.get(field)) for field in get_accounts(doc, company)):
+			action = _("Type the rates in the taxes of the invoice, with a minus sign.")
+		else:
+			action = _(
+				"Choose a taxes template with federal withholdings and type the rates in its rows, with a minus sign."
+			)
 		warnings.append(
 			_(
-				"The IRRF, the PIS, the COFINS and the CSLL were not calculated: public bodies withhold by their own table. Type the rates in the taxes of the invoice, with a minus sign."
+				"The IRRF, the PIS, the COFINS and the CSLL were not calculated: public bodies withhold by their own table."
 			)
+			+ " "
+			+ action
 		)
 	set_values(doc, rates, *get_bases(doc, company))
 	if rates != Withholdings():
 		warn_missing_option(doc, warnings)
 	compare_with_taxes(doc, company, unknown, warnings)
-	show_warnings(warnings, _("Check the Federal Withholdings"))
+	show_warnings(warnings, _("Check the Taxes"))
 
 
 def validate_return(doc) -> None:
@@ -355,7 +492,7 @@ def validate_return(doc) -> None:
 	company = frappe.get_cached_doc("Company", doc.company)
 	warnings = []
 	compare_with_taxes(doc, company, get_typed_taxes(doc, company), warnings)
-	show_warnings(warnings, _("Check the Federal Withholdings"))
+	show_warnings(warnings, _("Check the Taxes"))
 
 
 def get_company(doc):
@@ -403,6 +540,7 @@ def calculate_rates(doc, company, day) -> tuple[Withholdings, tuple[str, ...]]:
 	that are not known."""
 	types = get_types(doc)
 	service_type = types[0] if len(types) == 1 else None
+	payment_date = get_payment_date(doc, day)
 	provider = get_provider(doc, company)
 	payer = get_customer(doc) if doc.doctype == SALES else get_own_party(company)
 	has_inss = bool(get_inss_rows(doc, provider.simples_option == ME_EPP))
@@ -411,7 +549,7 @@ def calculate_rates(doc, company, day) -> tuple[Withholdings, tuple[str, ...]]:
 		provider,
 		payer,
 		invoice_date=day,
-		payment_date=get_payment_date(doc, day),
+		payment_date=payment_date,
 		has_inss=has_inss,
 		# In Simples Nacional the rows of the other annexes are already out.
 		annex=ANNEX_IV if has_inss else None,
@@ -420,9 +558,29 @@ def calculate_rates(doc, company, day) -> tuple[Withholdings, tuple[str, ...]]:
 	rates = Withholdings(**{**asdict(rates), **waived})
 	unknown = ()
 	problem = get_problem(service_type, provider, payer)
-	if problem == Problem.PUBLIC_ADMINISTRATION or len(types) > 1:
+	# Nothing to separate when the parties do not have these taxes withheld, as in Simples Nacional.
+	has_several_types = len(types) > 1 and any(
+		get_problem(each, provider, payer) == Problem.PUBLIC_ADMINISTRATION
+		or any(
+			getattr(
+				get_rates(each, provider, payer, invoice_date=day, payment_date=payment_date, has_inss=False),
+				tax,
+			)
+			for tax in INCOME_TAXES
+		)
+		for each in types
+	)
+	if problem == Problem.PUBLIC_ADMINISTRATION or has_several_types:
 		unknown = tuple(tax for tax in INCOME_TAXES if tax not in waived)
 	return apply_minimum(rates, get_amounts(doc, rates, *get_bases(doc, company))), unknown
+
+
+def has_typed_rates(doc, company, taxes: tuple[str, ...]) -> bool:
+	return any(
+		flt(row.rate) or flt(row.tax_amount)
+		for field, row_taxes in get_accounts(doc, company).items()
+		if set(row_taxes) & set(taxes) and (row := get_tax_row(doc, company.get(field)))
+	)
 
 
 def get_own_party(company) -> Party:

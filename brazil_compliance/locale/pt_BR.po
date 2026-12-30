@@ -595,8 +595,8 @@ msgid "ISS Amount"
 msgstr "Valor do ISS"
 
 #: brazil_compliance/validators/iss.py
-msgid "Check the ISS"
-msgstr "Confira o ISS"
+msgid "Check the Taxes"
+msgstr "Confira os impostos"
 
 #: brazil_compliance/validators/iss.py
 msgid "Enter the number of the process that suspended the ISS"
@@ -647,8 +647,20 @@ msgid "The municipality where the ISS is due is unknown. Fill in the IBGE code i
 msgstr "Não se sabe em que município o ISS é devido. Preencha o código IBGE no endereço ou o município da prestação."
 
 #: brazil_compliance/validators/iss.py
-msgid "There is no ISS rate for service {0} in {1} on this date. Import it or add it in {2}."
-msgstr "Não há alíquota de ISS do serviço {0} em {1} nesta data. Importe-a ou cadastre-a em {2}."
+msgid "There is no ISS rate for service {0} in {1} on this date. Type the rate in the invoice, or add it in {2}, which requires permission."
+msgstr "Não há alíquota de ISS do serviço {0} em {1} nesta data. Digite a alíquota na fatura ou cadastre-a em {2}, o que exige permissão."
+
+#: brazil_compliance/validators/iss.py
+msgid "The taxes have {0} of ISS, which does not come from the rate of the municipality. Check it before submitting."
+msgstr "Os impostos têm {0} de ISS, que não vem da alíquota do município. Confira antes de enviar."
+
+#: brazil_compliance/validators/iss.py
+msgid "The taxes have {0} of ISS, but no item has a National Taxation Code. Choose the code in the service or, if the invoice has only goods, remove the ISS from the taxes."
+msgstr "Os impostos têm {0} de ISS, mas nenhum item tem Código de Tributação Nacional. Escolha o código no serviço ou, se a fatura só tem mercadorias, retire o ISS dos impostos."
+
+#: brazil_compliance/validators/iss.py
+msgid "The taxes take the ISS out of the total, but {0} is not checked. Check it if the customer withholds the ISS; otherwise, change the taxes template."
+msgstr "Os impostos descontam o ISS do total, mas {0} está desmarcado. Marque-o se o cliente retém o ISS; senão, troque o modelo de impostos."
 
 #: brazil_compliance/validators/iss.py
 msgid "The ISS rate must be between 0% and {0}%"
@@ -1577,10 +1589,6 @@ msgid "Only for companies in Simples Nacional that opted to pay the IBS and the 
 msgstr "Só para empresas do Simples Nacional que optaram por pagar o IBS e a CBS fora do DAS."
 
 #: brazil_compliance/validators/ibs_cbs.py
-msgid "Check the IBS and CBS"
-msgstr "Confira o IBS e a CBS"
-
-#: brazil_compliance/validators/ibs_cbs.py
 msgid "there are no rates for {0}"
 msgstr "não há alíquotas para {0}"
 
@@ -1745,12 +1753,24 @@ msgid "The invoice has services with different types of federal withholding. Use
 msgstr "A fatura tem serviços com tipos de retenção federal diferentes. Use uma fatura para cada um: o IRRF, o PIS, a COFINS e a CSLL não foram calculados."
 
 #: brazil_compliance/validators/withholdings.py
-msgid "The IRRF, the PIS, the COFINS and the CSLL were not calculated: public bodies withhold by their own table. Type the rates in the taxes of the invoice, with a minus sign."
-msgstr "O IRRF, o PIS, a COFINS e a CSLL não foram calculados: órgãos públicos retêm por uma tabela própria. Digite as taxas nos impostos da fatura, com sinal de menos."
+msgid "The IRRF, the PIS, the COFINS and the CSLL were not calculated: public bodies withhold by their own table."
+msgstr "O IRRF, o PIS, a COFINS e a CSLL não foram calculados: órgãos públicos retêm por uma tabela própria."
 
 #: brazil_compliance/validators/withholdings.py
-msgid "Check the Federal Withholdings"
-msgstr "Confira as Retenções Federais"
+msgid "Type the rates in the taxes of the invoice, with a minus sign."
+msgstr "Digite as taxas nos impostos da fatura, com sinal de menos."
+
+#: brazil_compliance/validators/withholdings.py
+msgid "Choose a taxes template with federal withholdings and type the rates in its rows, with a minus sign."
+msgstr "Escolha um modelo de impostos com retenções federais e digite as taxas nas linhas dele, com sinal de menos."
+
+#: brazil_compliance/validators/withholdings.py
+msgid "Taxes changed to the template {0}"
+msgstr "Impostos trocados para o modelo {0}"
+
+#: brazil_compliance/manifests/purchase_taxes_and_charges.json
+msgid "Calculated Rate"
+msgstr "Taxa Calculada"
 
 #: brazil_compliance/validators/withholdings.py
 msgid "The deductions of the INSS base must be between zero and the price of the services"

@@ -118,6 +118,58 @@ class TestInvoiceServices(LedgerTestCase):
 		doc.save()
 		self.assertEqual((doc.taxes[0].rate, doc.taxes[0].tax_amount), (-3, -30))
 
+	def test_added_template_follows_the_withheld_check(self):
+		service = self.item(2000, REPAIR, PROFESSIONS)
+		doc = self.new_withheld(service, br_iss_withheld=1)
+		for withheld, title, total in (
+			(0, "ISS a Recolher", 2000),
+			(1, "ISS Retido pelo Cliente", 1960),
+			(0, "ISS a Recolher", 2000),
+		):
+			doc.br_iss_withheld = withheld
+			self.save(doc)
+			self.assertEqual(doc.taxes_and_charges, f"{title} - BIL")
+			# The IBS and the CBS of the test are charged on top.
+			ibs_cbs = sum(tax.tax_amount for tax in doc.taxes if "BS a Recolher" in tax.account_head)
+			self.assertAlmostEqual(doc.grand_total - ibs_cbs, total, 2)
+			doc.reload()
+		doc.submit()
+		self.assertAlmostEqual(self.ledger(doc)["ISS a Recolher"], -40, 2)
+
+	def test_added_template_with_a_typed_row_does_not_change(self):
+		doc = self.new_withheld(self.item(2000, REPAIR, PROFESSIONS))
+		doc.br_iss_withheld = 0
+		doc.save()
+		row = next(tax for tax in doc.taxes if ISS_PAYABLE in tax.account_head)
+		row.rate = 3
+		doc.save()
+		doc.br_iss_withheld = 1
+		doc.save()
+		self.assertEqual(doc.taxes_and_charges, "ISS a Recolher - BIL")
+		self.assertEqual(next(tax.rate for tax in doc.taxes if ISS_PAYABLE in tax.account_head), 3)
+
+	def test_unknown_rate_is_only_over_the_services(self):
+		with patch.object(iss, "get_iss_rate", return_value=None):
+			doc = self.new_withheld(self.item(1000, REPAIR, PROFESSIONS), self.item(1000, None, None))
+			self.assertEqual(doc.taxes[0].tax_amount, -50)
+			doc.br_iss_rate = 3
+			doc.save()
+			self.assertEqual(doc.taxes[0].tax_amount, -30)
+			doc.br_iss_rate = 0
+			doc.save()
+			self.assertEqual(doc.taxes[0].tax_amount, -50)
+
+	def test_chosen_template_is_only_over_the_services(self):
+		doc = frappe.copy_doc(self.new_withheld(self.item(1000, REPAIR, PROFESSIONS)))
+		doc.update({"br_added_taxes_template": None, "taxes": []})
+		doc.append("items", self.item(1000, None, None))
+		doc.append_taxes_from_master()
+		doc.save()
+		self.assertEqual(doc.taxes[0].tax_amount, -20)
+		doc.items[0].rate = 2000
+		doc.save()
+		self.assertEqual(doc.taxes[0].tax_amount, -40)
+
 	def test_added_iss_row_after_the_rate_is_known(self):
 		with patch.object(iss, "get_iss_rate", return_value=None):
 			doc = self.new_withheld(self.item(1000, REPAIR, PROFESSIONS))
