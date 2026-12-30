@@ -100,6 +100,7 @@ doc_events = {
 	},
 	"Sales Invoice": {
 		"before_validate": [
+			"brazil_compliance.validators.withholdings.add_tax_rows",
 			"brazil_compliance.validators.service_taxes.restore_tax_rows",
 			"brazil_compliance.validators.iss.set_simples_withholding",
 			"brazil_compliance.validators.ibs_cbs.set_tax_rates",
@@ -113,11 +114,17 @@ doc_events = {
 		],
 	},
 	"Purchase Invoice": {
-		"before_validate": "brazil_compliance.validators.withholdings.set_tax_rates",
+		"before_validate": [
+			"brazil_compliance.validators.withholdings.add_tax_rows",
+			"brazil_compliance.validators.withholdings.set_tax_rates",
+		],
 		"validate": "brazil_compliance.validators.withholdings.validate_withholdings",
 	},
 	"Customer": {
-		"before_validate": "brazil_compliance.validators.phone.validate_party_phone",
+		"before_validate": [
+			"brazil_compliance.validators.phone.validate_party_phone",
+			"brazil_compliance.validators.party.set_default_currency",
+		],
 		"validate": [
 			"brazil_compliance.validators.customer.warn_missing_address",
 			"brazil_compliance.validators.tax_id.validate_tax_id",
@@ -130,7 +137,10 @@ doc_events = {
 		"on_update": "brazil_compliance.validators.cnpj_registration.link_branches",
 	},
 	"Supplier": {
-		"before_validate": "brazil_compliance.validators.phone.validate_party_phone",
+		"before_validate": [
+			"brazil_compliance.validators.phone.validate_party_phone",
+			"brazil_compliance.validators.party.set_default_currency",
+		],
 		"validate": [
 			"brazil_compliance.validators.tax_id.validate_tax_id",
 			"brazil_compliance.validators.state_registration.validate_state_registration",

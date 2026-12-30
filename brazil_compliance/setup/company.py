@@ -103,24 +103,28 @@ DESCRIPTIONS = {
 	# The name that the invoice must show (IN RFB 2.110/2022, art. 121).
 	"inss_recoverable": "Retenção para a Previdência Social",
 }
+# Templates that `validators.withholdings` uses in an invoice without tax rows.
+SALES_WITHHOLDINGS = "ISS a Recolher e Retenções Federais"
+SALES_WITHHOLDINGS_AND_ISS = "ISS Retido pelo Cliente e Retenções Federais"
+PURCHASE_WITHHOLDINGS = "Retenções Federais de Terceiros"
 # DocType, title: rate by key of the account. None is a default: the right one depends on each transaction.
 TAX_TEMPLATES = {
 	(SALES_TEMPLATE, "ISS Retido pelo Cliente"): {"iss_expense": -ISS_RATE, **IBS_CBS},
 	(SALES_TEMPLATE, "ISS a Recolher"): {"iss_expense": -ISS_RATE, **IBS_CBS, "iss_payable": ISS_RATE},
 	(SALES_TEMPLATE, "IBS e CBS"): IBS_CBS,
-	(SALES_TEMPLATE, "ISS Retido pelo Cliente e Retenções Federais"): {
+	(SALES_TEMPLATE, SALES_WITHHOLDINGS_AND_ISS): {
 		"iss_expense": -ISS_RATE,
 		**IBS_CBS,
 		**WITHHELD_BY_CUSTOMER,
 	},
-	(SALES_TEMPLATE, "ISS a Recolher e Retenções Federais"): {
+	(SALES_TEMPLATE, SALES_WITHHOLDINGS): {
 		"iss_expense": -ISS_RATE,
 		**IBS_CBS,
 		"iss_payable": ISS_RATE,
 		**WITHHELD_BY_CUSTOMER,
 	},
 	(PURCHASE_TEMPLATE, "ISS Retido de Terceiros"): {"iss_withheld": ISS_RATE},
-	(PURCHASE_TEMPLATE, "Retenções Federais de Terceiros"): WITHHELD_FROM_SUPPLIER,
+	(PURCHASE_TEMPLATE, PURCHASE_WITHHOLDINGS): WITHHELD_FROM_SUPPLIER,
 	(PURCHASE_TEMPLATE, "ISS e Retenções Federais de Terceiros"): {
 		"iss_withheld": ISS_RATE,
 		**WITHHELD_FROM_SUPPLIER,
@@ -178,6 +182,7 @@ def set_up_company(doc, method=None):
 		return
 	chart_of_accounts.set_up_chart(doc)
 	set_default_accounts(doc)
+	set_cash_payment_account(doc)
 	remove_erpnext_templates(doc.name)
 	create_tax_templates(doc.name)
 	if not doc.default_holiday_list:
@@ -209,8 +214,20 @@ def set_default_accounts(doc) -> None:
 	for field, account_name in DEFAULT_ACCOUNTS.items():
 		if account := get_account(doc.name, account_name):
 			doc.db_set(field, account)
-	if doc.default_cash_account:
-		doc.set_mode_of_payment_account()
+
+
+def set_cash_payment_account(doc) -> None:
+	"""ERPNext gives the payments in cash the first cash account of the new company, before its default one is
+	chosen here."""
+	if not doc.default_cash_account:
+		return
+	doc.set_mode_of_payment_account()
+	cash = frappe.db.get_value("Mode of Payment", {"type": "Cash"})
+	if not cash:
+		return
+	row = {"parent": cash, "parenttype": "Mode of Payment", "company": doc.name}
+	frappe.db.set_value("Mode of Payment Account", row, "default_account", doc.default_cash_account)
+	frappe.clear_document_cache("Mode of Payment", cash)
 
 
 def remove_erpnext_templates(company: str) -> None:

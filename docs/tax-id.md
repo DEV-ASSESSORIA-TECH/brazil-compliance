@@ -8,7 +8,7 @@ Validação e formatação do campo nativo `tax_id` em Company, Customer e Suppl
 | -------- | -------------------------------------------------------------------------------------------------------- |
 | Company  | `country` é Brazil                                                                                       |
 | Supplier | `country` é Brazil                                                                                       |
-| Customer | o `country` do [endereço do Customer](#endereco-do-customer) é Brazil. Sem endereço, não valida e avisa. |
+| Customer | o `country` do [endereço do Customer](#endereco-do-customer) é Brazil. Sem endereço, só formata e avisa. |
 
 Um `tax_id` vazio nunca é validado. A validação roda ao salvar o Company, Customer ou Supplier: mudar o país do endereço não revalida o Customer.
 
@@ -21,7 +21,7 @@ O Customer não tem país próprio. O país, e a UF usada na [Inscrição Estadu
 1. Um endereço ativo vinculado ao Customer: o marcado como principal; sem ele, um no Brasil; sem ele, o mais antigo.
 1. O país escolhido no [diálogo de criação](customers-suppliers.md), que não é gravado e não informa a UF.
 
-Sem nenhum deles, o Customer é salvo sem validação. Se tiver **CPF/CNPJ** ou Inscrição Estadual, aparece o aviso "Cadastre um endereço para validar o CPF ou CNPJ e a Inscrição Estadual deste cliente". Na criação pela tela, o aviso só aparece se o diálogo do endereço for fechado sem salvar.
+Sem nenhum deles, o Customer é salvo sem validação, mas um CPF ou CNPJ válido é formatado. Se tiver **CPF/CNPJ** ou Inscrição Estadual, aparece o aviso "Cadastre um endereço para validar o CPF ou CNPJ e a Inscrição Estadual deste cliente". Na criação pela tela, o aviso só aparece se o diálogo do endereço for fechado sem salvar.
 
 ## Regras
 

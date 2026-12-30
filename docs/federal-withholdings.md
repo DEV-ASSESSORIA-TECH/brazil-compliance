@@ -24,14 +24,14 @@ Informe o [CRT da empresa](tax-regime.md); sem ele, as retenções não são cal
 
 1. Marque **Retenção de INSS** se o serviço for cessão de mão de obra ou empreitada.
 
-1. No cliente e no fornecedor, aba **Imposto**, em **Outros Dados Fiscais**, preencha a **Opção pelo Simples Nacional**. O botão **Buscar CNPJ** a preenche quando o provedor a informa.
+1. No cliente e no fornecedor, aba **Detalhes**, seção **Tributação**, preencha a **Opção pelo Simples Nacional**. O botão **Buscar CNPJ** a preenche quando o provedor a informa.
 
 ![Tipo de Retenção Federal e Retenção de INSS no Item](assets/screenshots/item-federal-withholding.png){ .br-shot width="466" }
 
 ## Faturar
 
 1. Crie a **Fatura de Venda** ou a **Fatura de Compra** com o serviço.
-1. Escolha o [modelo de impostos](#modelo-de-impostos) e salve. O app calcula a seção **Retenções Federais** e preenche as linhas.
+1. Escolha o [modelo de impostos](#modelo-de-impostos) e salve. O app calcula a seção **Retenções Federais**, que vem recolhida, e preenche as linhas. Sem nenhuma linha de imposto, ele [inclui as do modelo](#sem-linhas).
 1. Se uma retenção não se aplica, marque **Não Reter IRRF**, **Não Reter PIS, COFINS e CSLL** ou **Não Reter INSS** e salve de novo. Um condomínio, por exemplo, não retém o IRRF.
 1. No INSS, digite em **Deduções da Base do INSS** os materiais e equipamentos discriminados no contrato e na nota.
 
@@ -51,6 +51,18 @@ A empresa nova com o plano de contas brasileiro já tem os modelos:
 | Compra | A empresa também retém o ISS do prestador | `ISS e Retenções Federais de Terceiros`        |
 
 As linhas das retenções vêm com taxa 0, e o app as preenche ao salvar. Quando a retenção incide sobre a fatura inteira, a linha recebe a alíquota. Numa fatura com outros itens, com deduções no INSS ou com diferença de centavos, a linha passa ao tipo **Real** e recebe o valor, porque o ERPNext aplicaria a taxa a todos os itens e a arredondaria.
+
+### Fatura sem linhas de imposto { #sem-linhas }
+
+Se há algo a reter e a tabela de impostos está vazia, o app inclui as linhas ao salvar o rascunho e avisa:
+
+- **Com um modelo escolhido:** as dele.
+- **Sem modelo, na compra:** as de `Retenções Federais de Terceiros`. Se a empresa também retém o ISS, troque o modelo.
+- **Sem modelo, na venda:** as do modelo da tabela acima, conforme **ISS Retido pelo Cliente**. Confira a taxa do ISS. Com o CRT 1 ou o MEI e sem retenção do ISS, a linha do ISS fica com taxa 0.
+
+Para não reter, marque a dispensa: apagar as linhas não basta. Ao enviar, o app só avisa, sem mudar o total.
+
+### Casos especiais
 
 - **Simples Nacional, Anexo IV, com INSS e sem retenção do ISS:** use `ISS Retido pelo Cliente e Retenções Federais` com taxa 0 na linha do ISS.
 - **Empresa já cadastrada:** [crie as contas e as linhas](iss-taxes.md#empresas-ja-cadastradas).
@@ -117,6 +129,8 @@ O app não emite guias nem entrega declarações. Veja as [contas de tributos](c
 
 A [conferência dos impostos](iss-calculation.md#conferencia-dos-impostos) segue a regra compartilhada.
 
-Regras em `brazil_compliance/core/taxes/withholdings.py`; leitura e gravação das faturas em `brazil_compliance/validators/withholdings.py`. As linhas são preenchidas no `before_validate` da Sales Invoice e da Purchase Invoice, antes de o ERPNext calcular o total; os demais valores, no `validate`. As linhas são reconhecidas pelas contas da Company: sem elas, nada é descontado nem comparado. Tributos com a mesma conta dividem a linha. Cada conta deve ter uma só linha, do tipo **Sobre o Total Líquido** ou **Real** e, nas compras, que deduza.
+Regras em `brazil_compliance/core/taxes/withholdings.py`; leitura e gravação das faturas em `brazil_compliance/validators/withholdings.py`. As linhas são incluídas e preenchidas no `before_validate` da Sales Invoice e da Purchase Invoice, antes de o ERPNext calcular o total; os demais valores, no `validate`. As linhas são reconhecidas pelas contas da Company: sem elas, nada é descontado nem comparado. Tributos com a mesma conta dividem a linha. Cada conta deve ter uma só linha, do tipo **Sobre o Total Líquido** ou **Real** e, nas compras, que deduza.
 
-A **Categoria de Retenção Fiscal** do ERPNext não é usada: nas vendas, ela soma o imposto ao total em vez de descontar, e aceita uma só categoria por item. Os identificadores estão em [campos customizados](custom-fields.md#sales-invoice).
+### Retenção do ERPNext { #retencao-do-erpnext }
+
+A **Categoria de Retenção Fiscal** do ERPNext não é usada: nas vendas, ela soma o imposto ao total em vez de descontar, e aceita uma só categoria por item. Os campos dela, como **Considerar para Retenção de Impostos**, só aparecem quando estão preenchidos, no cliente, no fornecedor, no Item, nas faturas e no pagamento. Para usá-la, apague em **Personalizar Formulário** a condição de exibição de cada campo. Os identificadores estão em [campos customizados](custom-fields.md#sales-invoice).

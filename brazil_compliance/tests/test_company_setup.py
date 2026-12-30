@@ -68,6 +68,27 @@ class TestCompanySetup(IntegrationTestCase):
 				field,
 			)
 
+	def test_payments_in_cash_use_the_default_cash_account(self):
+		if not frappe.db.exists("Mode of Payment", {"type": "Cash"}):
+			frappe.get_doc(
+				{"doctype": "Mode of Payment", "mode_of_payment": "Brazil Cash", "type": "Cash"}
+			).insert()
+		mode = frappe.db.get_value("Mode of Payment", {"type": "Cash"})
+		for name, abbr, chart in (
+			("Brazil Cash Company", "BCC", None),
+			("Brazil Cash Company 2", "BC2", ERPNEXT_CHART),
+		):
+			with self.subTest(chart=chart):
+				company = new_company(name, abbr, chart_of_accounts=chart).insert()
+				company.reload()
+				rows = frappe.get_all(
+					"Mode of Payment Account",
+					{"parent": mode, "company": company.name},
+					pluck="default_account",
+				)
+				self.assertEqual(rows, [company.default_cash_account])
+				self.assertEqual(frappe.db.get_value("Account", rows[0], "account_name"), "Caixa")
+
 	def test_company_with_the_erpnext_chart_is_ready(self):
 		company = new_company("Brazil Setup Company", "BSC", chart_of_accounts=ERPNEXT_CHART).insert()
 		company.reload()

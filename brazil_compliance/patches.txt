@@ -8,3 +8,4 @@ brazil_compliance.patches.v0_10.remove_secondary_cnaes_section
 brazil_compliance.patches.v0_10.set_default_print_format
 brazil_compliance.patches.v0_11.set_site_defaults
 brazil_compliance.patches.v0_17.reset_company_field_order
+brazil_compliance.patches.v0_17.format_tax_ids

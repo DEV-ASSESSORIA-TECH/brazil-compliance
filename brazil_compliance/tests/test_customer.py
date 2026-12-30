@@ -1,6 +1,7 @@
 import frappe
 from frappe.tests import IntegrationTestCase
 
+from brazil_compliance.patches.v0_17.format_tax_ids import execute as format_tax_ids
 from brazil_compliance.tests.test_tax_id import VALID_CNPJ
 from brazil_compliance.tests.test_validation import ensure_default_address_template
 from brazil_compliance.validators.customer import ADDRESS_IS_NEXT, get_customer_address
@@ -74,6 +75,29 @@ class TestCustomer(IntegrationTestCase):
 		customer = new_customer().insert()
 		add_address(customer, disabled=1)
 		self.assertIsNone(get_customer_address(customer))
+
+	def test_tax_id_is_formatted_without_address(self):
+		self.assertEqual(new_customer(tax_id="11222333000181").insert().tax_id, VALID_CNPJ)
+
+	def test_patch_formats_stored_tax_ids(self):
+		customer = new_customer().insert()
+		foreign = new_customer().insert()
+		add_address(foreign, "Italy")
+		for name in (customer.name, foreign.name):
+			frappe.db.set_value("Customer", name, "tax_id", "11222333000181")
+		format_tax_ids()
+		self.assertEqual(frappe.db.get_value("Customer", customer.name, "tax_id"), VALID_CNPJ)
+		self.assertEqual(frappe.db.get_value("Customer", foreign.name, "tax_id"), "11222333000181")
+
+	def test_currency_of_a_new_brazilian_record(self):
+		self.assertEqual(new_customer(country="Brazil").insert().default_currency, "BRL")
+		self.assertFalse(new_customer(country="Italy").insert().default_currency)
+		self.assertEqual(
+			new_customer(country="Brazil", default_currency="USD").insert().default_currency, "USD"
+		)
+		for country, currency in (("Brazil", "BRL"), ("Italy", None)):
+			values = {"doctype": "Supplier", "supplier_name": f"{country} Test Supplier", "country": country}
+			self.assertEqual(frappe.get_doc(values).insert().default_currency, currency)
 
 	def test_without_address_warns_and_saves(self):
 		for values in ({"tax_id": "123"}, {"br_state_registration": "123"}):
