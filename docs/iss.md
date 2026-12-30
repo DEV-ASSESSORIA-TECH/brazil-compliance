@@ -15,7 +15,7 @@ O app define o município, a alíquota e o valor do ISS da fatura e confere os i
 
 1. Crie a **Fatura de Venda** com o cliente e o serviço.
 1. Escolha o [modelo de impostos](iss-taxes.md#modelos-prontos) da situação. Sem retenção, o CRT 1 e o MEI não usam nenhum, salvo o CRT 1 no [regime regular do IBS e da CBS](ibs-cbs.md#modelo-de-impostos); o CRT 2 usa `ISS a Recolher`, como o regime normal.
-1. Se o município manda o cliente reter, marque **ISS Retido pelo Cliente** na seção **ISS**.
+1. Se o município manda o cliente reter, marque **ISS Retido pelo Cliente** na seção **ISS**. Para reter só alguns serviços, marque a linha deles em **Serviços por NFS-e**, que aparece depois de salvar. Sem nenhum modelo escolhido, o app inclui as linhas do imposto ao salvar.
 1. Salve. O app preenche a seção e avisa se algo não bate.
 
 ![Fatura com ISS retido: a linha de imposto acompanha a alíquota calculada](assets/screenshots/invoice-iss-withheld.png){ .br-shot width="700" }
@@ -44,12 +44,13 @@ Os avisos não impedem o salvamento.
 | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Falta a alíquota do município           | [Importe ou cadastre](iss-rates.md), ou digite a alíquota na fatura                                                                                        |
 | Não se sabe onde o ISS é devido         | Preencha o **Município da Prestação** ou complete os endereços                                                                                             |
-| A alíquota do Simples não foi calculada | Preencha o que a mensagem pede, como a [receita de um mês](simples-nacional.md)                                                                            |
-| O aviso começa pelo nome de um serviço  | Ele é só desse serviço; veja [fatura com vários serviços](invoice-services.md)                                                                             |
+| A alíquota do Simples não foi calculada | Preencha o que a mensagem pede, como a [receita de um mês](simples-nacional.md), ou digite a alíquota: a tabela do município não vale nesse caso           |
+| O aviso começa pelo nome de um serviço  | Ele é só dos serviços citados; veja [fatura com vários serviços](invoice-services.md)                                                                      |
 | Os impostos não batem com o ISS         | Confira o [modelo de impostos](iss-taxes.md) e a taxa dele; veja a [conferência](iss-calculation.md#conferencia-dos-impostos){ #conferencia-dos-impostos } |
 
 A fatura é recusada quando:
 
 - a [retenção não é aceita](iss-calculation.md#retencao-recusada){ #retencao-recusada };
 - a suspensão do ISS está sem o número do processo;
-- a alíquota digitada passa de 5%.
+- a alíquota digitada passa de 5%;
+- ela é enviada com o ISS retido e sem a alíquota. O rascunho pode ser salvo.

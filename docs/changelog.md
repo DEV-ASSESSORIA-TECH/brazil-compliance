@@ -14,6 +14,8 @@ A primeira empresa já nasce com CNPJ, dados fiscais e endereço, e outros apps 
 - **Cliente e fornecedor como a empresa:** o CNPJ com **Buscar CNPJ**, os nomes, a moeda e os dados fiscais ficam na aba **Detalhes**, e as duas telas têm oito abas. As abas **Visão Geral** e **Itens** estão em português. [Ver os cadastros](customers-suppliers.md)
 - **Faturas mais curtas:** **IBS e CBS** e **Retenções Federais** vêm recolhidas, o **ISS** se recolhe depois do envio, e alíquotas e valores zerados não aparecem. Veja o [ISS](iss.md), o [IBS e a CBS](ibs-cbs.md) e as [retenções](federal-withholdings.md)
 - **Retenções sem escolher o modelo:** a fatura com algo a reter e sem linhas de imposto recebe as do modelo ao salvar. [Como funciona](federal-withholdings.md#sem-linhas)
+- **ISS retido descontado sem escolher o modelo:** a fatura com **ISS Retido pelo Cliente** e sem linhas de imposto recebe as do modelo, com a alíquota da fatura. [Como faturar](iss.md#na-fatura-de-venda)
+- **Um só aviso do ISS:** o aviso igual em vários serviços aparece uma vez e, no Simples Nacional, leva à tela da receita. [Ver os avisos](iss.md#se-aparecer-um-aviso)
 - **Moeda do cadastro:** um cliente ou fornecedor novo do Brasil vem com `BRL`. [Ver a regra](customers-suppliers.md#detalhes-tecnicos)
 - **Sem a retenção de outros países:** os campos da retenção do ERPNext só aparecem se estiverem preenchidos. [Ver os campos](federal-withholdings.md#retencao-do-erpnext)
 - **Endereços da empresa em colunas:** cada endereço usa a largura do formulário. [Ver os endereços](address.md)
@@ -31,6 +33,7 @@ A primeira empresa já nasce com CNPJ, dados fiscais e endereço, e outros apps 
 
 ### ⚠️ Ao atualizar
 
+- Uma fatura com ISS retido e sem alíquota não pode mais ser enviada: preencha a [receita](simples-nacional.md) ou digite a alíquota. As já enviadas não mudam.
 - Serviços do mesmo código com NBS ou classificação tributária diferente passam a ser calculados como notas separadas. Faturas já enviadas não mudam.
 - Rode `bench --site <site> migrate` para aplicar a organização dos formulários. Um site que mudou a ordem dos campos da empresa, do cliente ou do fornecedor em **Personalizar Formulário** mantém a sua.
 - Nas empresas já cadastradas, a conta do pagamento em dinheiro não muda: confira-a em **Modo de Pagamento**.

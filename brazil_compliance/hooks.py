@@ -105,6 +105,7 @@ doc_events = {
 			"brazil_compliance.validators.iss.set_simples_withholding",
 			"brazil_compliance.validators.ibs_cbs.set_tax_rates",
 			"brazil_compliance.validators.service_taxes.set_tax_rows",
+			"brazil_compliance.validators.withholdings.set_added_iss_rows",
 			"brazil_compliance.validators.withholdings.set_tax_rates",
 		],
 		"validate": [

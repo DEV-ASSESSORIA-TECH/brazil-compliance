@@ -104,13 +104,15 @@ DESCRIPTIONS = {
 	"inss_recoverable": "Retenção para a Previdência Social",
 }
 # Templates that `validators.withholdings` uses in an invoice without tax rows.
+SALES_ISS = "ISS a Recolher"
+SALES_WITHHELD_ISS = "ISS Retido pelo Cliente"
 SALES_WITHHOLDINGS = "ISS a Recolher e Retenções Federais"
 SALES_WITHHOLDINGS_AND_ISS = "ISS Retido pelo Cliente e Retenções Federais"
 PURCHASE_WITHHOLDINGS = "Retenções Federais de Terceiros"
 # DocType, title: rate by key of the account. None is a default: the right one depends on each transaction.
 TAX_TEMPLATES = {
-	(SALES_TEMPLATE, "ISS Retido pelo Cliente"): {"iss_expense": -ISS_RATE, **IBS_CBS},
-	(SALES_TEMPLATE, "ISS a Recolher"): {"iss_expense": -ISS_RATE, **IBS_CBS, "iss_payable": ISS_RATE},
+	(SALES_TEMPLATE, SALES_WITHHELD_ISS): {"iss_expense": -ISS_RATE, **IBS_CBS},
+	(SALES_TEMPLATE, SALES_ISS): {"iss_expense": -ISS_RATE, **IBS_CBS, "iss_payable": ISS_RATE},
 	(SALES_TEMPLATE, "IBS e CBS"): IBS_CBS,
 	(SALES_TEMPLATE, SALES_WITHHOLDINGS_AND_ISS): {
 		"iss_expense": -ISS_RATE,

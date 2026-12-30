@@ -362,12 +362,19 @@ def get_common(values):
 	return values.pop() if len(values) == 1 else None
 
 
-def get_warnings(part, warnings: list[str]) -> list[str]:
-	"""With the service that each warning is about, when the invoice has more than one."""
-	if not isinstance(part, ServiceInvoice):
-		return warnings
-	service = frappe.bold(format_service(part.row.national_service))
-	return [f"{service}: {warning}" for warning in warnings]
+def join_warnings(parts: list, warnings: list[list[str]]) -> list[str]:
+	"""One time each, with the services that it is about when it is not about all of them. `warnings` has the
+	ones of each part."""
+	services = {}
+	for part, messages in zip(parts, warnings, strict=True):
+		for message in messages:
+			services.setdefault(message, []).append(part)
+	return [
+		message
+		if len(about) == len(parts)
+		else f"{', '.join(frappe.bold(format_service(part.row.national_service)) for part in about)}: {message}"
+		for message, about in services.items()
+	]
 
 
 def get_invoice_services(invoice) -> list[frappe._dict]:

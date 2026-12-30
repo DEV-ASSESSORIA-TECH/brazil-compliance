@@ -627,8 +627,20 @@ msgid "Invalid ISS Withholding"
 msgstr "Retenção de ISS Inválida"
 
 #: brazil_compliance/validators/iss.py
-msgid "Enter the ISS rate: without it in the NFS-e, the customer withholds {0}%"
-msgstr "Informe a alíquota do ISS: sem ela na NFS-e, o cliente retém {0}%"
+msgid "In Simples Nacional, the rate of the withheld ISS comes from the revenue in BR > Simples Nacional > {0}, and not from the rates of the municipality. Type the rate if you already know it: without it in the NFS-e, the customer withholds {1}%."
+msgstr "No Simples Nacional, a alíquota do ISS retido vem da receita informada em BR > Simples Nacional > {0}, e não da tabela do município. Se já souber a alíquota, digite-a: sem ela na NFS-e, o cliente retém {1}%."
+
+#: brazil_compliance/validators/iss.py
+msgid "The customer withholds the ISS, and its rate is unknown. Fix it before submitting:"
+msgstr "O cliente retém o ISS, mas falta a alíquota. Corrija antes de enviar:"
+
+#: brazil_compliance/validators/iss.py
+msgid "Missing ISS Rate"
+msgstr "Falta a Alíquota do ISS"
+
+#: brazil_compliance/public/js/sales_invoice.js
+msgid "Of all the services. To withhold the ISS of only some, mark them in the table Services by NFS-e, above."
+msgstr "De todos os serviços. Para reter só de alguns, marque-os na tabela Serviços por NFS-e, acima."
 
 #: brazil_compliance/validators/iss.py
 msgid "The municipality where the ISS is due is unknown. Fill in the IBGE code in the address or the municipality of service."

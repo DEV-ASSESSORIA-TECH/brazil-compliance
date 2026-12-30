@@ -33,8 +33,8 @@ from brazil_compliance.validators.invoice import (
 from brazil_compliance.validators.invoice_services import (
 	get_parts,
 	get_returned_parts,
-	get_warnings,
 	is_divided,
+	join_warnings,
 	save_parts,
 )
 
@@ -147,12 +147,12 @@ def calculate_ibs_cbs(doc, company, parts: list) -> list[str]:
 		part.update({field: (regular or {}).get(field, 0) for field in AMOUNTS})
 		part.update({field: (simples or {}).get(field, 0) for field in SIMPLES_AMOUNTS})
 		set_amounts(part, has_base=regular is not None, has_revenue=simples is not None)
-		warnings += get_warnings(part, part_warnings)
+		warnings.append(part_warnings)
 	if is_divided(parts):
 		set_classification(doc)
 		doc.br_ibs_cbs_charged = parts[0].br_ibs_cbs_charged
 	save_parts(doc, parts, PART_FIELDS)
-	return warnings
+	return join_warnings(parts, warnings)
 
 
 def get_expected_taxes(parts: list) -> dict[str, float]:
