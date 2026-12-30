@@ -607,10 +607,6 @@ msgid "Check the ISS"
 msgstr "Confira o ISS"
 
 #: brazil_compliance/validators/iss.py
-msgid "The invoice has services with different national tax codes, and an NFS-e has only one. The ISS was not calculated."
-msgstr "A fatura tem serviços com códigos de tributação nacional diferentes, e uma NFS-e tem só um. O ISS não foi calculado."
-
-#: brazil_compliance/validators/iss.py
 msgid "Enter the number of the process that suspended the ISS"
 msgstr "Informe o número do processo que suspendeu o ISS"
 
@@ -1942,3 +1938,33 @@ msgstr "Código Original no Plano"
 
 msgid "Accounts created: {0}"
 msgstr "Contas criadas: {0}"
+
+msgid "NFS-e Services"
+msgstr "Serviços por NFS-e"
+
+msgid "Services by NFS-e"
+msgstr "Notas da Fatura"
+
+msgid "One NFS-e for each row. What is chosen in the invoice applies to all of them; change a row only if it is an exception."
+msgstr "Uma NFS-e por linha. O que é escolhido na fatura vale para todas; mude uma linha só se ela for exceção."
+
+msgid "NFS-e Service Number"
+msgstr "Número do Serviço na Fatura"
+
+msgid "BR Invoice Service"
+msgstr "BR Serviço da Fatura"
+
+msgid "Net Amount (Company Currency)"
+msgstr "Valor Líquido (Moeda da Empresa)"
+
+msgid "Company Tax Accounts"
+msgstr "Contas de Impostos da Empresa"
+
+msgid "Chosen Fields"
+msgstr "Campos Escolhidos"
+
+msgid "Default ISS Taxation"
+msgstr "Tributação Padrão do ISS"
+
+msgid "Default ISS Withheld by the Customer"
+msgstr "ISS Retido pelo Cliente Padrão"

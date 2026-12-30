@@ -27,7 +27,15 @@ from brazil_compliance.validators.invoice import (
 	get_final_date,
 	get_services,
 	load_taxes_template,
+	round_amount,
 	show_warnings,
+)
+from brazil_compliance.validators.invoice_services import (
+	get_parts,
+	get_returned_parts,
+	get_warnings,
+	is_divided,
+	save_parts,
 )
 
 # Field of the invoice and of its rows -> field with the default of the invoice.
@@ -56,6 +64,10 @@ RETURN_FIELDS = (*DEFAULTS, "br_ibs_cbs_cst", "br_ibs_cbs_charged", *AMOUNTS, *S
 # Only tell if the return has a base and a gross revenue.
 BASE_FIELDS = ("br_ibs_cbs_base", "br_simples_revenue")
 FIELDS = (*RETURN_FIELDS, *DEFAULTS.values(), *BASE_FIELDS, *AMOUNTS.values(), *SIMPLES_AMOUNTS.values())
+# The ones that each NFS-e has.
+PART_FIELDS = tuple(
+	field for field in FIELDS if field != "br_ibs_cbs_charged" and field not in DEFAULTS.values()
+)
 
 
 def set_tax_rates(doc, method=None):
@@ -64,14 +76,20 @@ def set_tax_rates(doc, method=None):
 	Never creates a row; `compare_with_taxes` warns when one is missing."""
 	if doc.get("is_opening") == "Yes" or (doc.get("is_return") and doc.get("return_against")):
 		return
-	services = get_services(doc)
 	company = frappe.get_cached_doc("Company", doc.company)
-	if not services or company.country != "Brazil" or not any(company.get(field) for field in TAX_ACCOUNTS):
+	if (
+		not get_services(doc)
+		or company.country != "Brazil"
+		or not any(company.get(field) for field in TAX_ACCOUNTS)
+	):
+		return
+	# With several services, `service_taxes.set_tax_rows` puts their amounts in the rows.
+	if is_divided(get_parts(doc)):
 		return
 	load_taxes_template(doc)
 	# Only `validate_iss` knows it, and it does not change the rates.
 	doc.flags.br_iss_is_unknown = False
-	rates = get_charged_rates(doc, company, set_classification(doc), len(services) > 1)
+	rates = get_charged_rates(doc, company, set_classification(doc))
 	before = doc.get_doc_before_save()
 	for account_field, rate_fields in TAX_ACCOUNTS.items():
 		account = company.get(account_field)
@@ -89,17 +107,15 @@ def set_tax_rates(doc, method=None):
 				rows[0].rate = 0
 
 
-def get_charged_rates(doc, company, classification, many_services: bool) -> dict[str, float] | None:
+def get_charged_rates(doc, company, classification) -> dict[str, float] | None:
 	"""Rates to add to the total, empty when there is nothing to add. None when they are not known."""
 	day = getdate(get_final_date(doc))
 	standard = get_ibs_cbs_rates(day)
 	if day < FIRST_DATE or (standard and not standard.charged):
 		return {}
-	if many_services or not situation_from_crt(company.get("br_crt")):
+	if not situation_from_crt(company.get("br_crt")):
 		return None
-	regular, _simples, warnings = get_rates(
-		doc, company, classification, many_services, day, with_simples=False
-	)
+	regular, _simples, warnings = get_rates(doc, company, classification, day, with_simples=False)
 	return None if warnings else regular or {}
 
 
@@ -108,33 +124,52 @@ def validate_ibs_cbs(doc, method=None):
 	if doc.get("is_return") and doc.get("return_against"):
 		repeat_returned_invoice(doc)
 		return
-	services = get_services(doc)
 	company = frappe.get_cached_doc("Company", doc.company)
-	if not services or company.country != "Brazil" or doc.get("is_opening") == "Yes":
+	if not get_services(doc) or company.country != "Brazil" or doc.get("is_opening") == "Yes":
 		for field in FIELDS:
 			doc.set(field, None)
 		return
 
-	classification = set_classification(doc)
-	many_services = len(services) > 1
-	day = getdate(doc.posting_date)
-	regular, simples, warnings = get_rates(doc, company, classification, many_services, day)
-	doc.update({field: (regular or {}).get(field, 0) for field in AMOUNTS})
-	doc.update({field: (simples or {}).get(field, 0) for field in SIMPLES_AMOUNTS})
-	set_amounts(doc, has_base=regular is not None, has_revenue=simples is not None)
-	if not warnings and not many_services and situation_from_crt(company.get("br_crt")):
-		compare_with_taxes(doc, company, warnings)
+	parts = get_parts(doc)
+	warnings = calculate_ibs_cbs(doc, company, parts)
+	if not warnings and situation_from_crt(company.get("br_crt")):
+		compare_with_taxes(doc, company, get_expected_taxes(parts), warnings)
 	show_warnings(warnings, _("Check the IBS and CBS"))
 
 
-def compare_with_taxes(doc, company, warnings: list[str]) -> None:
-	"""Warn when the taxes in the accounts of the Company differ from the IBS and the CBS charged."""
-	expected = {
-		account_field: sum(flt(doc.get(AMOUNTS[field])) for field in rate_fields)
-		if doc.br_ibs_cbs_charged
-		else 0
+def calculate_ibs_cbs(doc, company, parts: list) -> list[str]:
+	"""Fill the IBS and the CBS of each service and of the invoice. Returns the warnings about what was not
+	calculated."""
+	warnings = []
+	for part in parts:
+		classification = set_classification(part)
+		regular, simples, part_warnings = get_rates(part, company, classification, getdate(part.posting_date))
+		part.update({field: (regular or {}).get(field, 0) for field in AMOUNTS})
+		part.update({field: (simples or {}).get(field, 0) for field in SIMPLES_AMOUNTS})
+		set_amounts(part, has_base=regular is not None, has_revenue=simples is not None)
+		warnings += get_warnings(part, part_warnings)
+	if is_divided(parts):
+		set_classification(doc)
+		doc.br_ibs_cbs_charged = parts[0].br_ibs_cbs_charged
+	save_parts(doc, parts, PART_FIELDS)
+	return warnings
+
+
+def get_expected_taxes(parts: list) -> dict[str, float]:
+	"""Amount of the taxes in the accounts of the Company, by its field."""
+	return {
+		account_field: sum(
+			flt(part.get(AMOUNTS[field]))
+			for part in parts
+			if part.br_ibs_cbs_charged
+			for field in rate_fields
+		)
 		for account_field, rate_fields in TAX_ACCOUNTS.items()
 	}
+
+
+def compare_with_taxes(doc, company, expected: dict[str, float], warnings: list[str]) -> None:
+	"""Warn when the taxes in the accounts of the Company differ from the IBS and the CBS charged."""
 	message = _(
 		"Account {0} has {1} in the taxes, but the IBS and the CBS of this invoice require {2}. Check the taxes template."
 	)
@@ -143,6 +178,14 @@ def compare_with_taxes(doc, company, warnings: list[str]) -> None:
 
 def repeat_returned_invoice(doc) -> None:
 	"""A return has the classification and the rates of its invoice (LC 214/2025, art. 12, § 7º)."""
+	if parts := get_returned_parts(doc):
+		doc.br_ibs_cbs_charged = frappe.db.get_value(
+			"Sales Invoice", doc.return_against, "br_ibs_cbs_charged"
+		)
+		for part in parts:
+			set_amounts(part, bool(part.original.ibs_cbs_base), bool(part.original.simples_revenue))
+		save_parts(doc, parts, PART_FIELDS)
+		return
 	invoice = (
 		frappe.db.get_value("Sales Invoice", doc.return_against, (*RETURN_FIELDS, *BASE_FIELDS), as_dict=True)
 		or frappe._dict()
@@ -173,7 +216,7 @@ def set_default(doc, field: str, default_field: str) -> None:
 
 
 def get_rates(
-	doc, company, classification, many_services: bool, day, with_simples: bool = True
+	doc, company, classification, day, with_simples: bool = True
 ) -> tuple[dict[str, float] | None, dict[str, float] | None, list[str]]:
 	"""Rates by field in the regular regime and in the Simples Nacional, and warnings about what was not
 	calculated. None when there is nothing to calculate over."""
@@ -184,8 +227,7 @@ def get_rates(
 		return None, None, []
 	opted_for_regular = bool(company.get("br_ibs_cbs_regular_regime"))
 	cbs_regime, ibs_regime = get_regimes(situation, opted_for_regular, standard)
-	# `validate_iss` warns about services that need separate invoices.
-	if not ibs_regime or many_services:
+	if not ibs_regime:
 		return None, None, []
 
 	both = _("The IBS and the CBS were not calculated: {0}.")
@@ -314,4 +356,4 @@ def set_amounts(doc, has_base: bool, has_revenue: bool) -> None:
 	for fields, value in ((AMOUNTS, doc.br_ibs_cbs_base), (SIMPLES_AMOUNTS, doc.br_simples_revenue)):
 		for rate_field, amount_field in fields.items():
 			amount = calculate_amount(value, flt(doc.get(rate_field)))
-			doc.set(amount_field, flt(amount, doc.precision(amount_field)))
+			doc.set(amount_field, round_amount(amount, doc.precision(amount_field)))

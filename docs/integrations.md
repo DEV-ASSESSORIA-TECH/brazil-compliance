@@ -10,6 +10,7 @@ Como modelos de impressão, integrações fiscais e outros apps leem os dados do
 | [Código do indicador de contribuinte](#codigo-do-indicador-de-contribuinte) | Python                                                                     |
 | [CPF e CNPJ](#cpf-e-cnpj)                                                   | Python                                                                     |
 | [Endereço e UF do cadastro](#endereco-e-uf-do-cadastro)                     | Python                                                                     |
+| [Serviços por NFS-e](#servicos-por-nfs-e)                                   | Python                                                                     |
 | [Alíquota de ISS](#aliquota-de-iss)                                         | Python                                                                     |
 | [Alíquotas do Simples Nacional](#aliquotas-do-simples-nacional)             | Python                                                                     |
 | [Alíquotas do IBS e da CBS](#aliquotas-do-ibs-e-da-cbs)                     | Python                                                                     |
@@ -104,6 +105,19 @@ from brazil_compliance.api import find_municipality, normalize_state
 uf = normalize_state("Mato Grosso")  # "MT"
 find_municipality("cuiaba", uf).name  # "5103403"
 ```
+
+## Serviços por NFS-e
+
+Devolve o que cada NFS-e de uma fatura gravada tem, na ordem: os campos de `BR Invoice Service`, o número do grupo em `number` e os nomes das linhas dos itens em `item_rows`. Aceita o documento ou o nome dele.
+
+```python
+from brazil_compliance.api import get_invoice_services
+
+for service in get_invoice_services("ACC-SINV-2027-00001"):
+	service.national_service, service.net_amount, service.iss_amount  # ('010701', 1000.0, 50.0)
+```
+
+Uma fatura enviada antes da tabela existir tem um grupo só, com os valores dela. A lista é vazia sem serviços, e numa fatura anterior com mais de um código, que não foi calculada.
 
 ## Alíquota de ISS
 

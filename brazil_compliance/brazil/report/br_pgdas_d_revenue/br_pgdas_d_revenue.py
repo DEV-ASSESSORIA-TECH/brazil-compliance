@@ -51,7 +51,7 @@ def get_group(row, calculation) -> tuple:
 		annex,
 		_("Foreign Market") if row.market == EXPORT else _("Domestic Market"),
 		get_iss_situation(row),
-		get_municipality(row.br_iss_municipality) if row.is_service else None,
+		get_municipality(row.service_iss_municipality) if row.is_service else None,
 		_("Yes") if row.br_public_administration else _("No"),
 	)
 
@@ -66,11 +66,11 @@ def get_iss_situation(row) -> str | None:
 		return None
 	if not row.is_service:
 		return _("No national tax code")
-	if row.br_iss_taxation and row.br_iss_taxation != TAXABLE:
-		return _(row.br_iss_taxation)
+	if row.service_iss_taxation and row.service_iss_taxation != TAXABLE:
+		return _(row.service_iss_taxation)
 	if row.br_iss_suspension:
 		return _("Suspended")
-	return _("Withheld by the customer") if row.br_iss_withheld else _("In the DAS")
+	return _("Withheld by the customer") if row.service_iss_withheld else _("In the DAS")
 
 
 def get_messages(values, calculation, data: list[dict], invoiced: float) -> str | None:

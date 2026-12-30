@@ -32,6 +32,8 @@ A seção **ISS** aparece quando a empresa é do Brasil e um item tem código de
 | ISS Retido pelo Cliente | Fica desmarcado                                                                                         | A lei do município manda o cliente reter                                                                                        |
 | Alíquota do ISS         | Usa a do município ou, no CRT 1 com retenção, o [ISS efetivo](simples-nacional.md#iss-retido-na-fatura) | Corrija o [cadastro](iss-rates.md); [sem alíquota ou no Simples](iss-calculation.md#municipio-e-aliquota), siga a regra própria |
 
+Com serviços de códigos diferentes, o app calcula cada um e mostra a [lista das notas](invoice-services.md).
+
 **ISS Devido em**, a base e o valor são calculados. Veja [como o app calcula](iss-calculation.md).
 
 ## Se aparecer um aviso
@@ -43,7 +45,7 @@ Os avisos não impedem o salvamento.
 | Falta a alíquota do município           | [Importe ou cadastre](iss-rates.md), ou digite a alíquota na fatura                                                                                        |
 | Não se sabe onde o ISS é devido         | Preencha o **Município da Prestação** ou complete os endereços                                                                                             |
 | A alíquota do Simples não foi calculada | Preencha o que a mensagem pede, como a [receita de um mês](simples-nacional.md)                                                                            |
-| Serviços com códigos diferentes         | Separe as faturas: uma NFS-e tem um só código. O ISS não é calculado                                                                                       |
+| O aviso começa pelo nome de um serviço  | Ele é só desse serviço; veja [fatura com vários serviços](invoice-services.md)                                                                             |
 | Os impostos não batem com o ISS         | Confira o [modelo de impostos](iss-taxes.md) e a taxa dele; veja a [conferência](iss-calculation.md#conferencia-dos-impostos){ #conferencia-dos-impostos } |
 
 A fatura é recusada quando:

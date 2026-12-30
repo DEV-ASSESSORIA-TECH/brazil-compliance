@@ -15,10 +15,11 @@ Como o app define os campos da seção **ISS** ao salvar a fatura, também pela 
 - Uma devolução repete o ISS da fatura original: tributação, municípios, retenção, suspensão, alíquota e códigos dos serviços. Mudanças posteriores na empresa, no item ou nas alíquotas não a alteram, e os impostos dela não são conferidos.
 - Uma fatura duplicada calcula de novo o município e a alíquota.
 - Faturas de abertura não têm ISS.
+- Serviços que vão em NFS-e diferentes são calculados [um a um](invoice-services.md).
 
 ## Conferência dos impostos
 
-Preencha **Conta de ISS sobre Serviços** e **Conta de ISS a Recolher** na Company para o app comparar os impostos da fatura com o ISS calculado. Uma empresa nova com o plano de contas brasileiro já recebe as duas; veja [contas padrão](company-defaults.md#contas-padrao). Sem as contas, ou sem o CRT, nada é comparado. O app não cria linhas de imposto. No ISS, só altera a taxa da linha do ISS retido no Simples Nacional. Veja como [configurar os impostos](iss-taxes.md).
+Preencha **Conta de ISS sobre Serviços** e **Conta de ISS a Recolher** na Company para o app comparar os impostos da fatura com o ISS calculado. Uma empresa nova com o plano de contas brasileiro já recebe as duas; veja [contas padrão](company-defaults.md#contas-padrao). Sem as contas, ou sem o CRT, nada é comparado. O app não cria linhas de imposto. No ISS, só altera a taxa da linha do ISS retido no Simples Nacional e o valor das linhas de uma [fatura com vários serviços](invoice-services.md#impostos). Veja como [configurar os impostos](iss-taxes.md).
 
 A conferência é por conta contábil e avisa quando a diferença supera R$ 0,05. A mesma regra vale para o IBS, a CBS e as retenções federais.
 

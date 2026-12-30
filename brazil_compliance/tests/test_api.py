@@ -22,6 +22,7 @@ class TestApi(UnitTestCase):
 				"get_document_rates",
 				"get_effective_rate",
 				"get_ibs_cbs_rates",
+				"get_invoice_services",
 				"get_iss_rate",
 				"get_legal_name",
 				"get_simples_nacional_situation",

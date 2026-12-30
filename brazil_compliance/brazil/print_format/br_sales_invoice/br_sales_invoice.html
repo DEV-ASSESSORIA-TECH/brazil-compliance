@@ -4,6 +4,8 @@
 {%- set legal_name = get_legal_name("Company", doc.company) or doc.company -%}
 {%- set iss_accounts = [company.br_iss_expense_account, company.br_iss_payable_account] -%}
 {%- set iss_taxes = doc.taxes | selectattr("account_head", "in", iss_accounts) | sum(attribute="tax_amount") -%}
+{#- When only some services are withheld, the customer sees what is withheld, and not the two sides of the rest. -#}
+{%- set has_both_iss = doc.taxes | selectattr("account_head", "in", iss_accounts) | selectattr("tax_amount") | list | length > 1 -%}
 {%- set payable = doc.rounded_total or doc.grand_total -%}
 {#- The balance is in the currency of the customer's account, which can differ from the invoice's. -#}
 {%- set same_currency = not doc.party_account_currency or doc.party_account_currency == doc.currency -%}
@@ -104,10 +106,11 @@
 			{{ total(_("Total"), doc.get_formatted("total")) }}
 			{%- if doc.discount_amount %}{{ total(_("Discount"), frappe.format_value(-doc.discount_amount, {"fieldtype": "Currency"}, doc, doc.currency)) }}{% endif -%}
 			{#- Without withholding, the ISS due and its deduction cancel each other: nothing for the customer. -#}
-			{%- for tax in doc.taxes if tax.tax_amount and not (tax.account_head in iss_accounts and iss_taxes | abs < 0.01) -%}
+			{%- for tax in doc.taxes if tax.tax_amount and not (tax.account_head in iss_accounts and (has_both_iss or iss_taxes | abs < 0.01)) -%}
 				{%- set label = frappe.utils.strip_html(tax.description or "") | e -%}
 				{{ total(_("{0} (included in the price)").format(label) if tax.included_in_print_rate else label, tax.get_formatted("tax_amount", doc)) }}
 			{%- endfor -%}
+			{%- if has_both_iss and iss_taxes | abs >= 0.01 %}{{ total(_("ISS Withheld by the Customer"), frappe.format_value(iss_taxes, {"fieldtype": "Currency"}, doc, doc.currency)) }}{% endif -%}
 			{%- if doc.rounded_total and doc.rounding_adjustment %}{{ total(_("Rounding Adjustment"), doc.get_formatted("rounding_adjustment")) }}{% endif -%}
 			{{ total(_("Grand Total"), frappe.format_value(payable, {"fieldtype": "Currency"}, doc, doc.currency), "due") }}
 			{%- if doc.docstatus == 1 and not doc.is_return and doc.outstanding_amount and (doc.outstanding_amount - receivable) | abs > 0.01 -%}
@@ -117,7 +120,33 @@
 		<div class="number muted" style="white-space: normal; margin-top: 4px">{{ get_amount_in_words(payable | abs, doc.currency) or doc.in_words or "" }}</div>
 	</div>
 
-	{% if doc.br_iss_taxation %}
+	{% if doc.br_services | length > 1 %}
+	<table class="grid block">
+		<thead>
+			<tr>
+				<th>{{ _("National Tax Code") }}</th>
+				<th>{{ _("ISS Due In") }}</th>
+				<th>{{ _("ISS Taxation") }}</th>
+				<th class="number">{{ _("ISS Rate") }}</th>
+				<th class="number">{{ _("ISS Amount") }}</th>
+				<th class="number">{{ _("ISS Withheld by the Customer") }}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for row in doc.br_services %}
+			{% set place = frappe.db.get_value("BR Municipality", row.iss_municipality or row.service_municipality, ["municipality_name", "state"], as_dict=True) %}
+			<tr>
+				<td>{{ (frappe.db.get_value("BR National Service", row.national_service, "title") or row.national_service) | e }}</td>
+				<td>{% if place %}{{ place.municipality_name | e }} - {{ place.state | e }}{% else %}-{% endif %}</td>
+				<td>{{ _(row.iss_taxation) }}{% if doc.br_iss_suspension and row.iss_taxation == "Tributável" %} ({{ _("ISS Suspended By") }}: {{ _(doc.br_iss_suspension) }}){% endif %}</td>
+				<td class="number">{% if row.iss_rate %}{{ frappe.format_value(row.iss_rate, {"fieldtype": "Float", "precision": 2}) }}%{% else %}-{% endif %}</td>
+				<td class="number">{% if row.iss_rate %}{{ row.get_formatted("iss_amount", doc) }}{% else %}-{% endif %}</td>
+				<td class="number">{{ _("Yes") if row.iss_withheld else _("No") }}</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+	{% elif doc.br_iss_taxation %}
 	{% set place = frappe.db.get_value("BR Municipality", doc.br_iss_municipality or doc.br_service_municipality, ["municipality_name", "state"], as_dict=True) %}
 	<div class="block rule">
 		<table>

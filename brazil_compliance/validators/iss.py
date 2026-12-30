@@ -22,12 +22,20 @@ from brazil_compliance.validators.invoice import (
 	get_final_date,
 	get_services,
 	load_taxes_template,
+	round_amount,
 	show_warnings,
 )
-
-# Values of the Select `br_iss_taxation`.
-TAXABLE = "Tributável"
-NOT_SUBJECT = "Não Incidência"
+from brazil_compliance.validators.invoice_services import (
+	NOT_SUBJECT,
+	TABLE,
+	TAXABLE,
+	clear_rows,
+	get_parts,
+	get_returned_parts,
+	get_warnings,
+	is_divided,
+	save_parts,
+)
 
 FIELDS = (
 	"br_iss_taxation",
@@ -57,31 +65,38 @@ RETURN_FIELDS = (
 def set_simples_withholding(doc, method=None):
 	"""`before_validate` hook for Sales Invoice: the effective ISS rate that a Simples Nacional company
 	informs when the customer withholds it. Runs before ERPNext calculates the taxes, whose row follows it."""
-	doc.flags.br_iss_rate_reason = None
 	if doc.get("is_opening") == "Yes" or (doc.get("is_return") and doc.get("return_against")):
 		return
-	services = [row for row in doc.items if row.get("br_national_service")]
 	company = frappe.get_cached_doc("Company", doc.company)
 	situation = situation_from_crt(company.get("br_crt"))
 	in_simples = situation and situation.option == ME_EPP and situation.iss_in_simples
-	if not services or company.country != "Brazil" or not in_simples:
+	if not get_services(doc) or company.country != "Brazil" or not in_simples:
 		return
 
+	parts = get_parts(doc)
+	for part in parts:
+		set_withheld_rate(part)
+	save_parts(doc, parts, ("br_iss_rate", "br_iss_rate_from_table"))
+	# With several services, `service_taxes.set_tax_rows` puts their amount in the row.
+	if not is_divided(parts):
+		set_tax_rate(doc, company, doc.get_doc_before_save())
+
+
+def set_withheld_rate(doc) -> None:
+	doc.flags.br_iss_rate_reason = None
 	before = doc.get_doc_before_save()
-	if not doc.br_iss_withheld or len({row.br_national_service for row in services}) > 1:
-		# `validate_iss` clears the rate, and warns about the services that need separate invoices.
+	if not doc.br_iss_withheld:
 		doc.br_iss_rate = doc.br_iss_rate_from_table = 0
 	elif not doc.br_iss_rate or (
 		doc.br_iss_rate_from_table and (not before or before.br_iss_rate == doc.br_iss_rate)
 	):
-		annexes = {row.get("br_simples_annex") for row in services}
+		annexes = {row.get("br_simples_annex") for row in doc.items if row.get("br_national_service")}
 		doc.br_iss_rate, reason = get_withholding_rate(doc.company, annexes, get_final_date(doc))
 		doc.flags.br_iss_rate_reason = reason
 		# A calculated rate can be zero, as from 2033.
 		doc.br_iss_rate_from_table = int(reason is None)
 	else:
 		doc.br_iss_rate_from_table = 0
-	set_tax_rate(doc, company, before)
 
 
 def set_tax_rate(doc, company, before) -> None:
@@ -107,26 +122,40 @@ def validate_iss(doc, method=None):
 	"""`validate` hook for Sales Invoice. Applies to companies in Brazil that invoice classified services."""
 	if repeat_returned_invoice(doc):
 		return
-	services = get_services(doc)
 	company = frappe.get_cached_doc("Company", doc.company)
-	if not services or company.country != "Brazil" or doc.get("is_opening") == "Yes":
+	if not get_services(doc) or company.country != "Brazil" or doc.get("is_opening") == "Yes":
 		for field in FIELDS:
 			doc.set(field, None)
+		clear_rows(doc)
 		return
 
+	parts = get_parts(doc)
+	warnings = calculate_iss(doc, company, parts)
+	expected = get_expected_taxes(company, parts)
+	if expected is not None:
+		compare_with_taxes(doc, company, expected, warnings)
+	show_warnings(warnings, _("Check the ISS"))
+
+
+def calculate_iss(doc, company, parts: list) -> list[str]:
+	"""Fill the ISS of each service and of the invoice. Returns the warnings about what is missing."""
+	situation = situation_from_crt(company.get("br_crt"))
 	warnings = []
-	service = services[0]
+	for part in parts:
+		part_warnings = []
+		calculate_part(part, company, situation, part_warnings)
+		warnings += get_warnings(part, part_warnings)
+	save_parts(doc, parts, FIELDS)
+	return warnings
+
+
+def calculate_part(doc, company, situation, warnings: list[str]) -> None:
+	service = get_services(doc)[0]
 	location = frappe.get_cached_value("BR National Service", service, "iss_location")
-	if len(services) > 1:
-		warnings.append(
-			_(
-				"The invoice has services with different national tax codes, and an NFS-e has only one. The ISS was not calculated."
-			)
-		)
 	if location == "No ISS":
 		doc.br_iss_taxation = NOT_SUBJECT
-	taxable = (doc.br_iss_taxation or TAXABLE) == TAXABLE
 	doc.br_iss_taxation = doc.br_iss_taxation or TAXABLE
+	taxable = doc.br_iss_taxation == TAXABLE
 	if not taxable:
 		doc.br_iss_suspension = None
 	if not doc.br_iss_suspension:
@@ -134,11 +163,9 @@ def validate_iss(doc, method=None):
 	elif not doc.br_iss_suspension_process:
 		frappe.throw(_("Enter the number of the process that suspended the ISS"), title=_("Missing Process"))
 
-	situation = situation_from_crt(company.get("br_crt"))
 	validate_withholding(doc, company, situation, taxable)
-	set_municipalities(doc, services, location, taxable)
-	set_amounts(doc, company, situation, services, taxable, warnings)
-	show_warnings(warnings, _("Check the ISS"))
+	set_municipalities(doc, location, taxable)
+	set_amounts(doc, company, situation, service, taxable, warnings)
 
 
 def repeat_returned_invoice(doc) -> bool:
@@ -146,6 +173,9 @@ def repeat_returned_invoice(doc) -> bool:
 	addresses, the items or the Company. False when the invoice has no ISS to repeat."""
 	if not (doc.get("is_return") and doc.get("return_against")):
 		return False
+	if parts := get_returned_parts(doc):
+		repeat_returned_services(doc, parts)
+		return True
 	invoice = frappe.db.get_value(
 		"Sales Invoice", doc.return_against, (*RETURN_FIELDS, "br_iss_base"), as_dict=True
 	)
@@ -165,7 +195,20 @@ def repeat_returned_invoice(doc) -> bool:
 			row.br_national_service = services[row.sales_invoice_item]
 	doc.update({field: invoice[field] for field in RETURN_FIELDS})
 	set_base_and_amount(doc, has_base=bool(invoice.br_iss_base))
+	# The return has the values of the invoice, and not the ones of a group of its own.
+	doc.set(TABLE, [])
 	return True
+
+
+def repeat_returned_services(doc, parts: list) -> None:
+	"""The same, when the invoice had more than one NFS-e."""
+	invoice = frappe.db.get_value(
+		"Sales Invoice", doc.return_against, ["br_iss_suspension", "br_iss_suspension_process"], as_dict=True
+	)
+	doc.update(invoice or {})
+	for part in parts:
+		set_base_and_amount(part, has_base=bool(part.original.iss_base))
+	save_parts(doc, parts, FIELDS)
 
 
 def validate_withholding(doc, company, situation, taxable: bool) -> None:
@@ -186,7 +229,7 @@ def validate_withholding(doc, company, situation, taxable: bool) -> None:
 	frappe.throw(_("The ISS cannot be withheld: {0}").format(reason), title=_("Invalid ISS Withholding"))
 
 
-def set_municipalities(doc, services: list[str], location: str, taxable: bool) -> None:
+def set_municipalities(doc, location: str, taxable: bool) -> None:
 	"""Default municipality of service and, by art. 3 of LC 116, the one where the ISS is due."""
 	default = get_default_municipality(doc)
 	# A default follows the address and the service it came from; a chosen value is kept.
@@ -194,7 +237,7 @@ def set_municipalities(doc, services: list[str], location: str, taxable: bool) -
 		doc.br_service_municipality = default
 	doc.br_default_service_municipality = default
 
-	if not taxable or len(services) > 1:
+	if not taxable:
 		doc.br_iss_municipality = None
 	elif location == "Place of Service":
 		doc.br_iss_municipality = doc.br_service_municipality
@@ -233,30 +276,26 @@ def get_address_municipality(address: str | None) -> str | None:
 	return code or None if country == "Brazil" else None
 
 
-def set_amounts(doc, company, situation, services: list[str], taxable: bool, warnings: list[str]) -> None:
-	"""Rate, base and amount of the ISS, and warnings about what is missing or differs from the taxes."""
+def set_amounts(doc, company, situation, service: str, taxable: bool, warnings: list[str]) -> None:
+	"""Rate, base and amount of the ISS, and warnings about what is missing."""
 	in_simples = bool(situation and situation.iss_in_simples)
 	has_special_regime = bool(company.get("br_special_tax_regime"))
-	due_by_rate = len(services) == 1 and is_due_by_rate(taxable, has_special_regime)
+	due_by_rate = is_due_by_rate(taxable, has_special_regime)
 	rate_is_known = True
 	if due_by_rate and has_rate_in_invoice(in_simples, bool(doc.br_iss_withheld)):
-		rate_is_known = set_rate(doc, services[0], in_simples, warnings)
+		rate_is_known = set_rate(doc, service, in_simples, warnings)
 	else:
 		doc.br_iss_rate = doc.br_iss_rate_from_table = 0
 	set_base_and_amount(doc, has_base=due_by_rate)
 	# Read by the IBS and the CBS, whose base excludes the ISS.
 	doc.flags.br_iss_is_unknown = not rate_is_known
 
-	if situation and rate_is_known and not doc.br_iss_suspension:
-		if len(services) == 1 and not has_special_regime:
-			compare_with_taxes(doc, company, in_simples, warnings)
-
 
 def set_base_and_amount(doc, has_base: bool) -> None:
 	base = sum(flt(row.base_net_amount) for row in doc.items if row.get("br_national_service"))
 	doc.br_iss_base = flt(base, doc.precision("br_iss_base")) if has_base else 0
 	amount = calculate_amount(doc.br_iss_base, flt(doc.br_iss_rate))
-	doc.br_iss_amount = flt(amount, doc.precision("br_iss_amount"))
+	doc.br_iss_amount = round_amount(amount, doc.precision("br_iss_amount"))
 
 
 def set_rate(doc, service: str, in_simples: bool, warnings: list[str]) -> bool:
@@ -314,10 +353,26 @@ def clear_previous_rate(doc) -> None:
 			doc.br_iss_rate = 0
 
 
-def compare_with_taxes(doc, company, in_simples: bool, warnings: list[str]) -> None:
+def get_expected_taxes(company, parts: list) -> dict[str, float] | None:
+	"""Amount of the taxes in the ISS accounts of the Company, by its field. None when it is not known."""
+	situation = situation_from_crt(company.get("br_crt"))
+	if not situation or company.get("br_special_tax_regime"):
+		return None
+	if any(part.flags.br_iss_is_unknown or part.br_iss_suspension for part in parts):
+		return None
+	return get_account_totals(parts, situation.iss_in_simples)
+
+
+def get_account_totals(parts: list, in_simples: bool) -> dict[str, float]:
+	amounts = [
+		get_account_amounts(flt(part.br_iss_amount), in_simples, bool(part.br_iss_withheld)) for part in parts
+	]
+	expense, payable = (sum(values) for values in zip(*amounts, strict=True))
+	return {"br_iss_expense_account": expense, "br_iss_payable_account": payable}
+
+
+def compare_with_taxes(doc, company, expected: dict[str, float], warnings: list[str]) -> None:
 	"""Warn when the taxes in the ISS accounts of the Company differ from the ISS calculated."""
-	expense, payable = get_account_amounts(flt(doc.br_iss_amount), in_simples, bool(doc.br_iss_withheld))
-	expected = {"br_iss_expense_account": expense, "br_iss_payable_account": payable}
 	message = _(
 		"Account {0} has {1} in the taxes, but the ISS of this invoice requires {2}. Check the taxes template."
 	)

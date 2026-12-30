@@ -59,17 +59,17 @@ Numa empresa já cadastrada, [crie as contas e as linhas](iss-taxes.md#empresas-
 
 Os avisos não impedem o salvamento. Exceto na diferença dos impostos, ficam zerados os valores dos tributos que não puderam ser calculados. No CRT 2, a falta de dados do Simples Nacional pode impedir o cálculo da CBS no DAS sem impedir o do IBS no regime regular.
 
-| Aviso                                                                                     | O que fazer                                                                                                    |
-| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Falta a classificação ou o indicador                                                      | Preencha no Item ou na fatura. Itens com classificações diferentes não têm padrão: escolha na fatura ou separe |
-| A classificação ou o indicador não é aceito na NFS-e, ou a classificação não vale na data | Escolha outro na fatura e corrija o Item                                                                       |
-| A classificação tem alíquotas ou regras próprias                                          | Calcule com o contador: alíquota fixa ou uniforme, diferimento e suspensão                                     |
-| A conta tem um valor nos impostos, mas o IBS e a CBS pedem outro                          | Escolha o [modelo de impostos](#modelo-de-impostos) certo, ou corrija a linha. Confira também a taxa do ISS    |
-| Venda para a administração pública                                                        | Calcule com o contador: há um redutor nas compras governamentais                                               |
-| Falta a receita, a folha ou o anexo do Simples                                            | Informe a [receita e a folha](simples-nacional.md) dos meses citados, ou o anexo no Item                       |
-| A classificação não é permitida no Simples Nacional                                       | Escolha outra com o contador                                                                                   |
-| Falta o ISS                                                                               | Resolva o [aviso do ISS](iss.md#se-aparecer-um-aviso)                                                          |
-| Não há alíquotas para a data                                                              | Atualize o app: a [tabela](ibs-cbs-rates.md) não tem o período                                                 |
+| Aviso                                                                                     | O que fazer                                                                                                                                              |
+| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Falta a classificação ou o indicador                                                      | Preencha no Item ou na fatura. Itens com classificações diferentes vão em [notas diferentes](invoice-services.md); a escolhida na fatura vale para todos |
+| A classificação ou o indicador não é aceito na NFS-e, ou a classificação não vale na data | Escolha outro na fatura e corrija o Item                                                                                                                 |
+| A classificação tem alíquotas ou regras próprias                                          | Calcule com o contador: alíquota fixa ou uniforme, diferimento e suspensão                                                                               |
+| A conta tem um valor nos impostos, mas o IBS e a CBS pedem outro                          | Escolha o [modelo de impostos](#modelo-de-impostos) certo, ou corrija a linha. Confira também a taxa do ISS                                              |
+| Venda para a administração pública                                                        | Calcule com o contador: há um redutor nas compras governamentais                                                                                         |
+| Falta a receita, a folha ou o anexo do Simples                                            | Informe a [receita e a folha](simples-nacional.md) dos meses citados, ou o anexo no Item                                                                 |
+| A classificação não é permitida no Simples Nacional                                       | Escolha outra com o contador                                                                                                                             |
+| Falta o ISS                                                                               | Resolva o [aviso do ISS](iss.md#se-aparecer-um-aviso)                                                                                                    |
+| Não há alíquotas para a data                                                              | Atualize o app: a [tabela](ibs-cbs-rates.md) não tem o período                                                                                           |
 
 ## Quem tem os valores calculados { #por-regime }
 
@@ -104,11 +104,11 @@ Esses valores já estão no preço: não aumentam o total da nota.
 - **Receita bruta no Simples:** a [classificação](tax-classification.md) define se a operação conta como receita. Exportação conta, com IBS e CBS zerados.
 - **Início:** faturas com data a partir de 01/01/2027. Antes, a base também exclui o PIS e a Cofins, que a fatura não tem.
 - **Operação sem tributação:** isenção, imunidade e exportação têm classificação e valores zerados, sem aviso.
-- **Serviços com códigos nacionais diferentes:** nada é calculado, como no ISS.
+- **Serviços que vão em NFS-e diferentes:** cada um tem a sua base, alíquota e valor; veja [fatura com vários serviços](invoice-services.md).
 - **Regime especial do ISS:** a base não desconta o ISS, porque o app não o calcula.
 - **Devolução:** repete a classificação e as alíquotas da fatura original, com a base dos itens devolvidos.
 - **Fatura duplicada:** usa de novo a classificação do Item.
-- **Mercadorias:** a seção só trata itens com código de tributação nacional. Numa fatura que também tem outros itens, o app não muda a taxa das linhas de imposto.
+- **Mercadorias:** a seção só trata itens com código de tributação nacional. Numa fatura de um só serviço que também tem outros itens, o app não muda a taxa das linhas de imposto.
 - **Arredondamento:** o IBS é uma linha só. O total pode diferir em R$ 0,01 do da NFS-e, que arredonda o estadual e o municipal separados.
 - **Compras:** o crédito do IBS e da CBS das compras não é calculado.
 

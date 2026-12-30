@@ -17,6 +17,7 @@ from brazil_compliance.tables.ibs_cbs_rates import get_ibs_cbs_rates
 from brazil_compliance.tables.iss_rates import get_iss_rate
 from brazil_compliance.tables.simples import get_effective_rate
 from brazil_compliance.validators.customer import get_customer_address
+from brazil_compliance.validators.invoice_services import get_invoice_services
 from brazil_compliance.validators.state_registration import (
 	get_state_registration_state,
 	get_taxpayer_indicator_code,
@@ -32,6 +33,7 @@ __all__ = [
 	"get_document_rates",
 	"get_effective_rate",
 	"get_ibs_cbs_rates",
+	"get_invoice_services",
 	"get_iss_rate",
 	"get_legal_name",
 	"get_simples_nacional_situation",
