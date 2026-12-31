@@ -58,7 +58,7 @@ Se há algo a reter e a tabela de impostos está vazia, o app inclui as linhas a
 
 - **Com um modelo escolhido:** as dele.
 - **Sem modelo, na compra:** as de `Retenções Federais de Terceiros`. Se a empresa também retém o ISS, troque o modelo.
-- **Sem modelo, na venda:** as do modelo da tabela acima, conforme **ISS Retido pelo Cliente** em cada serviço. A taxa do ISS é a da fatura, quando o app a conhece; senão, fica em 5%. Ela acompanha o rascunho a cada gravação, até você alterar a linha. Se você marcar ou desmarcar **ISS Retido pelo Cliente** depois, o app troca o modelo que incluiu; o que você escolheu não muda. Com o CRT 1 ou o MEI e sem retenção do ISS, a linha do ISS fica com taxa 0.
+- **Sem modelo, na venda:** as do modelo da tabela acima, conforme **ISS Retido pelo Cliente** em cada serviço. A taxa do ISS é a da fatura, quando o app a conhece; senão, fica em 5%. Ela acompanha o rascunho a cada gravação, até você alterar a linha. Se você marcar ou desmarcar **ISS Retido pelo Cliente** depois, o app troca o modelo que incluiu. O modelo que você escolheu não muda, nem o do app se você editou a linha do ISS que sairia: confira as linhas nesses casos. Com o CRT 1 ou o MEI e sem retenção do ISS, a linha do ISS fica com taxa 0.
 
 Sem retenção federal, a venda com [ISS retido](iss.md) recebe as linhas de `ISS Retido pelo Cliente` ou, se só alguns serviços têm o ISS retido e a empresa recolhe o dos outros fora do DAS, de `ISS a Recolher`.
 

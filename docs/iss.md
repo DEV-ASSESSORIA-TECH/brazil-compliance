@@ -15,7 +15,7 @@ O app define o município, a alíquota e o valor do ISS da fatura e confere os i
 
 1. Crie a **Fatura de Venda** com o cliente e o serviço.
 1. Escolha o [modelo de impostos](iss-taxes.md#modelos-prontos) da situação. Sem retenção, o CRT 1 e o MEI não usam nenhum, salvo o CRT 1 no [regime regular do IBS e da CBS](ibs-cbs.md#modelo-de-impostos); o CRT 2 usa `ISS a Recolher`, como o regime normal.
-1. Se o município manda o cliente reter, marque **ISS Retido pelo Cliente** na seção **ISS**. Para reter só alguns serviços, marque a linha deles em **Serviços por NFS-e**, que aparece depois de salvar. Sem nenhum modelo escolhido, o app inclui as linhas do imposto ao salvar e troca o modelo que ele incluiu se você mudar a retenção depois.
+1. Se o município manda o cliente reter, marque **ISS Retido pelo Cliente** na seção **ISS**. Para reter só alguns serviços, marque a linha deles em **Serviços por NFS-e**, que aparece depois de salvar. Sem nenhum modelo escolhido, o app inclui as linhas do imposto ao salvar e troca o modelo que ele incluiu se você mudar a retenção depois. Se você editou a linha do ISS, ele não troca: confira o modelo e as linhas.
 1. Salve. O app preenche a seção e avisa se algo não bate.
 
 ![Fatura com ISS retido: a linha de imposto acompanha a alíquota calculada](assets/screenshots/invoice-iss-withheld.png){ .br-shot width="700" }

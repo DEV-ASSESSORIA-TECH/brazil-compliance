@@ -166,7 +166,7 @@ def warn_taxes_without_service(doc, company) -> None:
 		return
 	if charged := get_charged(doc, company, "br_iss_expense_account"):
 		message = _(
-			"The taxes have {0} of ISS, but no item has a National Taxation Code. Choose the code in the service or, if the invoice has only goods, remove the ISS from the taxes."
+			"The taxes have {0} of ISS, but no item has a National Tax Code. Choose the code in the service or, if the invoice has only goods, remove the ISS from the taxes."
 		).format(fmt_money(abs(charged), currency=company.default_currency))
 		show_warnings([message], _("Check the Taxes"))
 

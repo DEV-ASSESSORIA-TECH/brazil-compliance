@@ -548,7 +548,7 @@ class TestISSInInvoice(IntegrationTestCase):
 	def test_iss_in_the_taxes_without_a_reason_warns(self):
 		withheld = ((EXPENSE, -50),)
 		message = self.validate(self.invoice((None, 1000), taxes=withheld))
-		self.assertIn("National Taxation Code", message)
+		self.assertIn("National Tax Code", message)
 		message = self.validate(self.invoice((SOFTWARE, 1000), taxes=withheld))
 		self.assertIn("ISS Withheld by the Customer", message)
 		message = self.validate(self.invoice((LABOUR, 1000), taxes=((EXPENSE, -50), (PAYABLE, 50))))

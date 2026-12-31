@@ -15,6 +15,24 @@
 				"hidden": 1,
 				"print_hide": 1
 			}
+		},
+		{
+			"type": "custom_field",
+			"id": "sales_taxes_and_charges.br_calculated_amount",
+			"depends_on": [
+				"sales_taxes_and_charges.br_company_accounts"
+			],
+			"spec": {
+				"dt": "Sales Taxes and Charges",
+				"fieldname": "br_calculated_amount",
+				"fieldtype": "Float",
+				"label": "Calculated Amount",
+				"insert_after": "br_company_accounts",
+				"read_only": 1,
+				"hidden": 1,
+				"precision": "6",
+				"print_hide": 1
+			}
 		}
 	]
 }

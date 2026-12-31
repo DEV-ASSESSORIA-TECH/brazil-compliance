@@ -100,6 +100,7 @@ def restore_tax_rows(doc, method=None):
 			source = template.get(account) or frappe._dict(charge_type="On Net Total")
 			values = {"charge_type": source.charge_type, "rate": flt(source.rate), "row_id": source.row_id}
 			get_tax_row(doc, account).update({**values, "tax_amount": 0, "br_company_accounts": None})
+			get_tax_row(doc, account).br_calculated_amount = 0
 
 
 def get_company(doc):
@@ -144,6 +145,7 @@ def get_tax_row(doc, account: str):
 def set_amount(doc, row, amount: float) -> None:
 	amount = to_invoice_currency(doc, row, amount)
 	row.update({"charge_type": "Actual", "rate": 0, "row_id": None, "tax_amount": amount})
+	row.br_calculated_amount = 0
 
 
 def has_calculated_amount(doc, before, account: str) -> bool:

@@ -168,11 +168,16 @@ def change_added_template(doc) -> None:
 	doc.set("taxes", kept)
 	doc.flags.br_added_accounts = set()
 	accounts = {row.account_head for row in kept}
-	for row in get_taxes_and_charges(SALES_TEMPLATE, new_template):
+	source = get_taxes_and_charges(SALES_TEMPLATE, new_template)
+	for row in source:
 		account = row["account_head"]
 		if account not in old and account not in accounts:
-			doc.append("taxes", {**row, "idx": None})
+			added = doc.append("taxes", {**row, "idx": None})
 			doc.flags.br_added_accounts.add(account)
+			if row.get("row_id"):
+				# The rows can be in another order than in the template.
+				base = source[int(row["row_id"]) - 1]["account_head"]
+				added.row_id = next((str(tax.idx) for tax in doc.taxes if tax.account_head == base), None)
 	doc.taxes_and_charges = doc.br_added_taxes_template = new_template
 	frappe.msgprint(
 		_("Taxes changed to the template {0}").format(frappe.bold(new_template)), alert=True, indicator="blue"
@@ -221,7 +226,8 @@ def set_added_iss_rows(doc, method=None):
 		for sign, row in rows.items()
 		if is_new
 		or row.account_head in added_accounts
-		or (is_chosen and has_template_rate(doc, row))
+		# With a calculated amount, the user changed the row back to a rate.
+		or (is_chosen and has_template_rate(doc, row) and not row.get("br_calculated_amount"))
 		or is_automatic(doc, company, sign, row)
 	}
 	if not rows:
@@ -255,6 +261,8 @@ def update_iss_rows(doc, company) -> None:
 			set_rate(row, sign * rate)
 		else:
 			service_taxes.set_amount(doc, row, sign * calculate_iss_amount(doc, rate))
+			# A copy of the invoice has no last version to tell that the amount was not typed.
+			row.br_calculated_amount = row.tax_amount
 
 
 def has_only_services(doc) -> bool:
@@ -294,11 +302,13 @@ def get_iss_rows(doc, company) -> dict:
 
 
 def set_rate(row, rate: float) -> None:
-	row.update({"charge_type": "On Net Total", "rate": rate, "row_id": None})
+	row.update({"charge_type": "On Net Total", "rate": rate, "row_id": None, "br_calculated_amount": 0})
 
 
 def is_automatic(doc, company, sign: int, row) -> bool:
 	"""Whether the row still has what the template or the last save put in it."""
+	if row.charge_type == "Actual" and row.get("br_calculated_amount"):
+		return not flt(flt(row.tax_amount) - flt(row.br_calculated_amount), 6)
 	before = doc.get_doc_before_save()
 	previous = before and get_iss_rows(before, company).get(sign)
 	if not previous:

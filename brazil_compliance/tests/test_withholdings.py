@@ -1,9 +1,12 @@
+from unittest.mock import patch
+
 import frappe
 from erpnext.accounts.doctype.purchase_invoice.purchase_invoice import make_debit_note
 from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_sales_return
 from frappe.tests import IntegrationTestCase
 
 from brazil_compliance.core.taxes.withholdings import COMMISSION, LABOR, PROFESSIONAL
+from brazil_compliance.validators import purchase_iss
 from brazil_compliance.validators.withholdings import AMOUNTS, FIELDS, RATES, TAXES
 
 NORMAL = "3 - Regime Normal"
@@ -478,6 +481,56 @@ class TestWithholdings(IntegrationTestCase):
 		debit_note.items = debit_note.items[1:]
 		debit_note.insert()
 		self.assertEqual(debit_note.taxes[0].tax_amount, 0)
+
+	def mixed_purchase(self, **values):
+		doc = self.invoice_values(
+			(None, 1000),
+			(None, 200),
+			doctype="Purchase Invoice",
+			bill_no="1",
+			taxes_and_charges="ISS Retido de Terceiros - BWH",
+			**values,
+		)
+		doc.items[0].br_national_service = "010101"
+		doc.append_taxes_from_master()
+		return doc
+
+	def test_return_of_a_purchase_repeats_its_services_and_base(self):
+		doc = self.mixed_purchase().insert()
+		self.assertEqual(doc.taxes[0].tax_amount, 50)
+		doc.submit()
+		debit_note = make_debit_note(doc.name)
+		# The Item is no longer a service.
+		debit_note.items[0].br_national_service = None
+		debit_note.insert()
+		self.assertEqual((debit_note.taxes[0].tax_amount, debit_note.grand_total), (-50, -doc.grand_total))
+		# An invoice from before the calculation over the services.
+		doc = self.mixed_purchase()
+		doc.bill_no = "2"
+		with patch.object(purchase_iss, "get_services", return_value=[]):
+			doc.insert()
+			doc.submit()
+		self.assertEqual(doc.taxes[0].tax_amount, 60)
+		debit_note = make_debit_note(doc.name)
+		debit_note.insert()
+		self.assertEqual((debit_note.taxes[0].tax_amount, debit_note.grand_total), (-60, -doc.grand_total))
+
+	def test_copy_of_a_purchase_keeps_only_what_was_typed(self):
+		doc = self.mixed_purchase().insert()
+		copy = frappe.copy_doc(doc)
+		copy.items[0].rate *= 2
+		copy.insert()
+		self.assertEqual(copy.taxes[0].tax_amount, 100)
+		copy = frappe.copy_doc(doc)
+		copy.taxes[0].tax_amount = 33
+		copy.insert()
+		self.assertEqual(copy.taxes[0].tax_amount, 33)
+
+	def test_purchase_iss_included_in_the_price_is_not_changed(self):
+		doc = self.mixed_purchase()
+		doc.taxes[0].included_in_print_rate = 1
+		purchase_iss.set_tax_row(doc)
+		self.assertEqual(doc.taxes[0].charge_type, "On Net Total")
 
 	def test_typed_purchase_iss_is_kept(self):
 		doc = self.invoice_values(

@@ -14,7 +14,7 @@ from brazil_compliance.tests.ledger import (
 	TEST,
 	LedgerTestCase,
 )
-from brazil_compliance.validators import iss
+from brazil_compliance.validators import iss, withholdings
 
 INCOME = "Receita de Prestação de Serviços"
 ISS_EXPENSE, ISS_PAYABLE = "(-) ISS sobre Serviços", "ISS a Recolher"
@@ -169,6 +169,34 @@ class TestInvoiceServices(LedgerTestCase):
 		doc.items[0].rate = 2000
 		doc.save()
 		self.assertEqual(doc.taxes[0].tax_amount, -40)
+		copy = frappe.copy_doc(doc)
+		copy.items[0].rate = 3000
+		copy.save()
+		self.assertEqual(copy.taxes[0].tax_amount, -60)
+		copy = frappe.copy_doc(doc)
+		copy.taxes[0].tax_amount = -33
+		copy.save()
+		self.assertEqual(copy.taxes[0].tax_amount, -33)
+		# The user wants the rate of the template over the whole invoice.
+		doc.taxes[0].update({"charge_type": "On Net Total", "rate": -5})
+		for _save in range(2):
+			doc.save()
+			self.assertEqual((doc.taxes[0].charge_type, doc.taxes[0].rate), ("On Net Total", -5))
+
+	def test_rows_of_the_new_template_keep_their_base(self):
+		template = frappe.get_doc(
+			"Sales Taxes and Charges Template", "ISS a Recolher e Retenções Federais - BIL"
+		)
+		inss = next(row for row in template.taxes if "INSS" in row.account_head)
+		irrf = next(row for row in template.taxes if "IRRF" in row.account_head)
+		inss.update({"charge_type": "On Previous Row Total", "row_id": irrf.idx})
+		template.save()
+		doc = self.new_withheld(self.item(2000, REPAIR, PROFESSIONS))
+		doc.br_iss_withheld = 0
+		with patch.object(withholdings, "get_template", return_value=template.name):
+			withholdings.change_added_template(doc)
+		inss = next(row for row in doc.taxes if "INSS" in row.account_head)
+		self.assertIn("IRRF", doc.taxes[int(inss.row_id) - 1].account_head)
 
 	def test_added_iss_row_after_the_rate_is_known(self):
 		with patch.object(iss, "get_iss_rate", return_value=None):
