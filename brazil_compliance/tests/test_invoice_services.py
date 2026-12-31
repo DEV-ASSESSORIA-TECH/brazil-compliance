@@ -183,6 +183,22 @@ class TestInvoiceServices(LedgerTestCase):
 			doc.save()
 			self.assertEqual((doc.taxes[0].charge_type, doc.taxes[0].rate), ("On Net Total", -5))
 
+	def test_rate_over_the_whole_invoice_is_kept_when_it_is_the_one_of_the_municipality(self):
+		for is_chosen in (True, False):
+			with self.subTest(is_chosen=is_chosen):
+				doc = self.new_withheld(self.item(1000), self.item(1000, None, None))
+				if is_chosen:
+					doc.br_added_taxes_template = None
+					doc.save()
+				self.assertEqual((doc.br_iss_rate, doc.taxes[0].tax_amount), (5, -50))
+				doc.taxes[0].update({"charge_type": "On Net Total", "rate": -5})
+				for _save in range(3):
+					doc.save()
+					doc.reload()
+					self.assertEqual(
+						(doc.taxes[0].charge_type, doc.taxes[0].tax_amount), ("On Net Total", -100)
+					)
+
 	def test_rows_of_the_new_template_keep_their_base(self):
 		template = frappe.get_doc(
 			"Sales Taxes and Charges Template", "ISS a Recolher e Retenções Federais - BIL"

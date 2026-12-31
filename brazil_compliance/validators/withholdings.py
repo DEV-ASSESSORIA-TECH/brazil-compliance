@@ -307,8 +307,9 @@ def set_rate(row, rate: float) -> None:
 
 def is_automatic(doc, company, sign: int, row) -> bool:
 	"""Whether the row still has what the template or the last save put in it."""
-	if row.charge_type == "Actual" and row.get("br_calculated_amount"):
-		return not flt(flt(row.tax_amount) - flt(row.br_calculated_amount), 6)
+	if row.get("br_calculated_amount"):
+		# With a rate, the user changed the row that had the amount: it is kept in every save.
+		return row.charge_type == "Actual" and not flt(flt(row.tax_amount) - flt(row.br_calculated_amount), 6)
 	before = doc.get_doc_before_save()
 	previous = before and get_iss_rows(before, company).get(sign)
 	if not previous:
