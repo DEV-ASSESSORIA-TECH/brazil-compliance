@@ -134,7 +134,7 @@ def validate_ibs_cbs(doc, method=None):
 	warnings = calculate_ibs_cbs(doc, company, parts)
 	if not warnings and situation_from_crt(company.get("br_crt")):
 		compare_with_taxes(doc, company, get_expected_taxes(parts), warnings)
-	show_warnings(warnings, _("Check the IBS and CBS"))
+	show_warnings(warnings, _("Check the Taxes"))
 
 
 def calculate_ibs_cbs(doc, company, parts: list) -> list[str]:

@@ -58,7 +58,7 @@ Se há algo a reter e a tabela de impostos está vazia, o app inclui as linhas a
 
 - **Com um modelo escolhido:** as dele.
 - **Sem modelo, na compra:** as de `Retenções Federais de Terceiros`. Se a empresa também retém o ISS, troque o modelo.
-- **Sem modelo, na venda:** as do modelo da tabela acima, conforme **ISS Retido pelo Cliente** em cada serviço. A taxa do ISS é a da fatura, quando o app a conhece; senão, fica em 5%. Ela acompanha o rascunho a cada gravação, até você alterar a linha. Com o CRT 1 ou o MEI e sem retenção do ISS, a linha do ISS fica com taxa 0.
+- **Sem modelo, na venda:** as do modelo da tabela acima, conforme **ISS Retido pelo Cliente** em cada serviço. A taxa do ISS é a da fatura, quando o app a conhece; senão, fica em 5%. Ela acompanha o rascunho a cada gravação, até você alterar a linha. Se você marcar ou desmarcar **ISS Retido pelo Cliente** depois, o app troca o modelo que incluiu. O modelo que você escolheu não muda, nem o do app se você editou a linha do ISS que sairia: confira as linhas nesses casos. Com o CRT 1 ou o MEI e sem retenção do ISS, a linha do ISS fica com taxa 0.
 
 Sem retenção federal, a venda com [ISS retido](iss.md) recebe as linhas de `ISS Retido pelo Cliente` ou, se só alguns serviços têm o ISS retido e a empresa recolhe o dos outros fora do DAS, de `ISS a Recolher`.
 
@@ -76,7 +76,7 @@ Os avisos não impedem o salvamento.
 | Aviso                                              | O que fazer                                                                                                                                                       |
 | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Preencha a Opção pelo Simples Nacional             | Preencha no cliente ou no fornecedor. Sem ela, o app calcula como se fosse não optante                                                                            |
-| Os serviços têm tipos de retenção diferentes       | Faça uma fatura para cada tipo                                                                                                                                    |
+| Os serviços têm tipos de retenção diferentes       | Faça uma fatura para cada tipo. Não aparece quando nada seria retido, como de um MEI                                                                              |
 | Órgãos públicos retêm por uma tabela própria       | Digite as taxas nas linhas dos impostos, com sinal de menos (`-4,8`): elas são mantidas. O INSS é calculado. Veja [administração pública](#administracao-publica) |
 | A conta tem um valor, mas as retenções pedem outro | Escolha o [modelo de impostos](#modelo-de-impostos) certo, ou corrija a linha                                                                                     |
 

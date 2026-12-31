@@ -14,7 +14,7 @@ from brazil_compliance.tests.ledger import (
 	TEST,
 	LedgerTestCase,
 )
-from brazil_compliance.validators import iss
+from brazil_compliance.validators import iss, withholdings
 
 INCOME = "Receita de Prestação de Serviços"
 ISS_EXPENSE, ISS_PAYABLE = "(-) ISS sobre Serviços", "ISS a Recolher"
@@ -117,6 +117,102 @@ class TestInvoiceServices(LedgerTestCase):
 		doc.items[0].rate = 1000
 		doc.save()
 		self.assertEqual((doc.taxes[0].rate, doc.taxes[0].tax_amount), (-3, -30))
+
+	def test_added_template_follows_the_withheld_check(self):
+		service = self.item(2000, REPAIR, PROFESSIONS)
+		doc = self.new_withheld(service, br_iss_withheld=1)
+		for withheld, title, total in (
+			(0, "ISS a Recolher", 2000),
+			(1, "ISS Retido pelo Cliente", 1960),
+			(0, "ISS a Recolher", 2000),
+		):
+			doc.br_iss_withheld = withheld
+			self.save(doc)
+			self.assertEqual(doc.taxes_and_charges, f"{title} - BIL")
+			# The IBS and the CBS of the test are charged on top.
+			ibs_cbs = sum(tax.tax_amount for tax in doc.taxes if "BS a Recolher" in tax.account_head)
+			self.assertAlmostEqual(doc.grand_total - ibs_cbs, total, 2)
+			doc.reload()
+		doc.submit()
+		self.assertAlmostEqual(self.ledger(doc)["ISS a Recolher"], -40, 2)
+
+	def test_added_template_with_a_typed_row_does_not_change(self):
+		doc = self.new_withheld(self.item(2000, REPAIR, PROFESSIONS))
+		doc.br_iss_withheld = 0
+		doc.save()
+		row = next(tax for tax in doc.taxes if ISS_PAYABLE in tax.account_head)
+		row.rate = 3
+		doc.save()
+		doc.br_iss_withheld = 1
+		doc.save()
+		self.assertEqual(doc.taxes_and_charges, "ISS a Recolher - BIL")
+		self.assertEqual(next(tax.rate for tax in doc.taxes if ISS_PAYABLE in tax.account_head), 3)
+
+	def test_unknown_rate_is_only_over_the_services(self):
+		with patch.object(iss, "get_iss_rate", return_value=None):
+			doc = self.new_withheld(self.item(1000, REPAIR, PROFESSIONS), self.item(1000, None, None))
+			self.assertEqual(doc.taxes[0].tax_amount, -50)
+			doc.br_iss_rate = 3
+			doc.save()
+			self.assertEqual(doc.taxes[0].tax_amount, -30)
+			doc.br_iss_rate = 0
+			doc.save()
+			self.assertEqual(doc.taxes[0].tax_amount, -50)
+
+	def test_chosen_template_is_only_over_the_services(self):
+		doc = frappe.copy_doc(self.new_withheld(self.item(1000, REPAIR, PROFESSIONS)))
+		doc.update({"br_added_taxes_template": None, "taxes": []})
+		doc.append("items", self.item(1000, None, None))
+		doc.append_taxes_from_master()
+		doc.save()
+		self.assertEqual(doc.taxes[0].tax_amount, -20)
+		doc.items[0].rate = 2000
+		doc.save()
+		self.assertEqual(doc.taxes[0].tax_amount, -40)
+		copy = frappe.copy_doc(doc)
+		copy.items[0].rate = 3000
+		copy.save()
+		self.assertEqual(copy.taxes[0].tax_amount, -60)
+		copy = frappe.copy_doc(doc)
+		copy.taxes[0].tax_amount = -33
+		copy.save()
+		self.assertEqual(copy.taxes[0].tax_amount, -33)
+		# The user wants the rate of the template over the whole invoice.
+		doc.taxes[0].update({"charge_type": "On Net Total", "rate": -5})
+		for _save in range(2):
+			doc.save()
+			self.assertEqual((doc.taxes[0].charge_type, doc.taxes[0].rate), ("On Net Total", -5))
+
+	def test_rate_over_the_whole_invoice_is_kept_when_it_is_the_one_of_the_municipality(self):
+		for is_chosen in (True, False):
+			with self.subTest(is_chosen=is_chosen):
+				doc = self.new_withheld(self.item(1000), self.item(1000, None, None))
+				if is_chosen:
+					doc.br_added_taxes_template = None
+					doc.save()
+				self.assertEqual((doc.br_iss_rate, doc.taxes[0].tax_amount), (5, -50))
+				doc.taxes[0].update({"charge_type": "On Net Total", "rate": -5})
+				for _save in range(3):
+					doc.save()
+					doc.reload()
+					self.assertEqual(
+						(doc.taxes[0].charge_type, doc.taxes[0].tax_amount), ("On Net Total", -100)
+					)
+
+	def test_rows_of_the_new_template_keep_their_base(self):
+		template = frappe.get_doc(
+			"Sales Taxes and Charges Template", "ISS a Recolher e Retenções Federais - BIL"
+		)
+		inss = next(row for row in template.taxes if "INSS" in row.account_head)
+		irrf = next(row for row in template.taxes if "IRRF" in row.account_head)
+		inss.update({"charge_type": "On Previous Row Total", "row_id": irrf.idx})
+		template.save()
+		doc = self.new_withheld(self.item(2000, REPAIR, PROFESSIONS))
+		doc.br_iss_withheld = 0
+		with patch.object(withholdings, "get_template", return_value=template.name):
+			withholdings.change_added_template(doc)
+		inss = next(row for row in doc.taxes if "INSS" in row.account_head)
+		self.assertIn("IRRF", doc.taxes[int(inss.row_id) - 1].account_head)
 
 	def test_added_iss_row_after_the_rate_is_known(self):
 		with patch.object(iss, "get_iss_rate", return_value=None):

@@ -117,6 +117,7 @@ doc_events = {
 	"Purchase Invoice": {
 		"before_validate": [
 			"brazil_compliance.validators.withholdings.add_tax_rows",
+			"brazil_compliance.validators.purchase_iss.set_tax_row",
 			"brazil_compliance.validators.withholdings.set_tax_rates",
 		],
 		"validate": "brazil_compliance.validators.withholdings.validate_withholdings",

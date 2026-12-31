@@ -5,6 +5,8 @@ from frappe.utils import flt, fmt_money, nowdate
 
 # Differences up to this value come from rounding each item.
 TOLERANCE = 0.05
+# A discount on the grand total depends on the taxes, which depend on it: each attempt is much closer.
+MAX_ATTEMPTS = 10
 
 
 def get_services(doc) -> list[str]:
@@ -25,6 +27,16 @@ def load_taxes_template(doc) -> None:
 		return
 	if frappe.get_single_value("Accounts Settings", "add_taxes_from_taxes_and_charges_template"):
 		doc.set_taxes_and_charges()
+
+
+def repeat_until_stable(doc, update) -> None:
+	"""Repeat `update`, which changes the tax rows, until the discount shared over the items stops changing."""
+	for _attempt in range(MAX_ATTEMPTS):
+		amounts = [item.base_net_amount for item in doc.items]
+		update()
+		doc.calculate_taxes_and_totals()
+		if amounts == [item.base_net_amount for item in doc.items]:
+			break
 
 
 def round_amount(value: float, precision: int | None) -> float:

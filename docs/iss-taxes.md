@@ -96,6 +96,8 @@ Sem ISS na fatura, a CBS e o IBS são as únicas linhas, do tipo **Sobre o Total
 
 ### Compras
 
+Se a fatura também tem mercadorias, o app calcula a linha só sobre os serviços, com a taxa dela: a linha passa ao tipo **Real**. São serviços os itens com código de tributação nacional ou com retenção federal. Se nenhum item for reconhecido como serviço, a taxa vale para a fatura inteira. Um valor que você digitar é mantido.
+
 O modelo de compras tem uma linha que deduz, na conta ISS retido de terceiros a recolher, com a alíquota informada na NFS-e do prestador. O total fica com o valor a pagar ao fornecedor, e o valor retido é recolhido em guia do município.
 
 O PIS, a COFINS e a CSLL retidos do fornecedor ficam numa linha só, com as outras [retenções federais](#linhas-das-retencoes-federais).

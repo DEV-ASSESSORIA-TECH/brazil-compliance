@@ -2,7 +2,7 @@
 
 import frappe
 from frappe import _
-from frappe.utils import flt, get_url_to_list
+from frappe.utils import flt, fmt_money, get_url_to_list
 
 from brazil_compliance.core.taxes import calculate_amount
 from brazil_compliance.core.taxes.iss import (
@@ -18,6 +18,7 @@ from brazil_compliance.simples.months import get_withholding_rate
 from brazil_compliance.tables.iss_rates import get_iss_rate
 from brazil_compliance.tables.services import format_service
 from brazil_compliance.validators.invoice import (
+	TOLERANCE,
 	compare_accounts,
 	get_final_date,
 	get_services,
@@ -127,6 +128,7 @@ def validate_iss(doc, method=None):
 		for field in FIELDS:
 			doc.set(field, None)
 		clear_rows(doc)
+		warn_taxes_without_service(doc, company)
 		return
 
 	parts = get_parts(doc)
@@ -136,7 +138,37 @@ def validate_iss(doc, method=None):
 	expected = get_expected_taxes(company, parts)
 	if expected is not None:
 		compare_with_taxes(doc, company, expected, warnings)
-	show_warnings(warnings, _("Check the ISS"))
+	elif any(part.flags.br_iss_is_unknown for part in parts) and (
+		charged := get_charged(doc, company, "br_iss_expense_account")
+	):
+		warnings.append(
+			_(
+				"The taxes have {0} of ISS, which does not come from the rate of the municipality. Check it before submitting."
+			).format(fmt_money(abs(charged), currency=company.default_currency))
+		)
+	show_warnings(warnings, _("Check the Taxes"))
+
+
+def get_charged(doc, company, field: str) -> float:
+	"""Amount in the taxes in an account of the Company; zero when it is only a rounding difference."""
+	account = company.get(field)
+	charged = sum(
+		flt(tax.base_tax_amount_after_discount_amount)
+		for tax in doc.taxes
+		if account and tax.account_head == account
+	)
+	return charged if abs(charged) > TOLERANCE else 0
+
+
+def warn_taxes_without_service(doc, company) -> None:
+	"""The ISS of a template is over every item, even when none has a national code."""
+	if company.country != "Brazil" or doc.get("is_opening") == "Yes" or doc.get("is_return"):
+		return
+	if charged := get_charged(doc, company, "br_iss_expense_account"):
+		message = _(
+			"The taxes have {0} of ISS, but no item has a National Tax Code. Choose the code in the service or, if the invoice has only goods, remove the ISS from the taxes."
+		).format(fmt_money(abs(charged), currency=company.default_currency))
+		show_warnings([message], _("Check the Taxes"))
 
 
 def validate_withheld_rate(parts: list, warnings: list[str]) -> None:
@@ -327,15 +359,9 @@ def set_rate(doc, service: str, in_simples: bool, warnings: list[str]) -> bool:
 		rate = get_iss_rate(doc.br_iss_municipality, service, doc.posting_date)
 		if rate is None:
 			clear_previous_rate(doc)
-			warnings.append(
-				_(
-					"There is no ISS rate for service {0} in {1} on this date. Import it or add it in {2}."
-				).format(
-					frappe.bold(format_service(service)),
-					frappe.bold(frappe.get_cached_value("BR Municipality", doc.br_iss_municipality, "title")),
-					frappe.bold(_("BR ISS Rate")),
-				)
-			)
+			# A typed rate is the answer to the warning.
+			if not doc.br_iss_rate:
+				warnings.append(get_unregistered_rate_warning(doc, service))
 		else:
 			doc.br_iss_rate = rate
 	if not in_simples:
@@ -345,6 +371,16 @@ def set_rate(doc, service: str, in_simples: bool, warnings: list[str]) -> bool:
 			_("The ISS rate must be between 0% and {0}%").format(MAX_RATE), title=_("Invalid ISS Rate")
 		)
 	return rate is not None or bool(doc.br_iss_rate)
+
+
+def get_unregistered_rate_warning(doc, service: str) -> str:
+	return _(
+		"There is no ISS rate for service {0} in {1} on this date. Type the rate in the invoice, or add it in {2}, which requires permission."
+	).format(
+		frappe.bold(format_service(service)),
+		frappe.bold(frappe.get_cached_value("BR Municipality", doc.br_iss_municipality, "title")),
+		frappe.bold(_("BR ISS Rate")),
+	)
 
 
 def get_missing_rate_warning(reason: str | None) -> str:
@@ -389,6 +425,18 @@ def get_account_totals(parts: list, in_simples: bool) -> dict[str, float]:
 
 def compare_with_taxes(doc, company, expected: dict[str, float], warnings: list[str]) -> None:
 	"""Warn when the taxes in the ISS accounts of the Company differ from the ISS calculated."""
+	is_discounted = (
+		get_charged(doc, company, "br_iss_expense_account") < 0
+		and company.get("br_iss_payable_account")
+		and not get_charged(doc, company, "br_iss_payable_account")
+	)
+	if is_discounted and not any(part.br_iss_withheld for part in get_parts(doc)):
+		warnings.append(
+			_(
+				"The taxes take the ISS out of the total, but {0} is not checked. Check it if the customer withholds the ISS; otherwise, change the taxes template."
+			).format(frappe.bold(_("ISS Withheld by the Customer")))
+		)
+		return
 	message = _(
 		"Account {0} has {1} in the taxes, but the ISS of this invoice requires {2}. Check the taxes template."
 	)

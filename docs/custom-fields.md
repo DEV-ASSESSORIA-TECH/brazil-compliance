@@ -211,21 +211,30 @@ A seção Serviços por NFS-e aparece quando a fatura tem mais de uma nota; as l
 
 ## Sales Taxes and Charges
 
-| Campo                 | Tipo       | Rótulo                        | Posição                                                                                                |
-| --------------------- | ---------- | ----------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `br_company_accounts` | Small Text | Contas de Impostos da Empresa | após `account_head`; campos da Company cujo imposto está na linha, em faturas com várias NFS-e; oculto |
+| Campo                  | Tipo       | Rótulo                        | Posição                                                                                                        |
+| ---------------------- | ---------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `br_company_accounts`  | Small Text | Contas de Impostos da Empresa | após `account_head`; campos da Company cujo imposto está na linha, em faturas com várias NFS-e; oculto         |
+| `br_calculated_amount` | Float      | Valor Calculado               | após `br_company_accounts`; valor do ISS que o app pôs na linha, em faturas com serviços e mercadorias; oculto |
 
 ## Purchase Invoice
 
 A seção Retenções Federais tem os mesmos campos da [Sales Invoice](#sales-invoice), de `br_withholdings_section` a `br_inss_withheld_amount`, após `total_taxes_and_charges`.
 
+## Purchase Taxes and Charges
+
+| Campo                  | Tipo  | Rótulo          | Posição                                                                                                           |
+| ---------------------- | ----- | --------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `br_calculated_rate`   | Float | Taxa Calculada  | após `account_head`; taxa do ISS retido que gerou o valor da linha, em compras com serviços e mercadorias; oculto |
+| `br_calculated_amount` | Float | Valor Calculado | após `br_calculated_rate`; valor que o app pôs na linha; oculto                                                   |
+
 ## Purchase Invoice Item
 
-| Campo                     | Tipo  | Rótulo                    | Posição                                             |
-| ------------------------- | ----- | ------------------------- | --------------------------------------------------- |
-| `br_simples_annex`        | Data  | Anexo do Simples Nacional | após `item_tax_template`; vem do Item; só leitura   |
-| `br_withholding_type`     | Data  | Tipo de Retenção Federal  | após `br_simples_annex`; vem do Item; só leitura    |
-| `br_has_inss_withholding` | Check | Retenção de INSS          | após `br_withholding_type`; vem do Item; só leitura |
+| Campo                     | Tipo                         | Rótulo                        | Posição                                                 |
+| ------------------------- | ---------------------------- | ----------------------------- | ------------------------------------------------------- |
+| `br_simples_annex`        | Data                         | Anexo do Simples Nacional     | após `item_tax_template`; vem do Item; só leitura       |
+| `br_withholding_type`     | Data                         | Tipo de Retenção Federal      | após `br_simples_annex`; vem do Item; só leitura        |
+| `br_has_inss_withholding` | Check                        | Retenção de INSS              | após `br_withholding_type`; vem do Item; só leitura     |
+| `br_national_service`     | Link (`BR National Service`) | Código de Tributação Nacional | após `br_has_inss_withholding`; vem do Item; só leitura |
 
 ## Account
 
