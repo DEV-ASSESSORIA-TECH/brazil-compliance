@@ -310,7 +310,10 @@ class TestChartOfAccounts(IntegrationTestCase):
 
 	def test_native_screens_show_the_chart(self):
 		get_charts = frappe.get_attr(frappe.override_whitelisted_method(GET_CHARTS))
-		self.assertEqual(get_charts("Brazil", with_standard=True)[:2], [CHART, ERPNEXT_CHART])
+		self.assertEqual(
+			get_charts("Brazil", with_standard=True), [CHART, "Standard", "Standard with Numbers"]
+		)
+		self.assertEqual(get_charts("Brazil"), [CHART])
 		self.assertNotIn(CHART, get_charts("Canada"))
 		roots = get_coa("Account", "Todas as Contas", is_root=True, chart=CHART)
 		self.assertEqual(

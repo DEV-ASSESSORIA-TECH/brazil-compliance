@@ -24,7 +24,7 @@ O campo é opcional e aceita:
 
 A API também aceita o código, gravado como o valor correspondente. Na importação de dados, use os valores da tabela ou, com uma planilha de códigos, relacione cada código ao seu valor no mapeamento que o Frappe pede antes de importar. Integrações obtêm o código por uma [função Python](integrations.md#codigo-do-indicador-de-contribuinte).
 
-O indicador não exige nem proíbe o preenchimento da Inscrição Estadual. A Inscrição Estadual da Company pode vir da [consulta de CNPJ](lookups.md#buscar-os-dados-de-um-cnpj). O app não consulta cadastros estaduais nem emite documentos fiscais.
+O indicador não exige nem proíbe o preenchimento da Inscrição Estadual. A Inscrição Estadual da Company pode vir da [consulta de CNPJ](lookups.md#buscar-os-dados-de-um-cnpj), que então sugere `Contribuinte`. O app não consulta cadastros estaduais nem emite documentos fiscais.
 
 ## Detalhes técnicos
 

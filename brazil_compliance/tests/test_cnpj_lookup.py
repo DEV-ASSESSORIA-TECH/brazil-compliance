@@ -194,6 +194,7 @@ class TestCNPJLookup(IntegrationTestCase):
 		values = self.lookup(MINHA_RECEITA, CNPJ_WS, doctype="Company")["values"]
 		self.assertEqual(values["date_of_establishment"], "1966-08-01")
 		self.assertEqual(values["br_state_registration"], "692015742119")
+		self.assertEqual(values["br_taxpayer_indicator"], "Contribuinte")
 		self.assertEqual(self.urls[-1], "https://publica.cnpj.ws/cnpj/12ABC34501DE35")
 
 	def test_suggested_name(self):
@@ -224,6 +225,7 @@ class TestCNPJLookup(IntegrationTestCase):
 			values = self.lookup(MINHA_RECEITA, answer, doctype="Company")["values"]
 			self.assertEqual(values["br_legal_name"], "EMPRESA DE TESTE LTDA")
 			self.assertNotIn("br_state_registration", values)
+			self.assertNotIn("br_taxpayer_indicator", values)
 
 	def test_malformed_state_registration_is_ignored(self):
 		self.enable_state_registration()

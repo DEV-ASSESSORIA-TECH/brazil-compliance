@@ -7,17 +7,15 @@ const percentage = (value) => `${format_number(flt(value), null, 2)}%`;
 // The list shows the codes with separators and the records do not have them: without this, a filter by the
 // code shown finds nothing.
 const accept_formatted_codes = function (listview, code_field) {
-	const get_args = listview.get_args.bind(listview);
-	listview.get_args = () => {
-		const args = get_args();
-		args.filters = (args.filters || []).map((filter) => {
+	// Of the rows and of their count.
+	const get_filters = listview.get_filters_for_args.bind(listview);
+	listview.get_filters_for_args = () =>
+		get_filters().map((filter) => {
 			const [doctype, field, operator, value] = filter;
 			const is_code = field === "name" || field === code_field;
 			if (!is_code || typeof value !== "string" || !/^%?[\d.\s/-]+%?$/.test(value)) return filter;
-			return [doctype, field, operator, value.replace(/[.\s/-]/g, ""), ...filter.slice(4)];
+			return [doctype, field, operator, value.replace(/[.\s/-]/g, "")];
 		});
-		return args;
-	};
 };
 
 // `formatters` receive the value of a column. `percentages` are columns that the framework would show as a

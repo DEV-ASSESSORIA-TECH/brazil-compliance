@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest import TestCase
 
 from brazil_compliance.core import activities
+from brazil_compliance.core.formats.tax_id import get_search_forms
 from brazil_compliance.core.taxes import calculate_amount, ibs_cbs, iss, simples, withholdings
 from brazil_compliance.core.taxes.ibs_cbs import Classification, IbsCbsRates, Problem, Regime
 from brazil_compliance.core.taxes.iss import WithholdingProblem
@@ -56,6 +57,25 @@ def classify(**values):
 			**values,
 		}
 	)
+
+
+class TestSearchForms(TestCase):
+	def test_forms(self):
+		for text, expected in {
+			"33000167000101": ["33000167000101", "33.000.167/0001-01"],
+			"33.000.167/0001-01": ["33000167000101", "33.000.167/0001-01"],
+			"33000167": ["33000167", "33.000.167", "330.001.67"],
+			"52998224725": ["52998224725", "52.998.224/725", "529.982.247-25"],
+			"12abc34501de35": ["12ABC34501DE35", "12.ABC.345/01DE-35"],
+			"abcdefgh": ["ABCDEFGH", "AB.CDE.FGH"],
+			"0001": [],
+			"Maria": [],
+			"330001670001011": [],
+			"Rua 7, 33": [],
+			"": [],
+		}.items():
+			with self.subTest(text=text):
+				self.assertEqual(get_search_forms(text), expected)
 
 
 class TestImports(TestCase):

@@ -78,6 +78,10 @@ brazil_compliance.lookup_cnpj = async function (frm) {
 			{ label: __("Secondary CNAEs"), fields: ["br_secondary_cnaes"] },
 			{ label: __("IBGE Municipality Code"), fields: ["br_ibge_municipality_code"] },
 			{ label: __("State Registration"), fields: ["br_state_registration"] },
+			// Suggested from the registration, so it never replaces what the user chose.
+			...(frm.doc.br_taxpayer_indicator
+				? []
+				: [{ label: __("Taxpayer Indicator"), fields: ["br_taxpayer_indicator"] }]),
 			// Often the accountant's email and phone, so the user decides.
 			{
 				label: __("Email"),

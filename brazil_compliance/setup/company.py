@@ -15,7 +15,7 @@ from brazil_compliance.setup import chart_of_accounts
 
 CURRENCY = "BRL"
 # Chart of ERPNext, which the app used before having its own. Companies that copy it still receive these accounts.
-ERPNEXT_CHART = "Brasileira - Planilha de Contas"
+ERPNEXT_CHART = chart_of_accounts.ERPNEXT_CHART
 
 # Company field: account of the Brazilian chart.
 DEFAULT_ACCOUNTS = {
