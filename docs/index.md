@@ -97,6 +97,12 @@ Dados para outros apps e como o projeto funciona.
 
 </div>
 
+## Onde fica no ERPNext
+
+As telas próprias do app ficam no ícone **BR**, no fim da barra de módulos. O resto está nos cadastros e nas faturas do ERPNext.
+
+![Menu BR com o Simples Nacional, o ISS, os cadastros e as consultas](assets/screenshots/br-menu.png){ .br-shot width="281" }
+
 ## Instalação
 
 ```bash

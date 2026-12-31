@@ -30,6 +30,9 @@ def set_primary_address(doctype: str, name: str, address: str) -> None:
 		party.set(field, address)
 		party.primary_address = get_address_display(address)
 		party.save()
+	elif not party.get("br_ibge_municipality_code"):
+		if code := frappe.db.get_value("Address", address, "br_ibge_municipality_code"):
+			party.db_set("br_ibge_municipality_code", code)
 
 	others = [other for other in linked if other != address]
 	for other in frappe.get_all("Address", {"name": ["in", others], "is_primary_address": 1}, pluck="name"):
@@ -40,3 +43,20 @@ def set_primary_address(doctype: str, name: str, address: str) -> None:
 	if not doc.is_primary_address:
 		doc.check_permission("write")
 		doc.db_set("is_primary_address", 1)
+
+
+def sync_supplier_address(doc, method=None):
+	"""`on_update` hook for Supplier. The menu of the address list only changes the field of the Supplier, and the
+	purchase documents read the mark of the Address. The Customer of ERPNext already does this."""
+	address = doc.get("supplier_primary_address")
+	if not address or doc.is_new() or not doc.has_value_changed("supplier_primary_address"):
+		return
+	links = {"parenttype": "Address", "link_doctype": doc.doctype, "link_name": doc.name}
+	linked = frappe.get_all("Dynamic Link", links, pluck="parent")
+	if address not in linked:
+		return
+	for name in linked:
+		# An address can be shared, so only what is different is changed.
+		is_primary = int(name == address)
+		if frappe.db.get_value("Address", name, "is_primary_address") != is_primary:
+			frappe.db.set_value("Address", name, "is_primary_address", is_primary)

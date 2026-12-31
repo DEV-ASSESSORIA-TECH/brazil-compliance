@@ -86,3 +86,17 @@ def validate_address(doc, method=None):
 	if not doc.get("br_ibge_municipality_code"):
 		doc.br_ibge_municipality_code = find_ibge_municipality_code(doc.get("state"), doc.get("city"))
 	validate_ibge_municipality_code(doc, doc.get("state"), doc.get("city"))
+	warn_unknown_municipality(doc)
+
+
+def warn_unknown_municipality(doc) -> None:
+	"""The municipality decides the ISS. Other apps and imports save addresses without it, so it is a warning."""
+	if doc.br_ibge_municipality_code or not (doc.get("city") or doc.get("state")):
+		return
+	if not doc.get("state"):
+		message = _("Fill in the state of the address: without it, the municipality is not identified")
+	else:
+		message = _("Municipality {0} was not found in {1}. Check its name: it decides the ISS").format(
+			frappe.bold(frappe.utils.escape_html(doc.get("city") or "")), doc.state
+		)
+	frappe.msgprint(message, title=_("Municipality Not Identified"), indicator="orange", alert=True)

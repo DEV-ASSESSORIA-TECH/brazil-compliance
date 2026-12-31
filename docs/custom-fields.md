@@ -127,7 +127,8 @@ Valem para todos os cadastros que os têm:
 | `br_service_code`         | Data                            | Código de Serviço (LC 116)               | após `br_simples_annex`; só leitura |
 | `br_nbs`                  | Link (`BR NBS`)                 | NBS                                      | após `br_service_code`              |
 | `br_municipal_tax_code`   | Data                            | Código de Tributação Municipal           | após `br_nbs`                       |
-| `br_tax_classification`   | Link (`BR Tax Classification`)  | Classificação Tributária do IBS e da CBS | após `br_municipal_tax_code`        |
+| `br_taxation_column`      | Column Break                    |                                          | após `br_municipal_tax_code`        |
+| `br_tax_classification`   | Link (`BR Tax Classification`)  | Classificação Tributária do IBS e da CBS | após `br_taxation_column`           |
 | `br_operation_indicator`  | Link (`BR Operation Indicator`) | Indicador da Operação                    | após `br_tax_classification`        |
 | `br_withholding_type`     | Select                          | Tipo de Retenção Federal                 | após `br_operation_indicator`       |
 | `br_has_inss_withholding` | Check                           | Retenção de INSS                         | após `br_withholding_type`          |

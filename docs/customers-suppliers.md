@@ -22,16 +22,19 @@ O país e a UF do endereço decidem se o CPF ou CNPJ e a Inscrição Estadual do
 
 ## Completar os dados fiscais
 
-Abra o cadastro na aba **Detalhes**. Ela tem o CPF ou CNPJ com **Buscar CNPJ** ao lado, os nomes, a moeda, a lista de preço e os dados fiscais. **Atividades Econômicas** e **Cartão CNPJ** vêm recolhidas.
+Os endereços e contatos ficam na aba **Endereço e Contato**. Para o resto, abra o cadastro na aba **Detalhes**. Ela tem o CPF ou CNPJ com **Buscar CNPJ** ao lado, os nomes, a moeda, a lista de preço e os dados fiscais. **Atividades Econômicas** e **Cartão CNPJ** vêm recolhidas.
 
 ![Dados de um cliente na aba Detalhes](assets/screenshots/customer-tax-data.png){ .br-shot width="700" }
 
 - **Cliente que é órgão público:** marque [Administração Pública](pgdas-d.md#administracao-publica).
 - **Cliente que é filial:** o app procura a matriz entre os clientes; veja [cartão CNPJ](cnpj-registration.md).
-- **Simples Nacional:** confira a opção do cliente e do fornecedor. Se a busca não a preencher, preencha à mão: vazia, vale como não optante. Ela decide as [retenções federais](federal-withholdings.md#quem-retem).
+- **Simples Nacional:** confira a opção do cliente e do fornecedor. Ela também está no diálogo de criação. Se a busca não a preencher, preencha à mão: vazia, vale como não optante. Ela decide as [retenções federais](federal-withholdings.md#quem-retem).
 
 ## O que você precisa saber
 
+- Nos documentos, busque o cliente ou o fornecedor pelo nome, pela Razão Social ou pelo CPF ou CNPJ com pontuação. As listas têm o filtro **CPF/CNPJ**.
+- Um CPF ou CNPJ que já está em outro cadastro é aceito, com um aviso e o link para ele.
+- Um CPF num cadastro que não é **Pessoa Física**, ou um CNPJ em um que é, gera um aviso. Quem tem CPF não retém impostos federais.
 - A moeda de faturamento de um cadastro novo do Brasil vem como `BRL`. A lista de preço fica vazia e segue a padrão.
 - A equipe de vendas e os pontos de fidelidade ficam em **Mais Informações**, e os usuários do portal, em **Configurações**.
 - O e-mail do CNPJ não é preenchido na criação: costuma ser o do contador.

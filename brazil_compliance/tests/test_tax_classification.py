@@ -1,6 +1,7 @@
 import frappe
 from frappe.tests import IntegrationTestCase, UnitTestCase
 
+from brazil_compliance.tables.catalog import search_titles
 from brazil_compliance.tables.tax_classification import (
 	get_indicator_title,
 	read_classifications,
@@ -62,3 +63,13 @@ class TestTaxClassification(IntegrationTestCase):
 			frappe.db.get_value("BR Tax Classification", FULL, "title"),
 			"000001 - Situações tributadas integralmente pelo IBS e CBS.",
 		)
+
+	def test_search(self):
+		def search(txt):
+			return [row[0] for row in search_titles("BR Tax Classification", txt, "name", 0, 50)]
+
+		self.assertIn("000001", search("000.001"))
+		title = frappe.db.get_value("BR Tax Classification", "000001", "title")
+		words = [word for word in title.split(" - ", 1)[1].split() if word.isalpha()]
+		self.assertIn("000001", search(" ".join(reversed(words[:2]))))
+		self.assertEqual(search("no such classification"), [])

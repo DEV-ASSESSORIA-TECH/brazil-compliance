@@ -121,3 +121,16 @@ class TestAddressValidation(IntegrationTestCase):
 				display = get_address_display(new_address(**{field: "<b title=1 "}).as_dict())
 				self.assertIn("&lt;b title=1 ", display)
 				self.assertNotIn("<b title", display)
+
+	def test_municipality_not_identified_warns(self):
+		for values, text in (
+			({"state": None}, "Fill in the state"),
+			({"state": "SP", "city": "Cidade Inventada"}, "was not found in SP"),
+			({"state": "SP"}, None),
+			({"state": None, "country": "Portugal"}, None),
+		):
+			with self.subTest(values=values):
+				frappe.clear_messages()
+				new_address(**values).run_method("validate")
+				log = str(frappe.get_message_log())
+				self.assertIn(text, log) if text else self.assertNotIn("unicip", log)

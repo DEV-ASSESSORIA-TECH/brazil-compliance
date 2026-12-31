@@ -14,7 +14,7 @@ Conventions are in [CONTRIBUTING.md](CONTRIBUTING.md) (Portuguese). Brazilian te
 - `brazil_compliance/validators/tax_id.py`: CPF and CNPJ validation, hooked to Company, Customer and Supplier. See `docs/tax-id.md`.
 - `brazil_compliance/validators/state_registration.py`: Inscrição Estadual and taxpayer indicator validation, hooked to Company, Customer and Supplier. See `docs/state-registration.md`.
 - `brazil_compliance/validators/customer.py`: address that decides the Customer's country and state, and the warning when there is none. See `docs/tax-id.md`.
-- `brazil_compliance/validators/party.py`: billing currency of a new Customer or Supplier in Brazil. See `docs/customers-suppliers.md`.
+- `brazil_compliance/validators/party.py`: billing currency of a new Customer or Supplier in Brazil, and warnings about a repeated CPF or CNPJ, or one that does not match the type. See `docs/customers-suppliers.md`.
 - `brazil_compliance/validators/address.py`: UF, CEP and IBGE municipality code validation, hooked to Address. See `docs/address-rules.md`.
 - `brazil_compliance/validators/phone.py`: Brazilian phone numbers of Address, Company, Contact and Lead, and of the Customer and Supplier quick entry. See `docs/phone.md`.
 - `brazil_compliance/validators/company.py`: tax regime consistent with the CRT, hooked to Company. See `docs/tax-regime.md`.

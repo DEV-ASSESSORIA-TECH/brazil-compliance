@@ -13,7 +13,7 @@ Classifique cada serviço uma vez, no Item, com os códigos oficiais da NFS-e. A
 1. Se empresas retêm IRRF, PIS, COFINS e CSLL nesse serviço, escolha o **Tipo de Retenção Federal**. Marque **Retenção de INSS** só na cessão de mão de obra ou empreitada; veja [retenções federais](federal-withholdings.md#preparar-os-cadastros).
 1. Salve.
 
-![Códigos de um serviço preenchidos no Item](assets/screenshots/item-service-codes.png){ .br-shot width="438" }
+![Códigos de um serviço preenchidos no Item](assets/screenshots/item-service-codes.png){ .br-shot width="700" }
 
 Todos os campos são opcionais. Sem o código nacional, a fatura não calcula o ISS.
 

@@ -254,7 +254,15 @@ def update_activities(doc) -> None:
 	set_default_accounts(doc, activities, replace=bool(doc.flags.replace_default_accounts))
 	set_up_stock(doc, activities)
 	if created and not frappe.flags.in_setup_wizard:
-		frappe.msgprint(_("Accounts created: {0}").format(", ".join(created)), alert=True)
+		frappe.msgprint(
+			_("Accounts created: {0}").format(", ".join(created))
+			+ "<br><br>"
+			+ _(
+				"The default accounts of the company did not change. Check them, mainly the Default Inventory Account."
+			),
+			title=_("Chart of Accounts"),
+			indicator="blue",
+		)
 
 
 def add_accounts(doc, activities) -> list[str]:

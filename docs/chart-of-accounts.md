@@ -22,7 +22,7 @@ Com mais de uma atividade, a **Atividade Principal** decide as contas padrão de
 
 ### Depois
 
-Marque a nova atividade na seção **Atividades Econômicas** da empresa e salve. O app cria só as contas que faltam para ela, e não troca as contas padrão. Desmarcar uma atividade não remove contas.
+Marque a nova atividade na seção **Atividades Econômicas** da empresa e salve. O app cria só as contas que faltam para ela, e não troca as contas padrão: confira-as, principalmente a de estoque. Desmarcar uma atividade não remove contas.
 
 ### Mudar as contas
 

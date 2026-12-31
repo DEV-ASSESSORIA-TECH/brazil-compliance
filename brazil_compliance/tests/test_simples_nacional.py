@@ -291,7 +291,7 @@ class TestSimplesMonths(IntegrationTestCase):
 	def test_typed_revenue_replaces_the_invoices(self):
 		self.invoice("2027-01-10", 1000)
 		doc = self.add_month(2027, 1, revenue_informed=1, domestic_revenue=1200, export_revenue=30)
-		self.assertEqual((doc.name, doc.title), ("BST-2027-01", "01/2027"))
+		self.assertEqual((doc.name, doc.title), ("BST-2027-01", "01/2027 - BST"))
 		self.assertEqual(self.revenue(2027, 1), (1200, 30))
 		doc.revenue_informed = 0
 		doc.save()
@@ -535,6 +535,41 @@ class TestSimplesMonths(IntegrationTestCase):
 		self.assertIn("04/2025", message)
 		self.assertNotIn("(", data[-1]["source"])
 		self.assertFalse([column for column in columns if "export" in column["fieldname"]])
+
+	def test_repeated_month_links_to_the_existing_one(self):
+		self.add_month(2027, 1)
+		with self.assertRaisesRegex(frappe.ValidationError, "BST-2027-01.*already has 01/2027"):
+			self.add_month(2027, 1)
+
+	def test_negative_value_tells_the_month(self):
+		rows = get_missing_months(self.company, "2027-03-01")
+		for row in rows:
+			row.update(domestic_revenue=1000)
+		rows[1]["payroll"] = -1
+		with self.assertRaisesRegex(frappe.ValidationError, rows[1]["month"]):
+			save_months(self.company, rows, "2027-03-01")
+
+	def test_revenue_report_hides_the_rate_of_an_incomplete_rbt12(self):
+		self.add_history()
+		_columns, data, message = br_simples_nacional_revenue.execute(
+			{"company": self.company, "month": "March", "year": 2027}
+		)
+		self.assertEqual((data[0].get("rbt12"), data[0].get("rate")), (None, None))
+		self.assertTrue(data[-1]["rate"])
+		self.assertNotIn("Until 2026", message)
+		_columns, _data, message = br_simples_nacional_revenue.execute(
+			{"company": self.company, "month": "December", "year": 2026}
+		)
+		self.assertIn("Until 2026", message)
+
+	def test_message_above_the_limit_tells_when_iss_and_icms_leave(self):
+		def message(level, first_year=False):
+			return simples_alerts.get_message(level, 5000000, 3600000, 4800000, first_year)
+
+		self.assertIn("ISS and ICMS already leave it from the next month", message(4))
+		self.assertIn("from January of next year", message(4))
+		self.assertIn("already leave it from the start of activity", message(4, first_year=True))
+		self.assertNotIn("already", message(5))
 
 	def test_revenue_report_without_any_revenue_shows_no_rate(self):
 		_columns, data, message = br_simples_nacional_revenue.execute(

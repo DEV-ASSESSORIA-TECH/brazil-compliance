@@ -59,6 +59,7 @@ class BrazilPartyQuickEntryForm extends frappe.ui.form.QuickEntryForm {
 			{ fieldtype: "Column Break" },
 			{ fieldname: "br_trade_name", depends_on: `eval:${company}` },
 			{ fieldname: "br_taxpayer_indicator", depends_on: `eval:${company}` },
+			{ fieldname: "br_simples_nacional_option", depends_on: `eval:${company}` },
 			{ fieldname: "mobile_number", fieldtype: "Data", options: "Phone", label: __("Phone") },
 		]);
 	}
@@ -153,6 +154,7 @@ class BrazilPartyQuickEntryForm extends frappe.ui.form.QuickEntryForm {
 				"br_trade_name",
 				"br_state_registration",
 				"br_taxpayer_indicator",
+				"br_simples_nacional_option",
 				"br_fiscal_email",
 			]) {
 				doc[field] = "";

@@ -363,6 +363,39 @@
 				"property": "description",
 				"value": ""
 			}
+		},
+		{
+			"type": "property_setter",
+			"policy": "default",
+			"id": "supplier.tax_id.in_standard_filter",
+			"spec": {
+				"doc_type": "Supplier",
+				"field_name": "tax_id",
+				"property": "in_standard_filter",
+				"value": 1
+			}
+		},
+		{
+			"type": "document",
+			"policy": "default",
+			"id": "supplier.search_fields",
+			"depends_on": [
+				"supplier.br_legal_name"
+			],
+			"spec": {
+				"doctype": "Property Setter",
+				"identity": {
+					"fields": {
+						"doctype_or_field": "DocType",
+						"doc_type": "Supplier",
+						"property": "search_fields"
+					}
+				},
+				"fields": {
+					"property_type": "Data",
+					"value": "tax_id,br_legal_name,supplier_group, alias"
+				}
+			}
 		}
 	]
 }

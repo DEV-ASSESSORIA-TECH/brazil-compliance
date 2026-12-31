@@ -6,10 +6,10 @@ from frappe import _
 from brazil_compliance.core.taxes.simples import (
 	DOMESTIC,
 	EXPORT,
+	NEW_RULES,
 	Calculation,
 	add_months,
 	get_months,
-	get_window,
 )
 from brazil_compliance.simples.months import (
 	SimplesHistory,
@@ -39,7 +39,21 @@ def execute(filters=None):
 	data = [get_row(history, month, annex, show_payroll, with_payroll) for month in months]
 	has_exports = any(row.get(field) for row in data for field in ("export", "rbt12_export", "year_export"))
 	message = get_message([history.calculate(month) for month in months], with_payroll)
-	return get_columns(annex, show_payroll, has_exports), data, message
+	messages = [message, *get_notes(history, last)]
+	return get_columns(annex, show_payroll, has_exports), data, "<br>".join(filter(None, messages)) or None
+
+
+def get_notes(history: SimplesHistory, last) -> list[str]:
+	"""What the user could not tell from the numbers."""
+	notes = []
+	if len(history.companies) > 1:
+		names = ", ".join(frappe.utils.escape_html(name) for name in history.companies)
+		notes.append(_("Sum of the establishments with the same CNPJ root: {0}.").format(names))
+	if last < NEW_RULES:
+		notes.append(
+			_("Until 2026, the ISS withheld in an invoice uses other months, so its rate can be different.")
+		)
+	return notes
 
 
 def get_message(calculations: list, with_payroll: bool) -> str | None:
@@ -74,9 +88,8 @@ def get_row(history: SimplesHistory, month, annex: str, show_payroll: bool, with
 		"year": history.get_year(month, DOMESTIC),
 		"year_export": history.get_year(month, EXPORT),
 	}
-	window = get_window(month, history.start)[0]
-	if window and len(calculation.missing_revenue) == len(window):
-		# The rate of a revenue of zero would look like the one of the company.
+	if calculation.missing_revenue:
+		# The rate of a part of the revenue would look like the one of the company.
 		return row
 	rate = calculation.get_rate(annex.removeprefix("Anexo "))
 	return row | {

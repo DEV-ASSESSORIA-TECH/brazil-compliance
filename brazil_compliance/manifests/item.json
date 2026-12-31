@@ -92,16 +92,29 @@
 		},
 		{
 			"type": "custom_field",
-			"id": "item.br_tax_classification",
+			"id": "item.br_taxation_column",
 			"depends_on": [
 				"item.br_municipal_tax_code"
+			],
+			"spec": {
+				"dt": "Item",
+				"fieldname": "br_taxation_column",
+				"fieldtype": "Column Break",
+				"insert_after": "br_municipal_tax_code"
+			}
+		},
+		{
+			"type": "custom_field",
+			"id": "item.br_tax_classification",
+			"depends_on": [
+				"item.br_taxation_column"
 			],
 			"spec": {
 				"dt": "Item",
 				"fieldname": "br_tax_classification",
 				"fieldtype": "Link",
 				"label": "IBS and CBS Tax Classification",
-				"insert_after": "br_municipal_tax_code",
+				"insert_after": "br_taxation_column",
 				"options": "BR Tax Classification",
 				"link_filters": "[[\"BR Tax Classification\",\"nfse\",\"=\",1]]",
 				"description": "Confirm with the accountant."

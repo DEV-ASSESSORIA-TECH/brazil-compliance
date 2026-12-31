@@ -311,7 +311,15 @@ frappe.provide("brazil_compliance.setup_wizard");
 		},
 		validate() {
 			keep_cleared(this);
-			return check("company", this.values);
+			if (!check("company", this.values)) return false;
+			// Without the lookup, the name typed here is the suggestion of the next steps.
+			const name = this.values[`${COMPANY}br_trade_name`] || this.values[`${COMPANY}br_legal_name`];
+			if (name && !get_current("company_name")) {
+				const company = { company_name: name, company_abbr: get_abbr(name) };
+				Object.assign(frappe.boot.sysdefaults, company);
+				wizard.fill(company);
+			}
+			return true;
 		},
 	});
 

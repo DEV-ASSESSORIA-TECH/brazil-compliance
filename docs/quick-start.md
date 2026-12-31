@@ -28,7 +28,7 @@ Crie uma **Empresa** com **País** `Brasil` e os dados abaixo. Com uma empresa r
 
 Salve. No diálogo de endereço, digite o CEP `01310100`, clique em **Buscar CEP**, informe o número `1000` e salve.
 
-O app já escolheu o plano de contas brasileiro, as contas padrão, os modelos de impostos e os feriados nacionais. Veja [empresa](company.md).
+Em **Atividades Econômicas**, a empresa já vem com **Presta Serviços** marcado. O app já escolheu o plano de contas brasileiro, as contas padrão, os modelos de impostos e os feriados nacionais. Veja [empresa](company.md).
 
 ## 3. Crie o cliente
 
@@ -42,20 +42,24 @@ O CNPJ foi validado e formatado, e os CNAEs e a situação cadastral ficaram gra
 
 ## 4. Classifique o serviço
 
-Crie o Item `Suporte`, com **Manter estoque** desmarcado. Na aba **Imposto**, busque o código nacional `01.07.01` e escolha o `Anexo III`.
+1. Crie o Item `Suporte`, no **Grupo de Itens** `Serviços`, com **Manter estoque** desmarcado, e salve.
+1. Abra o item na aba **Imposto**. Na seção **Brasil**, busque o código nacional `01.07.01` e escolha o `Anexo III`.
+1. Salve de novo.
 
 Veja [serviços](services.md).
 
 ## 5. Informe os meses anteriores
 
-Em **BR** > **Simples Nacional** > **Meses**, clique em **Preencher Meses Anteriores**. Escolha a empresa, digite `50000` de receita e `15000` de folha em cada mês e salve.
+1. Na barra de módulos, à esquerda, clique no ícone **BR** e abra **Simples Nacional** > **Meses**.
+1. Clique em **Preencher Meses Anteriores** e escolha a empresa.
+1. Na primeira linha, digite `50000` de receita e `15000` de folha. Clique em **Repetir a Primeira Linha nos Meses Vazios** e salve.
 
 Com essa receita, o app chega à alíquota efetiva e ao ISS do mês. Veja [Simples Nacional](simples-nacional.md).
 
 ## 6. Fature com ISS retido
 
 1. Crie uma **Fatura de Venda** da `Horizonte Tecnologia` para a `Petrobras`, com 1 `Suporte` de R$ 1.000,00.
-1. No modelo de impostos, escolha `ISS Retido pelo Cliente`.
+1. Em **Modelo de Encargos e Impostos Sobre Vendas**, escolha `ISS Retido pelo Cliente`.
 1. Na seção **ISS**, marque **ISS Retido pelo Cliente** e salve.
 
 ![Fatura com ISS retido: a linha de imposto acompanha a alíquota calculada](assets/screenshots/invoice-iss-withheld.png){ .br-shot width="700" }
@@ -64,7 +68,7 @@ O modelo tinha 5%, e o app o corrigiu para os 3,43% calculados, com as tabelas e
 
 ## 7. Imprima
 
-Clique em **Submeter** e abra a impressão. O modelo brasileiro já é o padrão, a menos que o site use outro: nesse caso, escolha **Fatura de Venda (Brasil)**.
+Clique em **Submeter** e no ícone da impressora. O modelo brasileiro já é o padrão, a menos que o site use outro: nesse caso, escolha **Fatura de Venda (Brasil)**.
 
 ![Fatura impressa com ISS retido e valor por extenso](assets/screenshots/invoice-print.png){ .br-shot width="600" }
 

@@ -20,8 +20,12 @@ after_migrate = ["brazil_compliance.setup.provisioning.apply", "brazil_complianc
 after_app_install = "brazil_compliance.setup.menu.sync_menu"
 after_app_uninstall = "brazil_compliance.setup.menu.sync_menu_after_uninstall"
 
-# Search of the municipalities in every link field: the exact name comes first.
-standard_queries = {"BR Municipality": "brazil_compliance.tables.municipalities.search_municipalities"}
+# Search in every link field: the municipality with the exact name first, and codes with their separators.
+standard_queries = {
+	"BR Municipality": "brazil_compliance.tables.municipalities.search_municipalities",
+	"BR Tax Classification": "brazil_compliance.tables.catalog.search_titles",
+	"BR Operation Indicator": "brazil_compliance.tables.catalog.search_titles",
+}
 
 # Steps of the setup wizard for a first company in Brazil, and what they fill in after ERPNext creates it.
 setup_wizard_requires = "/assets/brazil_compliance/js/setup_wizard.js"
@@ -90,7 +94,12 @@ doc_events = {
 		"validate": "brazil_compliance.validators.address.validate_address",
 	},
 	"Contact": {"before_validate": "brazil_compliance.validators.phone.validate_contact_phones"},
-	"Item": {"validate": "brazil_compliance.tables.services.set_service_item"},
+	"Item": {
+		"validate": [
+			"brazil_compliance.tables.services.clear_service_fields",
+			"brazil_compliance.tables.services.set_service_item",
+		]
+	},
 	"Lead": {"before_validate": "brazil_compliance.validators.phone.validate_phones"},
 	"Sales Taxes and Charges Template": {
 		"before_insert": "brazil_compliance.setup.company.unset_default_template"
@@ -130,6 +139,8 @@ doc_events = {
 		"validate": [
 			"brazil_compliance.validators.customer.warn_missing_address",
 			"brazil_compliance.validators.tax_id.validate_tax_id",
+			"brazil_compliance.validators.party.warn_duplicate_tax_id",
+			"brazil_compliance.validators.party.warn_tax_id_of_other_type",
 			"brazil_compliance.validators.state_registration.validate_state_registration",
 			"brazil_compliance.validators.legal_name.warn_missing_legal_name",
 			"brazil_compliance.validators.cnae.validate_cnaes",
@@ -145,11 +156,14 @@ doc_events = {
 		],
 		"validate": [
 			"brazil_compliance.validators.tax_id.validate_tax_id",
+			"brazil_compliance.validators.party.warn_duplicate_tax_id",
+			"brazil_compliance.validators.party.warn_tax_id_of_other_type",
 			"brazil_compliance.validators.state_registration.validate_state_registration",
 			"brazil_compliance.validators.legal_name.warn_missing_legal_name",
 			"brazil_compliance.validators.cnae.validate_cnaes",
 			"brazil_compliance.lookups.cnpj.clear_outdated_lookup",
 		],
+		"on_update": "brazil_compliance.documents.addresses.sync_supplier_address",
 	},
 }
 

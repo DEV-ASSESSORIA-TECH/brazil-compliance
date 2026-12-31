@@ -22,11 +22,20 @@ A primeira empresa já nasce com CNPJ, dados fiscais e endereço, e outros apps 
 - **Aba Contas mais curta:** os campos da empresa ocupam as duas colunas, e as seções sem uso ficam recolhidas. A função que aprova exceções de orçamento fica na aba **Encerramento de contas**. [Ver a empresa](company.md)
 - **Listas dos cadastros sem repetição:** CNAE, serviços, NBS, classificação tributária e demais tabelas mostram a descrição e o código uma vez cada, sem curtidas e comentários. A busca continua aceitando código ou descrição, e os campos dos outros formulários continuam mostrando os dois. [Ver as tabelas](service-tables.md#listas)
 - **Formulários sem comentários e barra lateral:** as alíquotas de ISS, os meses do Simples Nacional e as configurações de consultas ficam como os demais cadastros. O menu com **Excluir** continua nos que podem ser excluídos. [Ver as alíquotas de ISS](iss-rates.md)
-- **Relatórios do Simples Nacional mais simples:** sem a linha de filtros e os números de linha. A coluna **Origem** diz quando a RBT12 ou a folha está incompleta, e a alíquota fica vazia enquanto nenhuma receita foi informada. [Ver o relatório](simples-nacional.md)
+- **Relatórios do Simples Nacional mais simples:** sem a linha de filtros e os números de linha. A coluna **Origem** diz quando a RBT12 ou a folha está incompleta, e a alíquota fica vazia enquanto falta a receita de algum mês. [Ver o relatório](simples-nacional.md)
+- **Busca por CPF, CNPJ e Razão Social:** acha clientes e fornecedores nos documentos, e as listas têm o filtro **CPF/CNPJ**. [Ver os cadastros](customers-suppliers.md#o-que-voce-precisa-saber)
+- **Menu BR na ordem do uso:** Simples Nacional e ISS vêm antes das tabelas. [Ver o menu](index.md)
+- **Meses anteriores mais rápidos:** um botão repete a primeira linha nos meses vazios. Os meses mostram a empresa no título. [Como preencher](simples-nacional.md)
+- **IBS e CBS em teste:** a fatura diz quando os valores são só informados. [Ver as regras](ibs-cbs.md)
 - **Cadastro na API pública:** `brazil_compliance.api` passa a ter as funções de CPF e CNPJ, de endereço e UF e as consultas de CEP, CNPJ e Inscrição Estadual. [Ver as funções](integrations.md)
 
 ### 🐛 Correções
 
+- **Serviço que vira mercadoria:** ao marcar **Manter estoque**, o item perde os códigos do serviço e não paga mais ISS. Os que já tinham mudado são corrigidos na atualização. [Ver os serviços](services.md)
+- **Avisos nos cadastros:** CPF ou CNPJ repetido ou diferente do tipo do cadastro, endereço sem UF ou com município desconhecido e empresa sem CRT. [Ver os cadastros](customers-suppliers.md)
+- **CPF não sofre retenção federal:** mesmo que o cadastro esteja como empresa. [Quem retém](federal-withholdings.md#quem-retem)
+- **Endereço principal do fornecedor:** trocado pelo menu do endereço, passa a valer nas compras. [Ver os endereços](address.md)
+- **Aviso do limite do Simples Nacional:** diz também quando o ISS e o ICMS saem. [Ver os avisos](simples-nacional.md#avisos-de-limite)
 - **ISS retido marcado depois de salvar:** a fatura troca o modelo de impostos que o app incluiu, e o total acompanha a retenção. [Como faturar](iss.md#na-fatura-de-venda)
 - **ISS só sobre os serviços:** em faturas com mercadorias, de venda ou de compra, o imposto não incide mais sobre elas. [Ver as regras](iss-calculation.md#conferencia-dos-impostos)
 - **Compra com desconto sobre o total:** o valor não muda mais a cada gravação. [Ver as retenções](federal-withholdings.md)

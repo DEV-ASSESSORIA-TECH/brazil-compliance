@@ -1,6 +1,10 @@
 """Converge a reference DocType to the records of a packaged snapshot."""
 
+import re
+
 import frappe
+
+SEPARATED_CODE = re.compile(r"[\d.\s/-]+")
 
 
 def sync_records(doctype: str, expected: dict[str, dict]) -> dict[str, int]:
@@ -27,3 +31,20 @@ def sync_records(doctype: str, expected: dict[str, dict]) -> dict[str, int]:
 		frappe.db.delete(doctype, {"name": name})
 		result["deleted"] += 1
 	return result
+
+
+@frappe.whitelist()
+@frappe.validate_and_sanitize_search_inputs
+def search_titles(
+	doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict | list | None = None
+):
+	"""Link query of a table whose title has the code and the description: every word typed, in any order. A code
+	can have separators."""
+	words = [re.sub(r"\D", "", txt)] if SEPARATED_CODE.fullmatch(txt) else txt.split()
+	table = frappe.qb.DocType(doctype)
+	query = frappe.qb.get_query(
+		doctype, fields=["name", "title"], filters=filters or None, ignore_permissions=False
+	)
+	for word in words:
+		query = query.where(table.title.like(f"%{word}%"))
+	return query.orderby(table.name).limit(page_len).offset(start).run()
