@@ -12,8 +12,8 @@ CNPJ_WEIGHTS = (6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)
 SEPARATORS = re.compile(r"[\s./-]")
 CPF_PATTERN = re.compile(r"\d{11}")
 CNPJ_PATTERN = re.compile(r"[0-9A-Z]{12}\d{2}")
-# With at least one digit, unlike a name.
-SEARCH_PATTERN = re.compile(r"(?=[A-Z]*[0-9])[0-9A-Z]{5,14}")
+# Only letters may be the root of a CNPJ, which has eight; with less, they are a name.
+SEARCH_PATTERN = re.compile(r"(?=[A-Z]*[0-9])[0-9A-Z]{5,14}|[A-Z]{8,12}")
 
 
 def normalize(value: str) -> str:

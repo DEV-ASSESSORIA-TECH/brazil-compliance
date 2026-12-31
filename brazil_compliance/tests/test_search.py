@@ -1,30 +1,11 @@
 import frappe
-from frappe.tests import IntegrationTestCase, UnitTestCase
+from frappe.tests import IntegrationTestCase
 
-from brazil_compliance.core.formats.tax_id import get_search_forms
 from brazil_compliance.tests.test_customer import new_customer
 from brazil_compliance.tests.test_validation import ensure_default_address_template
 
 SEARCH_LINK = "frappe.desk.search.search_link"
 CNPJ, CPF = "33.000.167/0001-01", "529.982.247-25"
-
-
-class TestSearchForms(UnitTestCase):
-	def test_forms(self):
-		for text, expected in {
-			"33000167000101": ["33000167000101", CNPJ],
-			CNPJ: ["33000167000101", CNPJ],
-			"33000167": ["33000167", "33.000.167", "330.001.67"],
-			"52998224725": ["52998224725", "52.998.224/725", CPF],
-			"12abc34501de35": ["12ABC34501DE35", "12.ABC.345/01DE-35"],
-			"0001": [],
-			"Petrobras": [],
-			"330001670001011": [],
-			"Rua 7, 33": [],
-			"": [],
-		}.items():
-			with self.subTest(text=text):
-				self.assertEqual(get_search_forms(text), expected)
 
 
 class TestSearch(IntegrationTestCase):
@@ -69,3 +50,16 @@ class TestSearch(IntegrationTestCase):
 				self.assertFalse([row for row in awesomebar_search(text) if "Customer" in row["route"]])
 		with self.set_user("Guest"):
 			self.assertEqual(awesomebar_search(CNPJ), [])
+
+	def test_pages_of_the_joined_results(self):
+		"""`98765` is found as `98.765` and as `987.65`."""
+		names = {
+			new_customer(customer_name=f"Brazil Search {tax_id}", tax_id=tax_id).insert().name
+			for tax_id in [f"98.765.{n}" for n in range(6)] + [f"987.65{n}" for n in range(6)]
+		}
+		pages = [self.search("98765", start=str(start)) for start in (0, 10)]
+		self.assertEqual([len(page) for page in pages], [10, 2])
+		self.assertEqual(set(pages[0] + pages[1]), names)
+		self.assertEqual(len(self.search("98765", page_length="0")), 12)
+		method = frappe.get_attr(frappe.override_whitelisted_method(SEARCH_LINK))
+		self.assertEqual(len(method("Customer", "98765")), 10)

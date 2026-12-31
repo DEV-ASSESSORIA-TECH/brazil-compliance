@@ -10,6 +10,8 @@ PARTIES = ("Customer", "Supplier")
 # The root of a CNPJ. With less, any number typed in the search bar would list customers.
 MIN_LENGTH_IN_SEARCH_BAR = 8
 MAX_RESULTS = 5
+# Default of the Frappe method.
+PAGE_LENGTH = 10
 # "Search for ..." of the framework has 100.
 RESULT_INDEX = 110
 
@@ -18,14 +20,22 @@ RESULT_INDEX = 110
 def search_link(doctype: str, txt: str, **kwargs) -> list[dict]:
 	"""Replaces the Frappe method, which compares the text typed with the tax ID stored, with separators. It still
 	makes every search, once for each form of the tax ID."""
+	# `frappe.call` drops the arguments of the request that the method does not have.
 	forms = get_search_forms(txt) if doctype in PARTIES else []
+	if not forms:
+		return frappe.call(native_search.search_link, doctype=doctype, txt=txt, **kwargs)
+
+	start = frappe.cint(kwargs.get("start"))
+	# Zero is no limit, as in the Frappe method.
+	length = frappe.cint(kwargs.get("page_length", PAGE_LENGTH))
+	end = start + length if length > 0 else None
+	# The page is of the joined results, so each search starts from the first one and keeps its order.
+	kwargs.update(start=0, page_length=end or 0, keep_order=True)
 	results = {}
 	for text in dict.fromkeys([txt, *forms]):
-		# `frappe.call` drops the arguments of the request that the method does not have.
 		for row in frappe.call(native_search.search_link, doctype=doctype, txt=text, **kwargs):
 			results.setdefault(row["value"], row)
-	rows = list(results.values())
-	return rows[: frappe.cint(kwargs.get("page_length")) or None] if forms else rows
+	return list(results.values())[start:end]
 
 
 def search_tax_id(txt: str) -> list[dict]:

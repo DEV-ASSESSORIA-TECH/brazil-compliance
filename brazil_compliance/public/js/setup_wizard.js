@@ -129,6 +129,9 @@ frappe.provide("brazil_compliance.setup_wizard");
 		const indicator = `${COMPANY}br_taxpayer_indicator`;
 		if (get_current(indicator) && get_current(indicator) !== wizard.found[indicator]) {
 			delete values.br_taxpayer_indicator;
+		} else {
+			// Without a registration this time, the previous suggestion goes with it.
+			values.br_taxpayer_indicator ??= "";
 		}
 		const lookup_data = { br_lookup_source: result.source, br_lookup_date: result.date };
 		wizard.found_tax_id = brazil_compliance.normalize_tax_id(cnpj);

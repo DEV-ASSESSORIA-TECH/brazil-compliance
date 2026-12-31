@@ -29,24 +29,15 @@ brazil_compliance.mask_cpf = function (value) {
 	return join_parts(characters, [3, 3, 3, 2], ["", ".", ".", "-"]);
 };
 
-// Change the filters that a list sends, for its rows and its count, and not what the user sees in them.
-// `convert` receives a filter and returns another, or nothing to keep it.
-brazil_compliance.convert_filters = function (listview, convert) {
-	const get_filters = listview.get_filters_for_args.bind(listview);
-	listview.get_filters_for_args = () => get_filters().map((filter) => convert(filter) || filter);
-};
-
-// A CPF or CNPJ filtered without its separators. One with any of them is kept, and so are up to four
-// characters, which may be the middle of a stored value.
-brazil_compliance.get_tax_id_filter = function ([doctype, field, operator, value]) {
+// The filters, any of which may match, of a CPF or CNPJ filtered without its separators: with them, or as typed,
+// which is how an invalid number is stored. Nothing for a value with any separator, or too short to have one: see
+// `get_search_forms`.
+brazil_compliance.get_tax_id_filters = function ([doctype, field, operator, value]) {
 	if (field !== "tax_id" || !["=", "like"].includes(operator)) return null;
 	const typed = cstr(value).replace(/^%|%$/g, "").trim().toUpperCase();
-	if (!/^(?=.*\d)[0-9A-Z]{5,14}$/.test(typed)) return null;
-	const is_cpf = /^\d{11}$/.test(typed);
-	const masked = is_cpf ? brazil_compliance.mask_cpf(typed) : brazil_compliance.mask_cnpj(typed);
-	// An invalid number is stored as it was typed.
-	if (is_cpf || typed.length === 14) return [doctype, field, "in", [typed, masked]];
-	return operator === "like" ? [doctype, field, operator, `${masked}%`] : null;
+	if (!/^((?=[A-Z]*\d)[0-9A-Z]{5,14}|[A-Z]{8,12})$/.test(typed)) return null;
+	const forms = new Set([typed, brazil_compliance.mask_cnpj(typed), brazil_compliance.mask_cpf(typed)]);
+	return [...forms].map((form) => [doctype, field, operator, operator === "like" ? `%${form}%` : form]);
 };
 
 // `get_mask` returns the function that formats the value, or nothing to leave it as typed.
