@@ -22,6 +22,10 @@ O app define o município, a alíquota e o valor do ISS da fatura e confere os i
 
 A seção **ISS** aparece quando a empresa é do Brasil e um item tem código de tributação nacional. Fica aberta no rascunho e recolhida depois do envio.
 
+Depois do envio, em **Ver** > **Livro Razão**, o cliente deve o valor sem o ISS, e o imposto retido reduz a receita:
+
+![Livro Razão da fatura com ISS retido: R$ 965,70 do cliente, R$ 34,30 de ISS e R$ 1.000,00 de receita](assets/screenshots/invoice-general-ledger.png){ .br-shot width="700" }
+
 ## O que você pode mudar
 
 | Campo                   | O que o app faz                                                                                         | Quando mudar                                                                                                                    |

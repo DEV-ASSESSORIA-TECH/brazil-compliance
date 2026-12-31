@@ -74,3 +74,10 @@ class TestCompanyValidation(IntegrationTestCase):
 		company = new_company(abbr="BTC", default_currency="BRL", br_crt=CRT_NORMAL)
 		with self.assertRaisesRegex(frappe.ValidationError, "Lucro Presumido or Lucro Real"):
 			company.run_method("validate")
+
+	def test_missing_crt_warns(self):
+		for values, warns in (({}, True), ({"br_crt": CRT_MEI}, False), ({"country": "Portugal"}, False)):
+			with self.subTest(values=values):
+				frappe.clear_messages()
+				validate_company(new_company(**values))
+				self.assertEqual("Fill in the CRT" in str(frappe.get_message_log()), warns)

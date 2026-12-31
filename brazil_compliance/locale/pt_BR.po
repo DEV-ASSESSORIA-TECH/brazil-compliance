@@ -1266,8 +1266,8 @@ msgstr "um serviço está sem o anexo do Simples Nacional no item"
 msgid "from January of next year"
 msgstr "a partir de janeiro do próximo ano"
 
-msgid "from the next month"
-msgstr "a partir do próximo mês"
+msgid "from the month after the revenue passed it by more than 20%"
+msgstr "a partir do mês seguinte àquele em que a receita passou dele em mais de 20%"
 
 msgid "from the start of activity"
 msgstr "desde o início de atividade"
@@ -1593,8 +1593,8 @@ msgid "there are no rates for {0}"
 msgstr "não há alíquotas para {0}"
 
 #: brazil_compliance/validators/ibs_cbs.py
-msgid "Choose the tax classification and the operation indicator, in the Item or in this invoice: the NFS-e requires both."
-msgstr "Escolha a classificação tributária e o indicador da operação, no Item ou nesta fatura: a NFS-e exige os dois."
+msgid "Choose the tax classification and the operation indicator, in the Item or in this invoice: the NFS-e requires both. Until then, the IBS and the CBS are not calculated."
+msgstr "Escolha a classificação tributária e o indicador da operação, no Item ou nesta fatura: a NFS-e exige os dois. Até lá, o IBS e a CBS não são calculados."
 
 #: brazil_compliance/validators/ibs_cbs.py
 msgid "the classification {0} is not accepted in the NFS-e"
@@ -2290,3 +2290,69 @@ msgstr "{0} vencem nesta semana"
 #. Text of ERPNext in the Overview and Items tabs of Customer and Supplier
 msgid "{0} items"
 msgstr "{0} itens"
+
+msgid "The tax codes of the service were removed, because the item now maintains stock"
+msgstr "Os códigos tributários do serviço foram retirados, porque o item agora mantém estoque"
+
+msgid "Fill in the state of the address: without it, the municipality is not identified"
+msgstr "Preencha a UF do endereço: sem ela, o município não é identificado"
+
+msgid "Municipality {0} was not found in {1}. Check its name: it decides the ISS"
+msgstr "O município {0} não foi encontrado em {1}. Confira o nome: ele define o ISS"
+
+msgid "Municipality Not Identified"
+msgstr "Município não identificado"
+
+msgid "{0} is already in {1}"
+msgstr "{0} já está em {1}"
+
+msgid "Repeated CPF or CNPJ"
+msgstr "CPF ou CNPJ repetido"
+
+msgid "This record has a CNPJ, but its type is Individual. Change the type to Company"
+msgstr "Este cadastro tem CNPJ, mas o tipo é Pessoa Física. Troque o tipo para Empresa"
+
+msgid "This record has a CPF, but its type is not Individual. Change the type to Individual"
+msgstr "Este cadastro tem CPF, mas o tipo não é Pessoa Física. Troque o tipo para Pessoa Física"
+
+msgid "Check the Type"
+msgstr "Confira o tipo"
+
+msgid "Fill in the CRT: without it, the taxes of the invoices are not calculated or checked"
+msgstr "Preencha o CRT: sem ele, os impostos das faturas não são calculados nem conferidos"
+
+msgid "Missing CRT"
+msgstr "CRT não preenchido"
+
+msgid "The ISS and ICMS already leave it from the start of activity."
+msgstr "O ISS e o ICMS já saem dele desde o início de atividade."
+
+msgid "The ISS and ICMS already leave it from the month after the revenue passed the sublimit by more than 20%."
+msgstr "O ISS e o ICMS já saem dele a partir do mês seguinte àquele em que a receita passou do sublimite em mais de 20%."
+
+msgid "Sum of the establishments with the same CNPJ root: {0}."
+msgstr "Soma dos estabelecimentos com a mesma raiz do CNPJ: {0}."
+
+msgid "Until 2026, the ISS withheld in an invoice uses other months, so its rate can be different."
+msgstr "Até 2026, o ISS retido na fatura usa outros meses, então a alíquota dele pode ser diferente."
+
+msgid "The values of {0} cannot be negative"
+msgstr "Os valores de {0} não podem ser negativos"
+
+msgid "The default accounts already filled in did not change. Check them, mainly the Default Inventory Account."
+msgstr "As contas padrão já preenchidas não mudaram. Confira-as, principalmente a Conta de Estoque Padrão."
+
+msgid "Address Saved"
+msgstr "Endereço salvo"
+
+msgid "The address was saved, but it is not the primary one yet. Correct {0} and choose this address as the primary one."
+msgstr "O endereço foi salvo, mas ainda não é o principal. Corrija {0} e escolha este endereço como o principal."
+
+msgid "Test period: the IBS and the CBS are only informed, and are not in the total of the invoice."
+msgstr "Período de teste: o IBS e a CBS são só informados e não entram no total da fatura."
+
+msgid "With branches, enter the sum of all the establishments with the same CNPJ root."
+msgstr "Com filiais, digite a soma de todos os estabelecimentos com a mesma raiz do CNPJ."
+
+msgid "Repeat the First Row in the Empty Months"
+msgstr "Repetir a Primeira Linha nos Meses Vazios"

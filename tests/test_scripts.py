@@ -51,7 +51,7 @@ class TestCheckUpgrade(TestCase):
 		# The functions that need a site run in the Upgrade job.
 		modules = dict.fromkeys(("frappe", "frappe.utils", "freezegun"), MagicMock())
 		with patch.dict(sys.modules, modules):
-			from scripts.check_upgrade import get_differences
+			from scripts.check_upgrade import expect_month_titles, get_differences
 		before = {"Item": {"A": {"rate": "1", "note": "x"}, "B": {"rate": "2"}}}
 		self.assertEqual(
 			get_differences(before, {**before, "Item": {**before["Item"], "C": {}}, "Account": {}}), []
@@ -65,6 +65,18 @@ class TestCheckUpgrade(TestCase):
 				"Item B: missing",
 			],
 		)
+
+		def months(title):
+			return {
+				"Company": {"Simples": {"abbr": "US"}},
+				"BR Simples Nacional Month": {"M": {"company": "Simples", "title": title}},
+			}
+
+		for title in ("02/2027", "02/2027 - US"):
+			before = months(title)
+			expect_month_titles(before)
+			self.assertEqual(before, months("02/2027 - US"))
+		self.assertEqual(len(get_differences(before, months("03/2027 - US"))), 1)
 
 
 class TestCheckPackage(TestCase):

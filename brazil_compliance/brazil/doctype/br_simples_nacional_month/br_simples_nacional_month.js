@@ -70,6 +70,7 @@ frappe.ui.form.on("BR Simples Nacional Month", {
 		// `hide_toolbar` also hides the menu, which has the actions to delete and duplicate.
 		frm.page.show_menu();
 		const { company, month, year, name } = frm.doc;
+		brazil_compliance.simples.last_company = company;
 		for (const report of ["BR Simples Nacional Revenue", "BR PGDAS-D Revenue"]) {
 			frm.add_custom_button(__(report), () =>
 				frappe.set_route("query-report", report, { company, month, year })

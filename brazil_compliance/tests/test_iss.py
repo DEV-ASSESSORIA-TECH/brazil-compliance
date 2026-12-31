@@ -212,15 +212,19 @@ class TestISSRates(IntegrationTestCase):
 			{
 				"doctype": "File",
 				"file_name": "SP.csv",
-				"content": csv((CAMPINAS, "01.01.01.000", "2", "2026-01-01", "")),
+				"content": csv(
+					*((code, "01.01.01.000", "2", "2026-01-01", "") for code in (CAMPINAS, SANTOS))
+				),
 				"is_private": 1,
 			}
 		).insert()
+		# In the state, but not in the file.
+		address("Osasco", "3534401", "Customer", customer)
 		found = br_iss_rate_import.read_file(file.file_url)
 		self.assertEqual(found["state"], "SP")
 		self.assertIn({"name": SANTOS, "title": "Santos/SP"}, found["municipalities"])
 		self.assertIn(CAMPINAS, [city.name for city in found["municipalities"]])
-		self.assertNotIn(RIO, [city.name for city in found["municipalities"]])
+		self.assertFalse({RIO, "3534401"} & {city.name for city in found["municipalities"]})
 
 	def test_permissions(self):
 		user = frappe.get_doc(

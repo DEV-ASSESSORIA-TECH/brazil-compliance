@@ -34,6 +34,23 @@ def validate_tax_regime(doc) -> None:
 		)
 
 
+def warn_missing_crt(doc) -> None:
+	"""Without it the invoices are not checked, and nothing is withheld. ERPNext creates the first company before
+	the setup wizard fills it in."""
+	if (
+		doc.get("br_crt")
+		or doc.flags.ignore_missing_crt
+		or (frappe.flags.in_setup_wizard and doc.is_new() and doc.get("company_name"))
+	):
+		return
+	frappe.msgprint(
+		_("Fill in the CRT: without it, the taxes of the invoices are not calculated or checked"),
+		title=_("Missing CRT"),
+		indicator="orange",
+		alert=True,
+	)
+
+
 def validate_tax_accounts(doc) -> None:
 	for field in TAX_ACCOUNTS:
 		account = doc.get(field)
@@ -51,5 +68,6 @@ def validate_company(doc, method=None):
 	if doc.get("country") != "Brazil":
 		return
 	validate_tax_regime(doc)
+	warn_missing_crt(doc)
 	validate_ibge_municipality_code(doc)
 	validate_tax_accounts(doc)

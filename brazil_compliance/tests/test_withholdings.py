@@ -294,6 +294,9 @@ class TestWithholdings(IntegrationTestCase):
 			# The IRRF of 7.50 is below the minimum.
 			("Sales Invoice", {}, [(PROFESSIONAL, 500)], (0, 3.25, 15, 5, 0)),
 			("Sales Invoice", {"customer_type": "Individual"}, [service], (0, 0, 0, 0, 0)),
+			# A CPF is of a person, whatever the type.
+			("Sales Invoice", {"tax_id": "529.982.247-25"}, [service], (0,) * 5),
+			("Purchase Invoice", {"tax_id": "529.982.247-25"}, [service], (0,) * 5),
 			(
 				"Sales Invoice",
 				{"br_simples_nacional_option": "ME/EPP"},

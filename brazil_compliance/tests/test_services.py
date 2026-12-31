@@ -1,6 +1,9 @@
 import frappe
 from frappe.tests import IntegrationTestCase, UnitTestCase
 
+from brazil_compliance.patches.v0_17.clear_service_fields_of_goods import (
+	execute as clear_service_fields_of_goods,
+)
 from brazil_compliance.tables.services import (
 	format_nbs,
 	format_service,
@@ -129,3 +132,16 @@ class TestServices(IntegrationTestCase):
 		# Without accents, and not related to the item.
 		self.assertIn("113022100", self.search("contabil", item="01.01"))
 		self.assertEqual(self.search("%' OR 1=1"), [])
+
+	def test_service_that_becomes_goods_loses_its_codes(self):
+		item = self.item(br_national_service=SOFTWARE, br_simples_annex="Anexo III", br_nbs=SOFTWARE_NBS)
+		item.insert()
+		item.is_stock_item = 1
+		item.save()
+		fields = ("br_national_service", "br_service_code", "br_simples_annex", "br_nbs")
+		self.assertFalse(any(item.get(field) for field in fields))
+
+		# Converted before the app removed them.
+		item.db_set("br_national_service", SOFTWARE)
+		clear_service_fields_of_goods()
+		self.assertFalse(frappe.db.get_value("Item", item.name, "br_national_service"))

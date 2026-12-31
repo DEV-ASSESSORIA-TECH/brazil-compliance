@@ -50,10 +50,22 @@ def get_message(level: int, revenue: float, sublimit: float, limit: float, first
 	elif first_year:
 		when = _("from the start of activity")
 	else:
-		when = _("from the next month")
-	return _(
+		# Not "the next month": the alert is also shown in the months after the excess.
+		when = _("from the month after the revenue passed it by more than 20%")
+	message = _(
 		"The revenue of the year, {0}, passed the {1} of {2}. {3} {4}: confirm with the accountant."
 	).format(money(revenue), name, money(value), effect, when)
+	if level == 4:
+		# The limit is more than 20% above the sublimit, so the ISS and ICMS leave before the company.
+		before = (
+			_("The ISS and ICMS already leave it from the start of activity.")
+			if first_year
+			else _(
+				"The ISS and ICMS already leave it from the month after the revenue passed the sublimit by more than 20%."
+			)
+		)
+		message = f"{message} {before}"
+	return message
 
 
 def get_alerts(history: SimplesHistory, month: datetime.date) -> list[dict]:

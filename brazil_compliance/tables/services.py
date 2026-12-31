@@ -5,12 +5,23 @@ import re
 from pathlib import Path
 
 import frappe
+from frappe import _
 from frappe.query_builder import Case
 
 from brazil_compliance.tables.catalog import sync_records
 
 SERVICE_DOCTYPE = "BR National Service"
 NBS_DOCTYPE = "BR NBS"
+# Fields of the Item that only a service has. The IBS and CBS classification has no effect without them.
+ITEM_FIELDS = (
+	"br_national_service",
+	"br_simples_annex",
+	"br_service_code",
+	"br_nbs",
+	"br_municipal_tax_code",
+	"br_withholding_type",
+	"br_has_inss_withholding",
+)
 DATA = Path(__file__).parents[1] / "data"
 SERVICE_PATTERN = re.compile(r"[0-9]{6}")
 NBS_PATTERN = re.compile(r"[0-9]{9}")
@@ -112,6 +123,23 @@ def set_service_item(doc, method=None):
 	before = doc.get_doc_before_save()
 	if before and before.get("br_national_service"):
 		doc.br_service_code = None
+
+
+def clear_service_fields(doc, method=None):
+	"""`validate` hook for Item, before `set_service_item`: goods have no codes of a service, whose section is
+	hidden. The invoices copy them, and would charge the taxes of a service."""
+	if not doc.is_stock_item:
+		return
+	fields = [field for field in ITEM_FIELDS if doc.get(field)]
+	if not fields:
+		return
+	for field in fields:
+		doc.set(field, None)
+	frappe.msgprint(
+		_("The tax codes of the service were removed, because the item now maintains stock"),
+		alert=True,
+		indicator="orange",
+	)
 
 
 @frappe.whitelist()

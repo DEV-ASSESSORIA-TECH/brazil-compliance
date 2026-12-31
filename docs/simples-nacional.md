@@ -27,7 +27,8 @@ Produtos, com **Manter estoque** marcado, são sempre do Anexo I. A venda de pro
 A alíquota de um mês depende da receita de até 13 meses antes. A tela pede os últimos 14, para calcular também o mês anterior.
 
 1. Em **Meses**, clique em **Preencher Meses Anteriores** e escolha a empresa.
-1. Digite a receita de cada mês e, se houver serviços sujeitos ao Fator R, a folha. Digite 0 quando não houve.
+1. Digite a receita de cada mês e, se houver serviços sujeitos ao Fator R, a folha. Digite 0 quando não houve. Se os meses são iguais, preencha a primeira linha e clique em **Repetir a Primeira Linha nos Meses Vazios**.
+1. Com filiais, digite a soma de todos os estabelecimentos.
 1. Exclua da lista os meses que não quer informar agora e salve.
 
 ![Diálogo para preencher a receita e a folha dos meses anteriores](assets/screenshots/simples-previous-months.png){ .br-shot width="700" }
@@ -44,7 +45,9 @@ Em **Meses**, clique em **Adicionar** e informe a **Folha Paga**: salários, pr�
 - Marque **Digitar a Receita** quando as faturas não têm toda a receita do mês. O valor digitado substitui o das faturas.
 - Informe cada mês uma vez: ele vale para a matriz e as filiais.
 
-O relatório **Receita e Alíquotas** traz 12 meses de uma vez e diz que receita e que folha faltam. A coluna **Origem** mostra de onde vem a receita de cada mês e se a RBT12 ou a folha está incompleta. Sem nenhuma receita informada, a RBT12 e a alíquota ficam vazias. Para a declaração, use o [relatório para o PGDAS-D](pgdas-d.md).
+O relatório **Receita e Alíquotas** traz 12 meses de uma vez e diz que receita e que folha faltam. A coluna **Origem** mostra de onde vem a receita de cada mês e se a RBT12 ou a folha está incompleta. Enquanto falta a receita de algum mês, a RBT12 e a alíquota ficam vazias. Com filiais, os valores são a soma dos estabelecimentos. Para a declaração, use o [relatório para o PGDAS-D](pgdas-d.md).
+
+![Relatório com a receita, a folha, a RBT12 e as alíquotas de 12 meses; as alíquotas só aparecem nos meses completos](assets/screenshots/simples-revenue-report.png){ .br-shot width="700" }
 
 ### Lançar o DAS { #lancar-o-das }
 
@@ -63,7 +66,7 @@ Com o CRT 1, quando você marca **ISS Retido pelo Cliente**, o app preenche a al
 
 - Uma alíquota digitada é mantida. Apague-a para o app calcular de novo.
 - Quando falta algum dado, a alíquota fica vazia e o aviso diz o que preencher.
-- Serviços de anexos diferentes não têm uma alíquota única: separe as faturas.
+- Serviços de anexos diferentes podem ficar na mesma fatura: cada NFS-e tem a sua alíquota. [Veja como](invoice-services.md).
 - Ao desmarcar a retenção, a linha de imposto volta a zero se ainda tiver a alíquota calculada. Uma taxa alterada à mão continua: retire o modelo de impostos.
 
 ## IBS e CBS na fatura
@@ -75,6 +78,8 @@ A partir de 01/03/2027, a fatura de serviço mostra o IBS e a CBS pagos dentro d
 O app avisa quando a receita do ano passa de 80% do sublimite, do sublimite, do limite e de mais de 20% de cada um deles. O aviso aparece no mês e chega uma vez por nível, no sino do ERPNext.
 
 ![Notificação de receita perto do sublimite](assets/screenshots/simples-limit-notification.png){ .br-shot width="355" }
+
+Acima do limite, o aviso diz quando a empresa sai do Simples Nacional e quando o ISS e o ICMS saem, o que acontece antes.
 
 Nenhuma venda é bloqueada, e o CRT não muda sozinho: com a receita acima do sublimite, confirme com o contador quando passar a empresa para o CRT 2. Veja [os valores e os efeitos](simples-nacional-rules.md#sublimite-e-limite).
 

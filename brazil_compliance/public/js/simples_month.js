@@ -23,6 +23,15 @@ brazil_compliance.simples.get_last_month = function () {
 	return month === 1 ? { month: MONTHS[11], year: year - 1 } : { month: MONTHS[month - 2], year };
 };
 
+// The company in use: the one filtered in the list, or the last one opened in a report or month.
+brazil_compliance.simples.get_company = () => {
+	const is_list = frappe.get_route()[0] === "List" && cur_list?.doctype === "BR Simples Nacional Month";
+	const filter = is_list && cur_list.filter_area?.get().find((row) => row[1] === "company" && row[2] === "=");
+	return (
+		filter?.[3] || brazil_compliance.simples.last_company || frappe.defaults.get_user_default("Company")
+	);
+};
+
 brazil_compliance.simples.get_first_day = (month, year) =>
 	`${year}-${String(MONTHS.indexOf(month) + 1).padStart(2, "0")}-01`;
 
@@ -48,7 +57,11 @@ brazil_compliance.simples.get_report_filters = () => {
 			label: __("Company"),
 			fieldtype: "Link",
 			options: "Company",
-			default: frappe.defaults.get_user_default("Company"),
+			default: brazil_compliance.simples.get_company(),
+			on_change: (report) => {
+				brazil_compliance.simples.last_company = report.get_filter_value("company");
+				report.refresh();
+			},
 			get_query: () => ({ filters: { country: "Brazil" } }),
 			reqd: 1,
 		},
@@ -78,7 +91,7 @@ frappe.ui.form.BRSimplesNacionalMonthQuickEntryForm = class extends frappe.ui.fo
 		this.original_name = this.doc.name;
 		const { month, year } = brazil_compliance.simples.get_last_month();
 		if (!this.doc.year) Object.assign(this.doc, { month, year });
-		if (!this.doc.company) this.doc.company = frappe.defaults.get_user_default("Company");
+		if (!this.doc.company) this.doc.company = brazil_compliance.simples.get_company();
 		this.docfields = brazil_compliance.get_quick_entry_fields(this, [
 			{ fieldname: "company" },
 			{ fieldtype: "Section Break", hide_border: 1 },
@@ -141,6 +154,18 @@ function keep_value_on_tab(event, grid) {
 	});
 }
 
+// Only what is empty: a revenue of the invoices or already typed stays.
+function repeat_first_row(grid) {
+	const [first, ...others] = grid.get_data();
+	const is_empty = (value) => value === null || value === undefined || value === "";
+	for (const row of others) {
+		for (const field of ["domestic_revenue", "export_revenue", "payroll"]) {
+			if (is_empty(row[field]) && !is_empty(first[field])) row[field] = first[field];
+		}
+	}
+	grid.refresh();
+}
+
 // Payroll and revenue missing in the months that the rates use. `period` has the `month` whose previous
 // months are filled in, by default the current one, and their `count`.
 brazil_compliance.simples.fill_previous_months = function (company, on_save, period = {}) {
@@ -171,14 +196,15 @@ brazil_compliance.simples.fill_previous_months = function (company, on_save, per
 		dialog.get_field("intro").$wrapper.html(
 			`<p class="text-muted">${
 				message.length
-					? __(
+					? `${__(
 							"The revenue of the invoices is already filled in. Enter the revenue of the months before ERPNext and the payroll, used only in factor R; 0 means that there was none. Delete the months you do not want to save."
-						)
+						  )} ${__("With branches, enter the sum of all the establishments with the same CNPJ root.")}`
 					: company
 						? __("Every month that the rates use is filled in.")
 						: ""
 			}</p>`
 		);
+		dialog.set_df_property("repeat", "hidden", message.length < 2);
 		dialog.get_primary_btn().prop("disabled", !message.length);
 	};
 	const dialog = new frappe.ui.Dialog({
@@ -190,12 +216,19 @@ brazil_compliance.simples.fill_previous_months = function (company, on_save, per
 				label: __("Company"),
 				fieldtype: "Link",
 				options: "Company",
-				default: company || frappe.defaults.get_user_default("Company"),
+				default: company || brazil_compliance.simples.get_company(),
 				get_query: () => ({ filters: { country: "Brazil" } }),
 				reqd: 1,
 				onchange: () => dialog.get_value("company") !== dialog.br_company && refresh(),
 			},
 			{ fieldname: "intro", fieldtype: "HTML" },
+			{
+				fieldname: "repeat",
+				fieldtype: "Button",
+				label: __("Repeat the First Row in the Empty Months"),
+				hidden: 1,
+				click: () => repeat_first_row(dialog.get_field("months").grid),
+			},
 			{
 				fieldname: "months",
 				fieldtype: "Table",

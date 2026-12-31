@@ -83,9 +83,9 @@ def get_state(rows: list[list[str]]) -> str:
 	return states.pop()
 
 
-def suggest_municipalities(state: str) -> list[dict]:
+def suggest_municipalities(state: str, in_file: set[str]) -> list[dict]:
 	"""Code and title of the municipalities, in `state`, of the companies and of the addresses of
-	companies and customers."""
+	companies and customers, when the file has them."""
 	codes = set(frappe.get_all("Company", {"country": "Brazil"}, pluck="br_ibge_municipality_code"))
 	address, link = frappe.qb.DocType("Address"), frappe.qb.DocType("Dynamic Link")
 	codes.update(
@@ -104,7 +104,7 @@ def suggest_municipalities(state: str) -> list[dict]:
 	)
 	return frappe.get_all(
 		"BR Municipality",
-		{"name": ["in", [code for code in codes if code]], "state": state},
+		{"name": ["in", [code for code in codes if code in in_file]], "state": state},
 		["name", "title"],
 		order_by="municipality_name",
 	)

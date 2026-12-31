@@ -110,6 +110,8 @@ def check_step(step: str, values: str | dict) -> None:
 	validate_tax_id(company)
 	if step == "company" and not chart_of_accounts.get_activities(company):
 		frappe.throw(_("Choose at least one activity of the company"), title=_("Missing Activity"))
+	# Told once, in its own step.
+	company.flags.ignore_missing_crt = step != "company"
 	validate_company(company)
 	if company.br_ibge_municipality_code or step == "address":
 		if step == "address" and company.br_state_registration and not address:

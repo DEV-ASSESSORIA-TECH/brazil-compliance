@@ -39,6 +39,8 @@ class TestMenu(IntegrationTestCase):
 		self.sync()
 		own = self.labels()
 		self.assertIn("BR Municipality", own)
+		# What is used every month comes before the tables.
+		self.assertLess(own.index("Simples Nacional"), own.index("Brazilian Tables"))
 		modified = frappe.db.get_value("Sidebar", "Brazil", "modified")
 		self.sync(SECTION)
 		self.assertEqual(self.labels(), ["Test Section", "Test Link", "Restricted Link", *own])
@@ -54,7 +56,7 @@ class TestMenu(IntegrationTestCase):
 		self.sync(SECTION, other, {"label": "Empty Section", "items": []})
 		self.assertEqual(
 			self.labels()[:5],
-			["Test Section", "Test Link", "Restricted Link", "Other Link", "Brazilian Tables"],
+			["Test Section", "Test Link", "Restricted Link", "Other Link", "Simples Nacional"],
 		)
 
 	def test_user_sees_only_what_they_can_open(self):

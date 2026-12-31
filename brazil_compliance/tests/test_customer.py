@@ -33,6 +33,10 @@ def warned():
 	return any(WARNING in message.get("message", "") for message in frappe.get_message_log())
 
 
+def messages(text):
+	return " ".join(row["message"] for row in frappe.get_message_log() if text in row.get("message", ""))
+
+
 class TestCustomer(IntegrationTestCase):
 	def setUp(self):
 		ensure_default_address_template()
@@ -128,3 +132,41 @@ class TestCustomer(IntegrationTestCase):
 				customer_name=f"Brazil Test Customer {number}", br_trade_name="Loja Teste"
 			).insert()
 			self.assertEqual(frappe.db.get_value("Customer", customer.name, "br_trade_name"), "Loja Teste")
+
+	def test_repeated_tax_id_warns(self):
+		first = new_customer(tax_id=VALID_CNPJ).insert()
+		frappe.clear_messages()
+		second = new_customer(tax_id="11222333000181").insert()
+		self.assertIn(first.name, messages("is already in"))
+		frappe.clear_messages()
+		second.save()
+		self.assertFalse(messages("is already in"))
+
+	def test_type_different_from_the_tax_id_warns(self):
+		for customer_type, tax_id, warns in (
+			("Company", "529.982.247-25", True),
+			("Individual", VALID_CNPJ, True),
+			("Individual", "529.982.247-25", False),
+			("Company", VALID_CNPJ, False),
+		):
+			with self.subTest(customer_type=customer_type, tax_id=tax_id):
+				frappe.clear_messages()
+				new_customer(customer_type=customer_type, tax_id=tax_id).run_method("validate")
+				self.assertEqual(bool(messages("Change the type")), warns)
+
+	def test_invalid_tax_id_without_address_warns(self):
+		for tax_id, shown in (("52998224724", "529.982.247-24"), ("11222333000180", "11222333000180")):
+			with self.subTest(tax_id=tax_id):
+				frappe.clear_messages()
+				new_customer(tax_id=tax_id).run_method("validate")
+				self.assertIn(shown, messages("is not a valid CPF or CNPJ"))
+		frappe.clear_messages()
+		new_customer(tax_id="DE123").run_method("validate")
+		self.assertFalse(messages("is not a valid"))
+
+	def test_repeated_tax_id_of_a_user_who_cannot_read_customers(self):
+		new_customer(tax_id=VALID_CNPJ).insert()
+		frappe.clear_messages()
+		with self.set_user("Guest"):
+			new_customer(tax_id=VALID_CNPJ).insert(ignore_permissions=True)
+		self.assertFalse(messages("is already in"))

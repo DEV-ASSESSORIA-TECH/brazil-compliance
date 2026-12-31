@@ -16,7 +16,7 @@ Sem o botão, porque as [consultas](lookups.md) estão desativadas, ou se o CEP 
 
 ## Endereço principal
 
-O primeiro endereço vira o principal do cadastro. Para trocar, marque **Endereço de cobrança preferido** em outro.
+O primeiro endereço vira o principal do cadastro. Para trocar, marque **Endereço de cobrança preferido** em outro ou use **Set as Primary** no menu dele. As vendas e as compras novas usam o principal.
 
 ![Lista de endereços de um cliente, com o principal no início](assets/screenshots/address-list.png){ .br-shot width="415" }
 

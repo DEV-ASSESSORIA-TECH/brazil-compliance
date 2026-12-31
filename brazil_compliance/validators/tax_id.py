@@ -3,7 +3,7 @@
 import frappe
 from frappe import _
 
-from brazil_compliance.core.formats.tax_id import format_tax_id, is_valid_cnpj, is_valid_cpf
+from brazil_compliance.core.formats.tax_id import format_tax_id, is_valid_cnpj, is_valid_cpf, normalize
 from brazil_compliance.validators.customer import get_customer_address
 
 
@@ -29,10 +29,20 @@ def validate_tax_id(doc, method=None):
 		return
 
 	if not (is_valid_cpf(doc.tax_id) or is_valid_cnpj(doc.tax_id)):
+		message = _("{0} is not a valid CPF or CNPJ").format(frappe.bold(get_typed_tax_id(doc.tax_id)))
 		if not country:
+			# A customer without an address can be of another country.
+			if len(normalize(doc.tax_id)) in (11, 14):
+				frappe.msgprint(message, title=_("Invalid Tax ID"), indicator="orange")
 			return
-		frappe.throw(
-			_("{0} is not a valid CPF or CNPJ").format(frappe.bold(doc.tax_id)), title=_("Invalid Tax ID")
-		)
+		frappe.throw(message, title=_("Invalid Tax ID"))
 
 	doc.tax_id = format_tax_id(doc.tax_id)
+
+
+def get_typed_tax_id(tax_id: str) -> str:
+	"""11 digits are a CPF, even when the form showed them with the separators of a CNPJ."""
+	digits = normalize(tax_id)
+	if len(digits) == 11 and digits.isdigit():
+		return f"{digits[:3]}.{digits[3:6]}.{digits[6:9]}-{digits[9:]}"
+	return frappe.utils.escape_html(tax_id)

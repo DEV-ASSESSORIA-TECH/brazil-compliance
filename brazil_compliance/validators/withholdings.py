@@ -12,6 +12,7 @@ from erpnext.controllers.accounts_controller import get_taxes_and_charges
 from frappe import _
 from frappe.utils import flt, getdate
 
+from brazil_compliance.core.formats.tax_id import is_valid_cpf
 from brazil_compliance.core.taxes import calculate_amount
 from brazil_compliance.core.taxes.simples import ANNEX_IV, ME_EPP, situation_from_crt
 from brazil_compliance.core.taxes.withholdings import (
@@ -613,7 +614,7 @@ def get_customer(doc) -> Party:
 	return Party(
 		simples_option=customer.get("br_simples_nacional_option"),
 		# Without an address, the customer is in the country of the company.
-		is_brazilian_company=customer.customer_type != "Individual" and country in (None, "", "Brazil"),
+		is_brazilian_company=is_company(customer) and country in (None, "", "Brazil"),
 		is_public_administration=bool(customer.get("br_public_administration")),
 	)
 
@@ -624,9 +625,14 @@ def get_supplier(doc) -> Party:
 	supplier = frappe.get_cached_doc("Supplier", doc.supplier)
 	return Party(
 		simples_option=supplier.get("br_simples_nacional_option"),
-		is_brazilian_company=supplier.supplier_type != "Individual"
-		and supplier.country in (None, "", "Brazil"),
+		is_brazilian_company=is_company(supplier) and supplier.country in (None, "", "Brazil"),
 	)
+
+
+def is_company(party) -> bool:
+	"""Who has a CPF is a person, even when the type was not changed."""
+	party_type = party.get(f"{party.doctype.lower()}_type")
+	return party_type != "Individual" and not is_valid_cpf(party.get("tax_id"))
 
 
 def get_payment_date(doc, day):

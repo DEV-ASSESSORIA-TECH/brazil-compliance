@@ -237,7 +237,7 @@ def get_rates(
 			None,
 			[
 				_(
-					"Choose the tax classification and the operation indicator, in the Item or in this invoice: the NFS-e requires both."
+					"Choose the tax classification and the operation indicator, in the Item or in this invoice: the NFS-e requires both. Until then, the IBS and the CBS are not calculated."
 				)
 			],
 		)

@@ -93,3 +93,37 @@ class TestCreationInTwoSteps(IntegrationTestCase):
 		self.assertEqual(add_address(customer).br_ibge_municipality_code, "3550308")
 		self.assertIsNone(find_ibge_municipality_code("SP", "Cidade Inexistente"))
 		self.assertIsNone(find_ibge_municipality_code(None, "São Paulo"))
+
+	def test_primary_address_chosen_in_the_supplier(self):
+		"""The menu of the address list only saves the field of the Supplier."""
+		supplier = self.new_party("Supplier").insert()
+		first, second = add_address(supplier, is_primary_address=1), add_address(supplier)
+		for address, other in ((second, first), (first, second)):
+			supplier.reload()
+			supplier.supplier_primary_address = address.name
+			supplier.save()
+			marks = [
+				frappe.db.get_value("Address", row.name, "is_primary_address") for row in (address, other)
+			]
+			self.assertEqual(marks, [1, 0])
+
+	def test_primary_address_of_the_supplier_needs_permission_on_the_address(self):
+		supplier = self.new_party("Supplier").insert()
+		add_address(supplier, is_primary_address=1)
+		second = add_address(supplier)
+		user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "Supplier Only",
+				"send_welcome_email": 0,
+				"roles": [{"role": "Purchase Master Manager"}],
+			}
+		).insert()
+		with self.set_user(user.name):
+			self.assertTrue(frappe.has_permission("Supplier", "write", supplier.name))
+			self.assertFalse(frappe.has_permission("Address", "write", second.name))
+			supplier.reload()
+			supplier.supplier_primary_address = second.name
+			self.assertRaises(frappe.PermissionError, supplier.save)
+		self.assertFalse(frappe.db.get_value("Address", second.name, "is_primary_address"))

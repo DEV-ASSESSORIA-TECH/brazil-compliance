@@ -105,7 +105,7 @@ class TestPhones(IntegrationTestCase):
 
 	def test_ninth_digit_alert(self):
 		self.address(phone="66 9624-0268").insert()
-		message = frappe.message_log[-1]
+		message = next(row for row in frappe.message_log if "99624" in row.message)
 		self.assertIn("+55 66 99624-0268", message.message)
 		self.assertTrue(message.alert)
 

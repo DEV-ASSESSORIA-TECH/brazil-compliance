@@ -38,7 +38,9 @@ class BRSimplesNacionalMonth(Document):
 	def validate(self):
 		self.set_period()
 		if self.period > to_month(None):
-			frappe.throw(_("{0} has not started yet").format(self.title), title=_("Invalid Month"))
+			frappe.throw(
+				_("{0} has not started yet").format(format_month(self.period)), title=_("Invalid Month")
+			)
 		if self.payroll:
 			self.no_payroll = 0
 		if not self.revenue_informed:
@@ -47,18 +49,21 @@ class BRSimplesNacionalMonth(Document):
 
 	def set_period(self):
 		self.period = get_period(self.month, self.year)
-		self.title = format_month(self.period)
+		abbr = frappe.get_cached_value("Company", self.company, "abbr")
+		self.title = f"{format_month(self.period)} - {abbr}"
 
 	def validate_unique(self):
 		"""The establishments of a CNPJ root are one taxpayer."""
 		establishments = get_establishments(self.company)
 		# One save at a time for the taxpayer.
 		frappe.db.get_value("Company", min(establishments), "name", for_update=True)
-		filters = {"company": ["in", establishments], "period": self.period, "name": ["!=", self.name]}
+		filters = {"company": ["in", establishments], "period": self.period}
+		if not self.is_new():
+			filters["name"] = ["!=", self.name]
 		if other := frappe.db.get_value(self.doctype, filters):
 			frappe.throw(
 				_("{0} already has {1}, also for the other establishments of the same CNPJ root").format(
-					get_link_to_form(self.doctype, other), self.title
+					get_link_to_form(self.doctype, other), format_month(self.period)
 				),
 				title=_("Duplicate Month"),
 			)
@@ -83,7 +88,7 @@ class BRSimplesNacionalMonth(Document):
 		window, _factor = get_window(month, history.start)
 		months = get_months(min([add_months(month, -12), *window]), month)
 		return {
-			"title": self.title,
+			"title": format_month(month),
 			"alerts": get_alerts(history, month),
 			"missing": get_missing_messages(calculation, with_payroll=uses_factor_r()),
 			"factor_r": calculation.factor_r,
@@ -172,6 +177,9 @@ def save_months(
 		if any(row.get(field) in (None, "") for field in ("domestic_revenue", "export_revenue"))
 	]:
 		frappe.throw(_("Enter the revenue of {0}. Enter 0 when there was none.").format(", ".join(empty)))
+	fields = ("domestic_revenue", "export_revenue", "payroll")
+	if negative := [row.get("month") for row in rows if any(flt(row.get(field)) < 0 for field in fields)]:
+		frappe.throw(_("The values of {0} cannot be negative").format(", ".join(negative)))
 	missing = {row["month"]: row for row in get_missing_months(company, month, count)}
 	establishments = get_establishments(company)
 	for row in rows:

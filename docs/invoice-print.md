@@ -22,6 +22,8 @@ O cabeçalho vem do cadastro da empresa. O modelo não usa o papel timbrado esco
 - Uma devolução sai como nota de crédito, com o número da fatura original.
 - As inscrições e a razão social são as do cadastro no momento da impressão; os endereços são os gravados na fatura.
 
+![Nota de crédito com o número da fatura devolvida](assets/screenshots/credit-note-print.png){ .br-shot width="600" }
+
 ## Trocar o modelo
 
 O app só troca o padrão do ERPNext, `Sales Invoice Classic`, uma vez por site. Se você já escolheu outro modelo, ele é mantido. Para mudar depois, use **Personalizar Formulário** da Fatura de Venda, em **Formato de Impressão Padrão**.

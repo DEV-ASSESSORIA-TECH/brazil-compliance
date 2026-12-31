@@ -92,5 +92,6 @@ def get_content(file_url: str) -> str | bytes:
 def read_file(file_url: str) -> dict:
 	"""State of an uploaded file and the municipalities suggested for it."""
 	frappe.has_permission("BR ISS Rate Import", "create", throw=True)
-	state = get_state(read_rows(get_content(file_url)))
-	return {"state": state, "municipalities": suggest_municipalities(state)}
+	rows = read_rows(get_content(file_url))
+	state = get_state(rows)
+	return {"state": state, "municipalities": suggest_municipalities(state, {row[0] for row in rows})}
