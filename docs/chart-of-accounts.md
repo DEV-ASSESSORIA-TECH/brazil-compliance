@@ -80,10 +80,10 @@ Os depósitos de produção em andamento e de produtos acabados recebem as conta
 - **Empresa criada antes deste plano:** continua com o plano que já usa, em geral o `Brasileira - Planilha de Contas`, do ERPNext. Marcar atividades não cria contas nela. Confira qual é no campo **Modelo de Plano de Contas** da empresa.
 - **Empresa com controladora ou baseada em outra:** copia o plano da outra e, se nenhuma atividade estiver marcada, também as atividades dela.
 - **Plano importado de um arquivo:** o **Importador de Plano de Contas** do ERPNext substitui o plano, e a empresa passa a ter outro, mesmo que o arquivo seja uma cópia deste: marcar atividades não cria contas, e os modelos de impostos do app precisam ser refeitos.
-- **Escolher outro plano:** o assistente de configuração lista também o do ERPNext, que classifica despesas como receita e contas de resultado como ativo.
+- **Plano brasileiro do ERPNext:** o `Brasileira - Planilha de Contas` não aparece no assistente de configuração nem na empresa nova, porque classifica despesas como receita e contas de resultado como ativo. As empresas que já o usam continuam com ele.
 
 ## Detalhes técnicos
 
 - As contas ficam em `brazil_compliance/data/chart_of_accounts.csv`. `activities` vazio é o núcleo; `company_field` é o campo da Company que a conta preenche; `key` identifica as contas dos [modelos de impostos](iss-taxes.md), e o campo oculto `br_chart_code` da Account guarda o `code` original.
-- O ERPNext só lê planos da própria pasta. O app cria as contas no `after_insert` da Company, antes de o ERPNext procurá-las, e acrescenta o plano às listas pelo hook `override_whitelisted_methods`. O mesmo hook corrige, no importador, a escolha das contas de clientes e fornecedores.
+- O ERPNext só lê planos da própria pasta. O app cria as contas no `after_insert` da Company, antes de o ERPNext procurá-las, e troca o plano brasileiro do ERPNext pelo seu nas listas pelo hook `override_whitelisted_methods`. O mesmo hook corrige, no importador, a escolha das contas de clientes e fornecedores.
 - A sugestão pelos CNAEs está em `brazil_compliance/core/activities.py`, e o restante em `brazil_compliance/setup/chart_of_accounts.py`.

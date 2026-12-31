@@ -31,6 +31,7 @@ from brazil_compliance.core.activities import (
 )
 
 CHART = "Brasil - Plano de Contas"
+ERPNEXT_CHART = "Brasileira - Planilha de Contas"
 # Activity: field of the Company, option of `br_main_activity`.
 ACTIVITIES = {
 	SERVICES: ("br_provides_services", "Serviços"),
@@ -397,9 +398,12 @@ def get_item_group(company: str, native_name: str, own_name: str):
 
 @frappe.whitelist()
 def get_charts_for_country(country: str, with_standard: bool | str = False) -> list[str]:
-	"""Replaces the ERPNext method: the chart of this app is the first one for Brazil."""
+	"""Replaces the ERPNext method: for Brazil, the chart of this app takes the place of the one of ERPNext, which
+	has expenses as income. A company that already uses that one keeps it."""
 	charts = erpnext_charts.get_charts_for_country(country, with_standard)
-	return [CHART, *charts] if country == "Brazil" else charts
+	if country != "Brazil":
+		return charts
+	return [CHART, *(chart for chart in charts if chart != ERPNEXT_CHART)]
 
 
 @frappe.whitelist()

@@ -12,6 +12,8 @@ CNPJ_WEIGHTS = (6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)
 SEPARATORS = re.compile(r"[\s./-]")
 CPF_PATTERN = re.compile(r"\d{11}")
 CNPJ_PATTERN = re.compile(r"[0-9A-Z]{12}\d{2}")
+# With at least one digit, unlike a name.
+SEARCH_PATTERN = re.compile(r"(?=[A-Z]*[0-9])[0-9A-Z]{5,14}")
 
 
 def normalize(value: str) -> str:
@@ -51,6 +53,30 @@ def format_tax_id(value: str) -> str:
 	if is_valid_cnpj(normalized):
 		return f"{normalized[:2]}.{normalized[2:5]}.{normalized[5:8]}/{normalized[8:12]}-{normalized[12:]}"
 	return value
+
+
+def get_search_forms(text: str) -> list[str]:
+	"""How the tax ID that starts with `text` may be stored: `33000167` -> `33000167`, `33.000.167`, `330.001.67`.
+
+	Empty when the text is not the start of a CPF or CNPJ. No group of a formatted one has more than four
+	characters, so a shorter text is found as it was typed.
+	"""
+	value = normalize(text)
+	if not SEARCH_PATTERN.fullmatch(value):
+		return []
+	forms = [value, join_groups(value, (2, 3, 3, 4, 2), ("", ".", ".", "/", "-"))]
+	if value.isdigit() and len(value) <= 11:
+		forms.append(join_groups(value, (3, 3, 3, 2), ("", ".", ".", "-")))
+	return forms
+
+
+def join_groups(value: str, sizes: tuple[int, ...], separators: tuple[str, ...]) -> str:
+	text, start = "", 0
+	for size, separator in zip(sizes, separators, strict=True):
+		if group := value[start : start + size]:
+			text += separator + group
+		start += size
+	return text
 
 
 def get_cnpj_root(tax_id: str | None) -> str | None:

@@ -27,12 +27,17 @@ standard_queries = {
 	"BR Operation Indicator": "brazil_compliance.tables.catalog.search_titles",
 }
 
+# Ctrl+K.
+awesomebar_search = ["brazil_compliance.documents.search.search_tax_id"]
+
 # Steps of the setup wizard for a first company in Brazil, and what they fill in after ERPNext creates it.
 setup_wizard_requires = "/assets/brazil_compliance/js/setup_wizard.js"
 setup_wizard_complete = "brazil_compliance.setup.wizard.complete_company"
 
-# ERPNext only lists and shows the charts of accounts of its own folder.
+# ERPNext only lists and shows the charts of accounts of its own folder, and Frappe finds a CPF or CNPJ only with
+# its separators.
 override_whitelisted_methods = {
+	"frappe.desk.search.search_link": "brazil_compliance.documents.search.search_link",
 	"erpnext.accounts.doctype.account.chart_of_accounts.chart_of_accounts.get_charts_for_country": "brazil_compliance.setup.chart_of_accounts.get_charts_for_country",
 	"erpnext.accounts.doctype.chart_of_accounts_importer.chart_of_accounts_importer.import_coa": "brazil_compliance.setup.chart_of_accounts.import_coa",
 	"erpnext.accounts.utils.get_coa": "brazil_compliance.setup.chart_of_accounts.get_coa",
@@ -69,6 +74,7 @@ doctype_js = {
 	"Sales Invoice": "public/js/sales_invoice.js",
 	"Supplier": "public/js/cnpj_form.js",
 }
+doctype_list_js = {"Customer": "public/js/party_list.js", "Supplier": "public/js/party_list.js"}
 
 doc_events = {
 	"Company": {

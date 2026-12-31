@@ -125,6 +125,11 @@ frappe.provide("brazil_compliance.setup_wizard");
 		if (!result || slide.get_value(`${COMPANY}tax_id`) !== cnpj) return;
 
 		const { br_ibge_municipality_code, br_secondary_cnaes, ...values } = result.values;
+		// Suggested from the State Registration, so it never replaces what the user chose.
+		const indicator = `${COMPANY}br_taxpayer_indicator`;
+		if (get_current(indicator) && get_current(indicator) !== wizard.found[indicator]) {
+			delete values.br_taxpayer_indicator;
+		}
 		const lookup_data = { br_lookup_source: result.source, br_lookup_date: result.date };
 		wizard.found_tax_id = brazil_compliance.normalize_tax_id(cnpj);
 		const company = { company_name: result.name, company_abbr: get_abbr(result.name) };

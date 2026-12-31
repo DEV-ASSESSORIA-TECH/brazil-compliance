@@ -56,7 +56,7 @@ O `CBS a Recolher` e o `IBS a Recolher` recebem os valores das faturas de venda 
 
 ### Plano do ERPNext { #plano-do-erpnext }
 
-Uma empresa nova com o `Brasileira - Planilha de Contas`, escolhido ou copiado de outra, recebe as mesmas contas de tributos nos grupos desse plano. O app também escolhe as contas padrão da atividade geral, e não da rural, renomeia para `Mercadorias Recebidas e Não Faturadas` a conta que vem em espanhol, `Gastos incluidos en la valoración`, e cria `Arredondamentos`. Uma subsidiária mantém o nome que está no plano da empresa controladora.
+Uma empresa nova com o `Brasileira - Planilha de Contas`, copiado de outra ou informado pela API, recebe as mesmas contas de tributos nos grupos desse plano. O app também escolhe as contas padrão da atividade geral, e não da rural, renomeia para `Mercadorias Recebidas e Não Faturadas` a conta que vem em espanhol, `Gastos incluidos en la valoración`, e cria `Arredondamentos`. Uma subsidiária mantém o nome que está no plano da empresa controladora.
 
 Nesse plano, as despesas operacionais ficam no grupo de resultado, e o formulário da empresa só aceita contas de despesa nos campos de ajuste de estoque e de depreciação: depois de trocá-las, não é possível escolhê-las de novo pela tela. As contas de baixa e de variação cambial ficam vazias pelo mesmo motivo.
 

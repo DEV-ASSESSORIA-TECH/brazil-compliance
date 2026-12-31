@@ -271,6 +271,8 @@ def lookup_cnpj(cnpj: str, doctype: str) -> dict:
 			values["br_ibge_municipality_code"] = ibge_code
 		if registration := find_state_registration(normalize(cnpj), address.get("state")):
 			values["br_state_registration"] = registration
+			# A suggestion: who is not a taxpayer may also have a registration, and none proves nothing.
+			values["br_taxpayer_indicator"] = "Contribuinte"
 	cnaes, labels = get_cnaes(record["main_cnae"], record["secondary_cnaes"])
 	# For the setup wizard. The form of a new Company gets them from its CNAEs when it is saved.
 	main_cnae = cnaes.get("br_main_cnae")

@@ -29,6 +29,26 @@ brazil_compliance.mask_cpf = function (value) {
 	return join_parts(characters, [3, 3, 3, 2], ["", ".", ".", "-"]);
 };
 
+// Change the filters that a list sends, for its rows and its count, and not what the user sees in them.
+// `convert` receives a filter and returns another, or nothing to keep it.
+brazil_compliance.convert_filters = function (listview, convert) {
+	const get_filters = listview.get_filters_for_args.bind(listview);
+	listview.get_filters_for_args = () => get_filters().map((filter) => convert(filter) || filter);
+};
+
+// A CPF or CNPJ filtered without its separators. One with any of them is kept, and so are up to four
+// characters, which may be the middle of a stored value.
+brazil_compliance.get_tax_id_filter = function ([doctype, field, operator, value]) {
+	if (field !== "tax_id" || !["=", "like"].includes(operator)) return null;
+	const typed = cstr(value).replace(/^%|%$/g, "").trim().toUpperCase();
+	if (!/^(?=.*\d)[0-9A-Z]{5,14}$/.test(typed)) return null;
+	const is_cpf = /^\d{11}$/.test(typed);
+	const masked = is_cpf ? brazil_compliance.mask_cpf(typed) : brazil_compliance.mask_cnpj(typed);
+	// An invalid number is stored as it was typed.
+	if (is_cpf || typed.length === 14) return [doctype, field, "in", [typed, masked]];
+	return operator === "like" ? [doctype, field, operator, `${masked}%`] : null;
+};
+
 // `get_mask` returns the function that formats the value, or nothing to leave it as typed.
 brazil_compliance.mask_tax_id_input = function (input, get_mask) {
 	input?.off("input.br_mask").on("input.br_mask", function () {

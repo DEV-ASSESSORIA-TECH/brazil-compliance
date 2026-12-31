@@ -37,6 +37,7 @@ Ao aplicar, **Origem da Consulta** (`br_lookup_source`) e **Data da Consulta** (
 | CNAEs Secundários           | `br_secondary_cnaes`; a lista inteira é substituída, ou limpa se não houver nenhum |
 | Código IBGE do Município    | `br_ibge_municipality_code`, só na Company                                         |
 | Inscrição Estadual          | `br_state_registration`, só na Company                                             |
+| Contribuinte do ICMS        | `br_taxpayer_indicator`, só na Company, junto da Inscrição Estadual                |
 | Opção pelo Simples Nacional | `br_simples_nacional_option`, em Customer e Supplier, quando o provedor a informa  |
 | Nome da Empresa             | `company_name`, só numa Company nova e sem nome                                    |
 | Telefone                    | `phone_no`, só na Company                                                          |
@@ -47,6 +48,7 @@ Ao aplicar, **Origem da Consulta** (`br_lookup_source`) e **Data da Consulta** (
 - CNAEs que não existem na [tabela](cnae.md) são ignorados. A janela não aplica uma seleção que deixe o mesmo CNAE como principal e secundário.
 - Na Company, o Simples Nacional e o MEI são só informação: a consulta não altera o CRT nem o [regime tributário](tax-regime.md).
 - A Inscrição Estadual vem só na Company, do CNPJ.ws, e só quando há uma única inscrição ativa e válida na UF do endereço. Se essa consulta falhar, os demais dados aparecem normalmente. A Inscrição Municipal não é consultada: nenhum provedor a informa.
+- Com a Inscrição Estadual encontrada e o **Indicador de Contribuinte do ICMS** vazio, a consulta sugere `Contribuinte`. Confirme com o contador: um não contribuinte também pode ter inscrição. Sem inscrição, o campo continua vazio, porque isso não prova que a empresa é isenta.
 
 Num cadastro novo, o endereço encontrado abre sozinho depois do primeiro salvamento, no [diálogo de endereço](address.md#cadastrar-um-endereco). Num cadastro já salvo, **Criar Endereço** abre o mesmo diálogo. A ação aparece quando há endereço encontrado, o usuário pode criar Address e o cadastro não tem alterações pendentes: depois de aplicar os dados, salve e clique em **Buscar CNPJ** outra vez.
 
