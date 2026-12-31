@@ -566,7 +566,9 @@ class TestSimplesMonths(IntegrationTestCase):
 		def message(level, first_year=False):
 			return simples_alerts.get_message(level, 5000000, 3600000, 4800000, first_year)
 
-		self.assertIn("ISS and ICMS already leave it from the next month", message(4))
+		self.assertIn("month after the revenue passed the sublimit by more than 20%", message(4))
+		for level in (3, 5):
+			self.assertIn("from the month after the revenue passed it by more than 20%", message(level))
 		self.assertIn("from January of next year", message(4))
 		self.assertIn("already leave it from the start of activity", message(4, first_year=True))
 		self.assertNotIn("already", message(5))

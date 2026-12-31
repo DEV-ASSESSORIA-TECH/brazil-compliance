@@ -6,13 +6,13 @@ const percentage = (value) => `${format_number(flt(value), null, 2)}%`;
 
 // The list shows the codes with separators and the records do not have them: without this, a filter by the
 // code shown finds nothing.
-const accept_formatted_codes = function (listview) {
+const accept_formatted_codes = function (listview, code_field) {
 	const get_args = listview.get_args.bind(listview);
 	listview.get_args = () => {
 		const args = get_args();
 		args.filters = (args.filters || []).map((filter) => {
 			const [doctype, field, operator, value] = filter;
-			const is_code = field === "name" || field.endsWith("_code");
+			const is_code = field === "name" || field === code_field;
 			if (!is_code || typeof value !== "string" || !/^%?[\d.\s/-]+%?$/.test(value)) return filter;
 			return [doctype, field, operator, value.replace(/[.\s/-]/g, ""), ...filter.slice(4)];
 		});
@@ -21,12 +21,17 @@ const accept_formatted_codes = function (listview) {
 };
 
 // `formatters` receive the value of a column. `percentages` are columns that the framework would show as a
-// progress bar, without the number.
-brazil_compliance.catalog.get_list_settings = function ({ subject, formatters = {}, percentages = [] }) {
+// progress bar, without the number. `code_field` is the code that names the record and is shown with separators.
+brazil_compliance.catalog.get_list_settings = function ({
+	subject,
+	code_field,
+	formatters = {},
+	percentages = [],
+}) {
 	return {
 		hide_name_column: true,
 		add_fields: subject ? [subject] : [],
-		onload: accept_formatted_codes,
+		...(code_field && { onload: (listview) => accept_formatted_codes(listview, code_field) }),
 		formatters: {
 			...(subject && { title: (value, df, doc) => cstr(doc[subject]) || value }),
 			...Object.fromEntries(percentages.map((field) => [field, percentage])),

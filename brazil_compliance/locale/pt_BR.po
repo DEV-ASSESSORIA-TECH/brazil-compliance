@@ -1266,8 +1266,8 @@ msgstr "um serviço está sem o anexo do Simples Nacional no item"
 msgid "from January of next year"
 msgstr "a partir de janeiro do próximo ano"
 
-msgid "from the next month"
-msgstr "a partir do próximo mês"
+msgid "from the month after the revenue passed it by more than 20%"
+msgstr "a partir do mês seguinte àquele em que a receita passou dele em mais de 20%"
 
 msgid "from the start of activity"
 msgstr "desde o início de atividade"
@@ -2327,8 +2327,8 @@ msgstr "CRT não preenchido"
 msgid "The ISS and ICMS already leave it from the start of activity."
 msgstr "O ISS e o ICMS já saem dele desde o início de atividade."
 
-msgid "The ISS and ICMS already leave it from the next month."
-msgstr "O ISS e o ICMS já saem dele no mês seguinte."
+msgid "The ISS and ICMS already leave it from the month after the revenue passed the sublimit by more than 20%."
+msgstr "O ISS e o ICMS já saem dele a partir do mês seguinte àquele em que a receita passou do sublimite em mais de 20%."
 
 msgid "Sum of the establishments with the same CNPJ root: {0}."
 msgstr "Soma dos estabelecimentos com a mesma raiz do CNPJ: {0}."
@@ -2339,8 +2339,8 @@ msgstr "Até 2026, o ISS retido na fatura usa outros meses, então a alíquota d
 msgid "The values of {0} cannot be negative"
 msgstr "Os valores de {0} não podem ser negativos"
 
-msgid "The default accounts of the company did not change. Check them, mainly the Default Inventory Account."
-msgstr "As contas padrão da empresa não mudaram. Confira-as, principalmente a Conta de Estoque Padrão."
+msgid "The default accounts already filled in did not change. Check them, mainly the Default Inventory Account."
+msgstr "As contas padrão já preenchidas não mudaram. Confira-as, principalmente a Conta de Estoque Padrão."
 
 msgid "Address Saved"
 msgstr "Endereço salvo"

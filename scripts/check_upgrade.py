@@ -171,6 +171,14 @@ def read_values():
 	return values
 
 
+def expect_month_titles(before):
+	"""The titles of the months got the abbreviation of the company in 0.17.0."""
+	for month in before.get("BR Simples Nacional Month", {}).values():
+		suffix = f" - {before['Company'][month['company']]['abbr']}"
+		if not month["title"].endswith(suffix):
+			month["title"] += suffix
+
+
 def get_differences(before, after):
 	"""What the new version lost or changed. New records and fields are not a problem."""
 	differences = []
@@ -234,6 +242,7 @@ def run(args):
 			print(f"Without any value: {empty}" if empty else "")
 			return 1 if empty else 0
 		before = json.loads(args.values.read_text())
+		expect_month_titles(before)
 		differences = get_differences(before, read_values()) + submit_drafts()
 		print("\n".join(differences))
 		print(f"{sum(map(len, before.values()))} records compared, {len(differences)} differences")

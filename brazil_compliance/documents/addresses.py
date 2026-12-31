@@ -59,4 +59,6 @@ def sync_supplier_address(doc, method=None):
 		# An address can be shared, so only what is different is changed.
 		is_primary = int(name == address)
 		if frappe.db.get_value("Address", name, "is_primary_address") != is_primary:
+			if not doc.flags.ignore_permissions:
+				frappe.get_doc("Address", name).check_permission("write")
 			frappe.db.set_value("Address", name, "is_primary_address", is_primary)

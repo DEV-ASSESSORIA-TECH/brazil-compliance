@@ -32,9 +32,9 @@ Os endereços e contatos ficam na aba **Endereço e Contato**. Para o resto, abr
 
 ## O que você precisa saber
 
-- Nos documentos, busque o cliente ou o fornecedor pelo nome, pela Razão Social ou pelo CPF ou CNPJ com pontuação. As listas têm o filtro **CPF/CNPJ**.
-- Um CPF ou CNPJ que já está em outro cadastro é aceito, com um aviso e o link para ele.
-- Um CPF num cadastro que não é **Pessoa Física**, ou um CNPJ em um que é, gera um aviso. Quem tem CPF não retém impostos federais.
+- Nos documentos, busque o cliente ou o fornecedor pelo nome, pela Razão Social ou pelo CPF ou CNPJ com pontuação. As listas têm o filtro **CPF/CNPJ**. Um site que já tinha personalizado os campos de busca ou o filtro mantém os seus.
+- Um CPF ou CNPJ repetido é aceito, com um aviso e o link para o outro cadastro. O app compara clientes com clientes e fornecedores com fornecedores, só entre os que você pode ver: a falta do aviso não garante que ele seja único.
+- Um CPF num cadastro que não é **Pessoa Física**, ou um CNPJ em um que é, gera um aviso se o país é Brasil ou está vazio. Quem tem CPF não retém impostos federais.
 - A moeda de faturamento de um cadastro novo do Brasil vem como `BRL`. A lista de preço fica vazia e segue a padrão.
 - A equipe de vendas e os pontos de fidelidade ficam em **Mais Informações**, e os usuários do portal, em **Configurações**.
 - O e-mail do CNPJ não é preenchido na criação: costuma ser o do contador.

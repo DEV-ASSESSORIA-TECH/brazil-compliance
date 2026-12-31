@@ -258,7 +258,7 @@ def update_activities(doc) -> None:
 			_("Accounts created: {0}").format(", ".join(created))
 			+ "<br><br>"
 			+ _(
-				"The default accounts of the company did not change. Check them, mainly the Default Inventory Account."
+				"The default accounts already filled in did not change. Check them, mainly the Default Inventory Account."
 			),
 			title=_("Chart of Accounts"),
 			indicator="blue",
