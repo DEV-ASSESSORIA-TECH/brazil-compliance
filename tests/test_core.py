@@ -181,7 +181,8 @@ class TestSimples(TestCase):
 			(None, day(2026, 5), False),
 			(day(2026, 5), day(2026, 5), True),
 			(day(2026, 5), day(2026, 6), False),
-			(day(2026, 12), day(2027, 1), True),
+			(day(2026, 12), day(2027, 1), False),
+			(day(2027, 2), day(2027, 3), True),
 			(day(2027, 1), day(2027, 3), False),
 		):
 			with self.subTest(start=start, month=month):

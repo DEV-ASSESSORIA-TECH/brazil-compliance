@@ -34,4 +34,4 @@ Substituição tributária, tributação monofásica e outros casos que o PGDAS-
 
 Marque **Administração Pública** no cliente, em **Tributação**, para órgãos públicos, autarquias e fundações públicas. Empresas estatais não entram.
 
-A receita dessas vendas é separada porque, a partir de 2027, tem regra própria para a CBS e o IBS; veja [vendas à administração pública](simples-nacional-rules.md#vendas-a-administracao-publica).
+A receita dessas vendas é separada porque, a partir de março de 2027, tem regra própria para a CBS e o IBS; veja [vendas à administração pública](simples-nacional-rules.md#vendas-a-administracao-publica).

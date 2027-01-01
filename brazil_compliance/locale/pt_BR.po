@@ -2337,8 +2337,8 @@ msgstr "O ISS e o ICMS já saem dele a partir do mês seguinte àquele em que a 
 msgid "Sum of the establishments with the same CNPJ root: {0}."
 msgstr "Soma dos estabelecimentos com a mesma raiz do CNPJ: {0}."
 
-msgid "Until 2026, the ISS withheld in an invoice uses other months, so its rate can be different."
-msgstr "Até 2026, o ISS retido na fatura usa outros meses, então a alíquota dele pode ser diferente."
+msgid "Until February 2027, the ISS withheld in an invoice uses other months, so its rate can be different."
+msgstr "Até fevereiro de 2027, o ISS retido na fatura usa outros meses, então a alíquota dele pode ser diferente."
 
 msgid "The values of {0} cannot be negative"
 msgstr "Os valores de {0} não podem ser negativos"

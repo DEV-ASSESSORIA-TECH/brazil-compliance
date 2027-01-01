@@ -23,7 +23,7 @@ from brazil_compliance.core.taxes.simples import (
 	EXPORT,
 	MARKETS,
 	ME_EPP,
-	NEW_RULES,
+	RETURNS_TO_ORIGINAL_MONTH,
 	START_RATE,
 	WITHHOLDING_LAG,
 	Calculation,
@@ -243,7 +243,11 @@ def get_invoiced_revenue(
 
 	is_goods = Coalesce(item.is_stock_item, 0)
 	in_original_month = original.name.isnotnull() & (
-		(is_goods == 0) | ((original.posting_date < NEW_RULES) & (invoice.posting_date >= NEW_RULES))
+		(is_goods == 0)
+		| (
+			(original.posting_date < RETURNS_TO_ORIGINAL_MONTH)
+			& (invoice.posting_date >= RETURNS_TO_ORIGINAL_MONTH)
+		)
 	)
 	day = Case().when(in_original_month, original.posting_date).else_(invoice.posting_date)
 	is_service = Case().when(Coalesce(row.br_national_service, "") != "", 1).else_(0)
@@ -322,7 +326,7 @@ def get_calculation(company: str, on_date) -> Calculation | None:
 def get_withholding_rate(company: str, annexes: Iterable[str | None], on_date) -> tuple[float, str | None]:
 	"""ISS rate that the invoice informs when the customer withholds it, and why it is not known.
 
-	Art. 27: 2% in the month of start of activity and, from 2027, also in the next one. Then the
+	Art. 27: 2% in the month of start of activity and, from `NEW_RULES`, also in the next one. Then the
 	effective ISS of the annex, always over the 12 months before the previous month.
 	"""
 	month = to_month(on_date)

@@ -51,7 +51,9 @@ def get_notes(history: SimplesHistory, last) -> list[str]:
 		notes.append(_("Sum of the establishments with the same CNPJ root: {0}.").format(names))
 	if last < NEW_RULES:
 		notes.append(
-			_("Until 2026, the ISS withheld in an invoice uses other months, so its rate can be different.")
+			_(
+				"Until February 2027, the ISS withheld in an invoice uses other months, so its rate can be different."
+			)
 		)
 	return notes
 

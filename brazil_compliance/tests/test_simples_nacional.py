@@ -44,6 +44,18 @@ class TestSimplesTables(UnitTestCase):
 					self.assertTrue(get_table(annex, f"{year}-12-31"))
 		self.assertIsNone(get_table("III", "2017-12-31"))
 
+	def test_tables_of_2026_until_february_of_2027(self):
+		"""CGSN Resolution 200/2026."""
+		for day, rate, tax in (
+			("2027-01-01", 33, "COFINS"),
+			("2027-02-28", 33, "COFINS"),
+			("2027-03-01", 32.9, "CBS"),
+		):
+			with self.subTest(day=day):
+				table = get_table("III", day)
+				self.assertEqual(table["brackets"][5]["rate"], rate)
+				self.assertIn(tax, table["brackets"][0]["shares"])
+
 	def test_tables_of_cgsn_resolution_199(self):
 		for day, nominal in (("2028-12-31", 18.9), ("2029-01-01", 19), ("2033-01-01", 19)):
 			with self.subTest(day=day):
@@ -76,7 +88,7 @@ class TestSimplesTables(UnitTestCase):
 
 	def test_maximum_iss(self):
 		# 16.812% x 33.5% would be 5.63%: what passes 5% goes to the other taxes.
-		result = get_effective_rate("III", 3000000, "2027-01-01")
+		result = get_effective_rate("III", 3000000, "2027-03-01")
 		self.assertEqual(result.iss, 5)
 		self.assertAlmostEqual(result.rate, 16.812)
 		# The official table rounds the share of the excess: (effective rate - 5%) x 6.02%.
@@ -97,12 +109,15 @@ class TestSimplesRules(UnitTestCase):
 		start = month(2026, 11)
 		for current, activity, first, last, factor in (
 			(month(2026, 12), None, month(2025, 12), month(2026, 11), 1),
-			(month(2027, 1), None, month(2025, 12), month(2026, 11), 1),
+			(month(2027, 1), None, month(2026, 1), month(2026, 12), 1),
+			(month(2027, 2), None, month(2026, 2), month(2027, 1), 1),
 			(month(2027, 3), None, month(2026, 2), month(2027, 1), 1),
-			# Start of activity until 2026: the month itself, then the average of the previous ones.
+			# Start of activity until February 2027: the month itself, then the average of the previous ones.
 			(month(2026, 11), start, start, start, 12),
 			(month(2026, 12), start, start, start, 12),
-			(month(2027, 1), start, start, start, 12),
+			(month(2027, 1), start, start, month(2026, 12), 6),
+			(month(2027, 2), month(2027, 2), month(2027, 2), month(2027, 2), 12),
+			(month(2027, 3), month(2027, 1), month(2027, 1), month(2027, 1), 12),
 			(month(2027, 11), start, start, month(2027, 9), 12 / 11),
 			(month(2027, 12), start, month(2026, 11), month(2027, 10), 1),
 			(month(2026, 12), month(2025, 12), month(2025, 12), month(2026, 11), 1),
@@ -110,8 +125,8 @@ class TestSimplesRules(UnitTestCase):
 			with self.subTest(current=current, activity=activity):
 				months, result = get_window(current, activity)
 				self.assertEqual((months[0], months[-1], result), (first, last, factor))
-		for current in (month(2027, 2), month(2027, 3)):
-			self.assertEqual(get_window(current, month(2027, 2)), ([], 0))
+		for current in (month(2027, 3), month(2027, 4)):
+			self.assertEqual(get_window(current, month(2027, 3)), ([], 0))
 
 	def test_factor_r(self):
 		self.assertEqual(get_factor_r(28, 100), 0.28)
@@ -425,8 +440,9 @@ class TestSimplesMonths(IntegrationTestCase):
 			("2027-03-05", "2027-03-10", 2),
 			("2027-02-28", "2027-03-10", 2),
 			("2026-11-05", "2026-11-10", 2),
-			# Until 2026 the second month already uses the table.
+			# Until February 2027 the second month already uses the table.
 			("2026-11-05", "2026-12-10", 2.01),
+			("2027-01-05", "2027-02-10", 2.01),
 			("2027-03-05", "2027-02-10", 0),
 		):
 			with self.subTest(start=start, day=day):
@@ -556,11 +572,11 @@ class TestSimplesMonths(IntegrationTestCase):
 		)
 		self.assertEqual((data[0].get("rbt12"), data[0].get("rate")), (None, None))
 		self.assertTrue(data[-1]["rate"])
-		self.assertNotIn("Until 2026", message)
+		self.assertNotIn("Until February 2027", message)
 		_columns, _data, message = br_simples_nacional_revenue.execute(
 			{"company": self.company, "month": "December", "year": 2026}
 		)
-		self.assertIn("Until 2026", message)
+		self.assertIn("Until February 2027", message)
 
 	def test_message_above_the_limit_tells_when_iss_and_icms_leave(self):
 		def message(level, first_year=False):

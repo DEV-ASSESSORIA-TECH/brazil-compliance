@@ -1,6 +1,6 @@
 """Simples Nacional: situation, RBT12, factor R, effective rates and limits. CGSN Resolution 140/2018.
 
-The rules for months until 2026 and from 2027 are different, see `get_window`.
+The rules for months until February 2027 and from March 2027 are different, see `get_window`.
 """
 
 import datetime
@@ -13,8 +13,11 @@ NOT_OPTED = "Não optante"
 ME_EPP = "ME/EPP"
 MEI = "MEI"
 
-# First day of the rules of CGSN Resolutions 190 and 196/2026.
-NEW_RULES = datetime.date(2027, 1, 1)
+# First day of the rules of CGSN Resolutions 190 and 196/2026, which Resolution 200/2026 suspended in
+# January and February of 2027.
+NEW_RULES = datetime.date(2027, 3, 1)
+# Art. 144-C, § 2º, which was not suspended: what was sold before it and returned since then.
+RETURNS_TO_ORIGINAL_MONTH = datetime.date(2027, 1, 1)
 
 ANNEXES = ("I", "II", "III", "IV", "V")
 BRACKETS = 6
@@ -139,7 +142,7 @@ def count_months(first: datetime.date, last: datetime.date) -> int:
 def get_window(month: datetime.date, start: datetime.date | None, lag: int | None = None):
 	"""Months whose revenue decides the rate of `month`, and the factor that makes them 12 months.
 
-	Until 2026, the 12 months before it; from 2027, the 12 months before the previous month. In the
+	Before `NEW_RULES`, the 12 months before it; then, the 12 months before the previous month. In the
 	first year of activity (`start`), the average of the months since then. Arts. 21 and 22.
 	"""
 	lag = lag or (2 if month >= NEW_RULES else 1)
@@ -279,8 +282,8 @@ def find_rate(
 
 
 def uses_start_rate(start: datetime.date | None, month: datetime.date) -> bool:
-	"""Art. 27: the withheld ISS is `START_RATE` in the month of start of activity and, from 2027, also in
-	the next one."""
+	"""Art. 27: the withheld ISS is `START_RATE` in the month of start of activity and, from `NEW_RULES`, also
+	in the next one."""
 	if not start:
 		return False
 	age = count_months(start, month)
