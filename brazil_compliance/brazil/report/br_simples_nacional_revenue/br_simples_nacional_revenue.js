@@ -27,7 +27,7 @@ frappe.query_reports["BR Simples Nacional Revenue"] = {
 			brazil_compliance.simples.fill_previous_months(company, () => report.refresh(), {
 				month: last,
 				// The first of the 12 months shown uses the 12 or, from March 2027, 13 before it.
-				count: last < "2027-12-01" ? 23 : 24,
+				count: last < "2028-02-01" ? 23 : 24,
 			});
 		});
 	},
