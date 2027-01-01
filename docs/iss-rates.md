@@ -16,7 +16,7 @@ No Simples Nacional com CRT 1, você não precisa delas; veja [ISS retido na fat
 <div class="admonition warning" markdown>
 <p class="admonition-title">Nem todo município está no arquivo</p>
 
-Na edição de 03/09/2026 faltam 230 municípios, entre eles São Paulo, Rio de Janeiro, Belo Horizonte, Brasília, Fortaleza e Recife. Cadastre à mão as alíquotas dos serviços que você presta neles. O Distrito Federal não tem arquivo.
+Na edição de 30/12/2026 faltam 11 dos 5.571 municípios. Outros, como São Paulo e Rio de Janeiro, têm serviços com [mais de uma alíquota](#codigos-do-municipio), que não entram. Cadastre à mão as alíquotas dos serviços que você presta neles.
 
 </div>
 
@@ -45,9 +45,18 @@ Editar uma alíquota importada a torna manual.
 
 A alíquota fica entre 2% e 5%. Os itens 07.02, 07.05 e 16.01 da LC 116 podem ficar abaixo de 2%.
 
+### Códigos do município { #codigos-do-municipio }
+
+Alguns municípios, entre eles São Paulo, Rio de Janeiro e Belo Horizonte, dividem o serviço da lista nacional em códigos próprios: `01.01.01.001`, `01.01.01.002`. A fatura usa só o código nacional, `01.01.01`. Por isso, em cada período:
+
+1. se o município tem alíquota para o código nacional, com o final `000`, ela é a importada;
+1. se só tem códigos próprios e todos têm a mesma alíquota, ela é a importada;
+1. se as alíquotas são diferentes, ou algum código não tem alíquota, nada é importado: confira qual é a do seu serviço e [cadastre-a](#cadastrar-a-mao).
+
 ### Linhas recusadas
 
-- São recusadas as linhas sem alíquota, com alíquota fora dos limites, com data inválida, com o fim antes do início, com código fora da [lista nacional](service-tables.md) ou com início repetido para o mesmo serviço.
+- São recusadas as linhas sem alíquota, com alíquota fora dos limites, com data inválida, com o fim antes do início, com código fora da [lista nacional](service-tables.md) ou com início repetido para o mesmo código.
+- Também são recusadas as dos [códigos do município](#codigos-do-municipio) com alíquota diferente da dos outros do mesmo serviço.
 - O registro da importação guarda o detalhe das 1.000 primeiras.
 - Se todas as linhas de um município forem recusadas, ele aparece à parte e mantém as alíquotas que tinha.
 - Os períodos encerrados também são importados, para faturas com data anterior.
@@ -58,7 +67,7 @@ Uma nova importação substitui só as alíquotas importadas dos municípios esc
 
 ### Arquivo
 
-O arquivo enviado pelo diálogo é sempre privado. Um arquivo da biblioteca mantém a visibilidade que já tem. O maior tem 23,4 MB; o limite de envio do Frappe é 25 MB, a menos que **Max File Size** tenha sido reduzido nas configurações do sistema.
+O arquivo enviado pelo diálogo é sempre privado. Um arquivo da biblioteca mantém a visibilidade que já tem. O maior, de Minas Gerais, tem 23,6 MB; o limite de envio do Frappe é 25 MB, a menos que **Max File Size** tenha sido reduzido nas configurações do sistema.
 
 ### Permissões
 
@@ -66,4 +75,4 @@ System Manager e Accounts Manager importam e editam. Accounts User e Auditor con
 
 ## Detalhes técnicos
 
-A tabela é o DocType `BR ISS Rate`. Integrações obtêm a alíquota vigente por uma [função Python](integrations.md#aliquota-de-iss). Código em `brazil_compliance/tables/iss_rates.py`.
+A tabela é o DocType `BR ISS Rate`. Integrações obtêm a alíquota vigente por uma [função Python](integrations.md#aliquota-de-iss). Código em `brazil_compliance/tables/iss_rates.py`; a regra dos códigos do município, em `brazil_compliance/core/taxes/iss.py`. As colunas do arquivo são lidas pelo nome, então colunas novas do portal não impedem a importação.

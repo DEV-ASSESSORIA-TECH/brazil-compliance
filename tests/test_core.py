@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest import TestCase
 
 from brazil_compliance.core import activities
-from brazil_compliance.core.formats.tax_id import get_search_forms
+from brazil_compliance.core.formats.tax_id import get_search_forms, show_as_typed
 from brazil_compliance.core.taxes import calculate_amount, ibs_cbs, iss, simples, withholdings
 from brazil_compliance.core.taxes.ibs_cbs import Classification, IbsCbsRates, Problem, Regime
 from brazil_compliance.core.taxes.iss import WithholdingProblem
@@ -76,6 +76,18 @@ class TestSearchForms(TestCase):
 		}.items():
 			with self.subTest(text=text):
 				self.assertEqual(get_search_forms(text), expected)
+
+	def test_tax_id_as_typed(self):
+		for tax_id, text, expected in (
+			("33.000.167/0001-01", "33000167000101", "33000167000101"),
+			("33.000.167/0001-01", "33000167", "33000167000101"),
+			("33.000.167/0001-01", "33000167/0001", "33000167/000101"),
+			("12.ABC.345/01DE-35", "12abc345", "12abc34501DE35"),
+			("529.982.247-25", "33000167", "529.982.247-25"),
+			("529.982.247-25", "", "529.982.247-25"),
+		):
+			with self.subTest(tax_id=tax_id, text=text):
+				self.assertEqual(show_as_typed(tax_id, text), expected)
 
 
 class TestImports(TestCase):
@@ -192,6 +204,50 @@ class TestIss(TestCase):
 		):
 			with self.subTest(expected=expected):
 				self.assertEqual(iss.get_withholding_problem(taxable, situation, special), expected)
+
+	def test_rates_of_municipal_codes(self):
+		"""Each case: rates of the national code, of the municipal ones, the rates found and the ones that differ."""
+		jan, mar, apr, jun = day(2026, 1), day(2026, 3, 31), day(2026, 4), day(2026, 6)
+		for name, national, municipal, merged, different in (
+			("same", [], {"001": [(5, jan, None)], "002": [(5, jan, None)]}, [(5, jan, None)], set()),
+			(
+				"different",
+				[],
+				{"001": [(5, jan, None)], "002": [(2, jan, None)]},
+				[],
+				{("001", jan), ("002", jan)},
+			),
+			(
+				"different since April",
+				[],
+				{"001": [(5, jan, None)], "002": [(2, apr, None)]},
+				[(5, jan, mar)],
+				{("001", jan), ("002", apr)},
+			),
+			(
+				"one without a rate",
+				[],
+				{"001": [(5, jan, None)], "002": [(None, jan, None)]},
+				[],
+				{("001", jan), ("002", jan)},
+			),
+			("only without a rate", [], {"001": [(None, jan, None)]}, [], set()),
+			("after the national code", [(4, jan, mar)], {"001": [(5, apr, None)]}, [(5, apr, None)], set()),
+			("with the national code", [(4, jan, None)], {"001": [(5, apr, None)]}, [], {("001", apr)}),
+			("equal to the national code", [(4, jan, None)], {"001": [(4, apr, None)]}, [], set()),
+			("joined", [], {"001": [(5, jan, mar)], "002": [(5, apr, None)]}, [(5, jan, None)], set()),
+			("gap", [], {"001": [(5, jan, mar), (5, jun, None)]}, [(5, jan, mar), (5, jun, None)], set()),
+			(
+				"last to start",
+				[],
+				{"001": [(5, jan, None), (3, apr, None)]},
+				[(5, jan, mar), (3, apr, None)],
+				set(),
+			),
+			("last day", [], {"001": [(5, jan, datetime.date.max)]}, [(5, jan, None)], set()),
+		):
+			with self.subTest(name=name):
+				self.assertEqual(iss.merge_municipal_rates(national, municipal), (merged, different))
 
 	def test_accounts(self):
 		for in_simples, withheld, payable in (

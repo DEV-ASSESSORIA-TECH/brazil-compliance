@@ -2,6 +2,7 @@
 
 import csv
 import re
+from collections import Counter
 from datetime import date
 
 import frappe
@@ -9,13 +10,14 @@ from frappe import _
 from frappe.utils import cstr, getdate, now
 
 from brazil_compliance.core.formats.address import UF_BY_IBGE_CODE
-from brazil_compliance.core.taxes.iss import is_valid_rate
+from brazil_compliance.core.taxes.iss import RatePeriod, is_valid_rate, merge_municipal_rates
 from brazil_compliance.tables.services import SERVICE_DOCTYPE
 
 DOCTYPE = "BR ISS Rate"
 MANUAL = "Manual"
 IMPORTED = "Imported"
 
+# Columns used. The portal adds others, so they are found by name.
 HEADER = [
 	"codigo_ibge",
 	"uf",
@@ -27,7 +29,8 @@ HEADER = [
 	"dt_fim",
 ]
 # National code and the municipality's own suffix, `000` when there is none: `01.01.01.000`.
-FILE_SERVICE = re.compile(r"(\d{2})\.(\d{2})\.(\d{2})\.000")
+FILE_SERVICE = re.compile(r"(\d{2})\.(\d{2})\.(\d{2})\.(\d{3})")
+NO_SUFFIX = "000"
 FILE_DATE = re.compile(r"(\d{4}-\d{2}-\d{2})(T\d{2}:\d{2}:\d{2})?")
 FILE_RATE = re.compile(r"\d{1,3}([.,]\d+)?")
 # Rejected rows kept to be shown; all of them are counted.
@@ -56,20 +59,31 @@ def get_iss_rate(municipality: str, national_service: str, on_date) -> float | N
 
 
 def read_rows(content: str | bytes) -> list[list[str]]:
-	"""Data rows of a state CSV; throws when it is not one."""
+	"""Data rows of a state CSV, with the columns of `HEADER`; throws when it is not one."""
 	try:
 		text = content.decode("utf-8") if isinstance(content, bytes) else content
 	except UnicodeDecodeError:
 		text = ""
 	lines = text.removeprefix("\ufeff").splitlines()
-	if not lines or lines[0].split(";") != HEADER:
+	columns = lines[0].split(";") if lines else []
+	if not set(HEADER).issubset(columns):
 		frappe.throw(
 			_(
 				"This is not a rates file of the NFS-e portal. Extract the ZIP file and upload the CSV of a state."
 			),
 			title=_("Invalid File"),
 		)
-	return [row for row in csv.reader(lines[1:], delimiter=";", quoting=csv.QUOTE_NONE) if row]
+	positions = [columns.index(column) for column in HEADER]
+	return [
+		# Too short or too long: only what identifies the row, which `parse_row` refuses.
+		[
+			row[position]
+			for position in (positions if len(row) == len(columns) else positions[:4])
+			if position < len(row)
+		]
+		for row in csv.reader(lines[1:], delimiter=";", quoting=csv.QUOTE_NONE)
+		if row
+	]
 
 
 def get_state(rows: list[list[str]]) -> str:
@@ -77,7 +91,9 @@ def get_state(rows: list[list[str]]) -> str:
 	states = {UF_BY_IBGE_CODE.get(row[0][:2]) for row in rows}
 	if len(states) != 1 or None in states:
 		frappe.throw(
-			_("The file must have the rates of a single state. Upload the CSV of a state, not the TXT file."),
+			_(
+				"The file must have the rates of a single state. Upload the CSV of a state, not the file with all of them."
+			),
 			title=_("Invalid File"),
 		)
 	return states.pop()
@@ -110,14 +126,18 @@ def suggest_municipalities(state: str, in_file: set[str]) -> list[dict]:
 	)
 
 
-def parse_row(row: list[str], services: set[str]) -> tuple[str, float, date, date | None]:
-	"""(service, rate, start, end) of a row. Raises ValueError with the reason when it is invalid."""
+def parse_service(row: list[str], services: set[str]) -> tuple[str, str]:
+	"""National service and suffix of a row. Raises ValueError with the reason when it is invalid."""
 	if len(row) != len(HEADER):
 		raise ValueError(_("Wrong number of columns"))
 	service_match = FILE_SERVICE.fullmatch(row[3])
-	service = "".join(service_match.groups()) if service_match else ""
+	service = "".join(service_match.groups()[:3]) if service_match else ""
 	if service not in services:
 		raise ValueError(_("Service code is not in the national list"))
+	return service, service_match[4]
+
+
+def parse_rate(row: list[str], service: str) -> float:
 	if not row[5]:
 		raise ValueError(_("No rate"))
 	if not FILE_RATE.fullmatch(row[5]):
@@ -125,10 +145,14 @@ def parse_row(row: list[str], services: set[str]) -> tuple[str, float, date, dat
 	rate = float(row[5].replace(",", "."))
 	if not is_valid_rate(service, rate):
 		raise ValueError(_("Rate outside the limits of LC 116"))
+	return rate
+
+
+def parse_period(row: list[str]) -> tuple[date, date | None]:
 	start, end = parse_date(row[6]), parse_date(row[7]) if row[7] else None
 	if end and end < start:
 		raise ValueError(_("The period ends before it starts"))
-	return service, rate, start, end
+	return start, end
 
 
 def parse_date(value: str) -> date:
@@ -151,8 +175,10 @@ def import_rates(rows: list[list[str]], municipalities: list[str] | None) -> dic
 	chosen = known if municipalities is None else known.intersection(municipalities)
 	services = set(frappe.get_all(SERVICE_DOCTYPE, pluck="name"))
 
-	values, reasons, rejections, seen = [], {}, [], set()
-	timestamp, user = now(), frappe.session.user
+	# By municipality and service, and then by suffix.
+	national: dict[tuple, list[RatePeriod]] = {}
+	municipal: dict[tuple, dict[str, list[RatePeriod]]] = {}
+	lines, rejected = {}, {}
 	for line, row in enumerate(rows, start=2):
 		municipality = row[0]
 		if municipality not in chosen and (municipalities is not None or municipality in known):
@@ -160,34 +186,64 @@ def import_rates(rows: list[list[str]], municipalities: list[str] | None) -> dic
 		try:
 			if municipality not in known:
 				raise ValueError(_("Municipality is not in the IBGE table"))
-			service, rate, start, end = parse_row(row, services)
-			if (municipality, service, start) in seen:
-				raise ValueError(_("Repeated start date for the same service"))
+			service, suffix = parse_service(row, services)
+			start, end = parse_period(row)
+			rate, problem = None, None
+			try:
+				rate = parse_rate(row, service)
+			except ValueError as error:
+				problem = error
+			key = (municipality, service, suffix, start)
+			if key in lines:
+				raise problem or ValueError(_("Repeated start date for the same service"))
+			if suffix != NO_SUFFIX:
+				# Even without a valid rate, which then differs from the ones of the other codes.
+				municipal.setdefault(key[:2], {}).setdefault(suffix, []).append((rate, start, end))
+				lines[key] = line
+			if problem:
+				raise problem
+			if suffix == NO_SUFFIX:
+				national.setdefault(key[:2], []).append((rate, start, end))
+				lines[key] = line
 		except ValueError as error:
-			reason = cstr(error)
-			reasons[reason] = reasons.get(reason, 0) + 1
-			if len(rejections) < MAX_REJECTIONS_SHOWN:
-				name, code = (row[2], row[3]) if len(row) > 3 else (municipality, "")
-				rejections.append({"line": line, "municipality": name, "service": code, "reason": reason})
-			continue
-		seen.add((municipality, service, start))
-		values.append(
-			(
-				frappe.generate_hash(length=16),
-				timestamp,
-				timestamp,
-				user,
-				user,
-				municipality,
-				service,
-				rate,
-				start,
-				end,
-				IMPORTED,
-			)
-		)
+			rejected[line] = cstr(error)
 
-	replaced = sorted({municipality for municipality, _service, _start in seen})
+	periods = {key: list(key_periods) for key, key_periods in national.items()}
+	for key, codes in municipal.items():
+		merged, different = merge_municipal_rates(national.get(key, []), codes)
+		if merged:
+			periods.setdefault(key, []).extend(merged)
+		for suffix, start in different:
+			rejected.setdefault(
+				lines[(*key, suffix, start)],
+				_("Municipal code with a rate different from the others of the same service"),
+			)
+
+	timestamp, user = now(), frappe.session.user
+	values = [
+		(
+			frappe.generate_hash(length=16),
+			timestamp,
+			timestamp,
+			user,
+			user,
+			municipality,
+			service,
+			rate,
+			start,
+			end,
+			IMPORTED,
+		)
+		for (municipality, service), key_periods in periods.items()
+		for rate, start, end in key_periods
+	]
+	rejections = []
+	for line in sorted(rejected)[:MAX_REJECTIONS_SHOWN]:
+		row = rows[line - 2]
+		name, code = (row[2], row[3]) if len(row) > 3 else (row[0], "")
+		rejections.append({"line": line, "municipality": name, "service": code, "reason": rejected[line]})
+
+	replaced = sorted({municipality for municipality, _service in periods})
 	if replaced:
 		# Two imports of the same municipality run one after the other.
 		municipality_table = frappe.qb.DocType("BR Municipality")
@@ -216,8 +272,8 @@ def import_rates(rows: list[list[str]], municipalities: list[str] | None) -> dic
 		)
 	return {
 		"imported": len(values),
-		"rejected": sum(reasons.values()),
-		"reasons": reasons,
+		"rejected": len(rejected),
+		"reasons": dict(Counter(rejected.values())),
 		"rejections": rejections,
 		"missing": get_names(chosen - in_file),
 		"all_rejected": get_names((chosen & in_file).difference(replaced)),
