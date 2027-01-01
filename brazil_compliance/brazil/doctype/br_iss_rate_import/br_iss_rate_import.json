@@ -89,7 +89,7 @@
   {
    "fieldname": "imported_rows",
    "fieldtype": "Int",
-   "label": "Imported Rows",
+   "label": "Imported Rates",
    "read_only": 1,
    "no_copy": 1,
    "in_list_view": 1,

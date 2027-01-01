@@ -4,7 +4,7 @@ import frappe
 from frappe import _
 from frappe.desk import search as native_search
 
-from brazil_compliance.core.formats.tax_id import get_search_forms, normalize
+from brazil_compliance.core.formats.tax_id import get_search_forms, normalize, show_as_typed
 
 PARTIES = ("Customer", "Supplier")
 # The root of a CNPJ. With less, any number typed in the search bar would list customers.
@@ -35,7 +35,23 @@ def search_link(doctype: str, txt: str, **kwargs) -> list[dict]:
 	for text in dict.fromkeys([txt, *forms]):
 		for row in frappe.call(native_search.search_link, doctype=doctype, txt=text, **kwargs):
 			results.setdefault(row["value"], row)
-	return list(results.values())[start:end]
+	return show_typed_tax_id(doctype, txt, list(results.values())[start:end])
+
+
+def show_typed_tax_id(doctype: str, txt: str, rows: list[dict]) -> list[dict]:
+	"""The link fields only accept `Enter` and `Tab` when the result has the text typed."""
+	tax_ids = dict(
+		frappe.get_all(
+			doctype, {"name": ["in", [row["value"] for row in rows]]}, ["name", "tax_id"], as_list=True
+		)
+	)
+	for row in rows:
+		tax_id, description = tax_ids.get(row["value"]), row.get("description") or ""
+		if tax_id and not any(
+			txt.strip().lower() in str(text).lower() for text in (row["value"], row.get("label"), description)
+		):
+			row["description"] = description.replace(tax_id, show_as_typed(tax_id, txt))
+	return rows
 
 
 def search_tax_id(txt: str) -> list[dict]:

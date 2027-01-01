@@ -40,6 +40,18 @@ def csv(*rows):
 	return "\ufeff" + "\r\n".join([";".join(HEADER), *lines]) + "\r\n"
 
 
+def with_portal_columns(content):
+	"""The same file with the columns that the portal added in December 2026."""
+	_header, *lines = content.removeprefix("\ufeff").splitlines()
+	rows = [line.split(";") for line in lines]
+	return "\ufeff" + "\r\n".join(
+		[
+			"codigo_ibge;uf;nome_municipio;codigo_servico;tipo_codigo;incidencia;aliquota;dt_ini;dt_fim;data_consulta",
+			*(";".join([*row[:4], "nacional", *row[4:], "2026-12-30"]) for row in rows),
+		]
+	)
+
+
 class TestISSRatesFile(UnitTestCase):
 	def test_rate_limits(self):
 		for service, rate, valid in (
@@ -57,9 +69,14 @@ class TestISSRatesFile(UnitTestCase):
 		content = csv((SANTOS, "01.01.01.000", "2", "2026-01-01", ""))
 		for value in (content, content.encode()):
 			self.assertEqual(get_state(read_rows(value)), "SP")
+		self.assertEqual(read_rows(with_portal_columns(content)), read_rows(content))
 		for invalid in ("", "a;b\n1;2", b"PK\x03\x04\xff\xfe", "\n".join(content.splitlines()[1:])):
 			with self.subTest(invalid=invalid), self.assertRaises(frappe.ValidationError):
 				read_rows(invalid)
+		reordered = "\n".join(";".join(line.split(";")[::-1]) for line in content[1:].splitlines())
+		self.assertEqual(read_rows(reordered), read_rows(content))
+		with self.assertRaises(frappe.ValidationError):
+			get_state(read_rows(reordered + "\nx"))
 		for cities in ((), (SANTOS, RIO), ("9999999",)):
 			rows = [(city, "01.01.01.000", "2", "2026-01-01", "") for city in cities]
 			with self.subTest(cities=cities), self.assertRaises(frappe.ValidationError):
@@ -148,6 +165,35 @@ class TestISSRates(IntegrationTestCase):
 		self.assertIsNone(get_iss_rate(CAMPINAS, SOFTWARE, "2026-12-01"))
 		with self.assertRaises(frappe.ValidationError):
 			doc.start()
+
+	def test_import_of_municipal_codes(self):
+		content = with_portal_columns(
+			csv(
+				(SANTOS, "01.01.01.001", "5", "2026-01-01", ""),
+				(SANTOS, "01.01.01.002", "5", "2026-01-01", ""),
+				(SANTOS, "17.05.01.001", "5", "2026-01-01", ""),
+				(SANTOS, "17.05.01.002", "2", "2026-07-01", ""),
+				(SANTOS, "07.02.01.000", "4", "2026-01-01", ""),
+				(SANTOS, "07.02.01.001", "3", "2026-01-01", ""),
+				(SANTOS, "01.02.01.001", "5", "2026-01-01", ""),
+				(SANTOS, "01.02.01.002", "", "2026-01-01", ""),
+			)
+		)
+		doc = self.import_file(content + "\r\n3548500;SP;Santos;01.03.01.000;nacional;5;2026-01-01;", SANTOS)
+		for service, on_date, rate in (
+			(SOFTWARE, "2026-12-01", 5),
+			(LABOUR, "2026-06-30", 5),
+			(LABOUR, "2026-07-01", None),
+			(WORKS, "2026-12-01", 4),
+			("010201", "2026-12-01", None),
+			("010301", "2026-12-01", None),
+		):
+			with self.subTest(service=service, on_date=on_date):
+				self.assertEqual(get_iss_rate(SANTOS, service, on_date), rate)
+		self.assertEqual((doc.imported_rows, doc.rejected_rows), (3, 6))
+		result = json.loads(doc.result)
+		self.assertEqual([row["line"] for row in result["rejections"]], [4, 5, 7, 8, 9, 10])
+		self.assertEqual(sum(result["reasons"].values()), 6)
 
 	def test_import_replaces_only_imported_rates_of_the_chosen_municipalities(self):
 		self.import_file(

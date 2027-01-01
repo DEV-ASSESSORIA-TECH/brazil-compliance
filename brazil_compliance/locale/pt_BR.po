@@ -751,8 +751,8 @@ msgid "Suggested: the municipalities of your companies and of your customers in 
 msgstr "Sugeridos: os municípios das suas empresas e dos seus clientes neste estado."
 
 #: brazil_compliance/brazil/doctype/br_iss_rate_import/br_iss_rate_import.json
-msgid "Imported Rows"
-msgstr "Linhas Importadas"
+msgid "Imported Rates"
+msgstr "Alíquotas Importadas"
 
 #: brazil_compliance/brazil/doctype/br_iss_rate_import/br_iss_rate_import.json
 msgid "Rejected Rows"
@@ -819,8 +819,8 @@ msgid "This is not a rates file of the NFS-e portal. Extract the ZIP file and up
 msgstr "Este não é um arquivo de alíquotas do portal da NFS-e. Extraia o arquivo ZIP e envie o CSV de um estado."
 
 #: brazil_compliance/tables/iss_rates.py
-msgid "The file must have the rates of a single state. Upload the CSV of a state, not the TXT file."
-msgstr "O arquivo deve ter as alíquotas de um só estado. Envie o CSV de um estado, não o arquivo TXT."
+msgid "The file must have the rates of a single state. Upload the CSV of a state, not the file with all of them."
+msgstr "O arquivo deve ter as alíquotas de um só estado. Envie o CSV de um estado, não o arquivo com todos."
 
 #: brazil_compliance/tables/iss_rates.py
 msgid "Wrong number of columns"
@@ -829,6 +829,10 @@ msgstr "Número de colunas errado"
 #: brazil_compliance/tables/iss_rates.py
 msgid "Service code is not in the national list"
 msgstr "Código de serviço fora da lista nacional"
+
+#: brazil_compliance/tables/iss_rates.py
+msgid "Municipal code with a rate different from the others of the same service"
+msgstr "Código municipal com alíquota diferente da dos outros do mesmo serviço"
 
 #: brazil_compliance/tables/iss_rates.py
 msgid "No rate"

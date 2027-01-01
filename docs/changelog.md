@@ -33,6 +33,7 @@ A primeira empresa já nasce com CNPJ, dados fiscais e endereço, e outros apps 
 
 ### 🐛 Correções
 
+- **Importação das alíquotas de ISS:** o app aceita o arquivo atual do portal da NFS-e, que ganhou colunas, e importa as alíquotas dos municípios que usam códigos próprios, como São Paulo e Rio de Janeiro. [Ver as regras](iss-rates.md#codigos-do-municipio)
 - **Serviço que vira mercadoria:** ao marcar **Manter estoque**, o item perde os códigos do serviço e não paga mais ISS. Os que já tinham mudado são corrigidos na atualização. [Ver os serviços](services.md)
 - **Avisos nos cadastros:** CPF ou CNPJ repetido ou diferente do tipo do cadastro, endereço sem UF ou com município desconhecido e empresa sem CRT. [Ver os cadastros](customers-suppliers.md)
 - **CPF não sofre retenção federal:** mesmo que o cadastro esteja como empresa. [Quem retém](federal-withholdings.md#quem-retem)
@@ -49,7 +50,7 @@ A primeira empresa já nasce com CNPJ, dados fiscais e endereço, e outros apps 
 
 ### ⚠️ Ao atualizar
 
-- Rascunhos com serviços e mercadorias, ou com desconto sobre o total, podem mudar de valor na próxima gravação. Faturas já enviadas não mudam.
+- Rascunhos com serviços e mercadorias, com desconto sobre o total, ou com retenção e sem linhas de imposto podem mudar de valor na próxima gravação. Faturas já enviadas não mudam.
 - Uma fatura com ISS retido e sem alíquota não pode mais ser enviada: preencha a [receita](simples-nacional.md) ou digite a alíquota. As já enviadas não mudam.
 - Serviços do mesmo código com NBS ou classificação tributária diferente passam a ser calculados como notas separadas. Faturas já enviadas não mudam.
 - Rode `bench --site <site> migrate` para aplicar a organização dos formulários. Um site que mudou a ordem dos campos da empresa, do cliente ou do fornecedor em **Personalizar Formulário** mantém a sua.

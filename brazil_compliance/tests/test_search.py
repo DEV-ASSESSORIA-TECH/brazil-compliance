@@ -36,6 +36,20 @@ class TestSearch(IntegrationTestCase):
 		self.assertEqual(self.search("33000167000101", filters={"name": self.person}), [])
 		self.assertIn("Brazil", self.search("Brazil", doctype="Country"))
 
+	def test_results_have_the_text_typed(self):
+		"""Without it, the link fields of Frappe ignore `Enter` and `Tab`."""
+		method = frappe.get_attr(frappe.override_whitelisted_method(SEARCH_LINK))
+		for name, text in (
+			(self.company, "33000167000101"),
+			(self.company, "33000167"),
+			(self.company, "33000167/0001"),
+			(self.company, CNPJ),
+			(self.person, "52998224725"),
+		):
+			with self.subTest(text=text):
+				row = next(row for row in method("Customer", text) if row["value"] == name)
+				self.assertIn(text, row["description"])
+
 	def test_search_bar(self):
 		from frappe.desk.search import awesomebar_search
 

@@ -70,6 +70,15 @@ def get_search_forms(text: str) -> list[str]:
 	return forms
 
 
+def show_as_typed(tax_id: str, text: str) -> str:
+	"""`tax_id` with the separators of `text`, a part of it: `33.000.167/0001-01`, `33000167` -> `33000167000101`."""
+	value, part = normalize(tax_id), normalize(text)
+	position = value.find(part)
+	if not part or position < 0:
+		return tax_id
+	return value[:position] + text.strip() + value[position + len(part) :]
+
+
 def join_groups(value: str, sizes: tuple[int, ...], separators: tuple[str, ...]) -> str:
 	text, start = "", 0
 	for size, separator in zip(sizes, separators, strict=True):
