@@ -73,6 +73,10 @@ class TestISSRatesFile(UnitTestCase):
 		for invalid in ("", "a;b\n1;2", b"PK\x03\x04\xff\xfe", "\n".join(content.splitlines()[1:])):
 			with self.subTest(invalid=invalid), self.assertRaises(frappe.ValidationError):
 				read_rows(invalid)
+		reordered = "\n".join(";".join(line.split(";")[::-1]) for line in content[1:].splitlines())
+		self.assertEqual(read_rows(reordered), read_rows(content))
+		with self.assertRaises(frappe.ValidationError):
+			get_state(read_rows(reordered + "\nx"))
 		for cities in ((), (SANTOS, RIO), ("9999999",)):
 			rows = [(city, "01.01.01.000", "2", "2026-01-01", "") for city in cities]
 			with self.subTest(cities=cities), self.assertRaises(frappe.ValidationError):

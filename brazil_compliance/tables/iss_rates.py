@@ -74,16 +74,14 @@ def read_rows(content: str | bytes) -> list[list[str]]:
 			title=_("Invalid File"),
 		)
 	positions = [columns.index(column) for column in HEADER]
-	return [
-		# Too short or too long: only what identifies the row, which `parse_row` refuses.
-		[
-			row[position]
-			for position in (positions if len(row) == len(columns) else positions[:4])
-			if position < len(row)
-		]
-		for row in csv.reader(lines[1:], delimiter=";", quoting=csv.QUOTE_NONE)
-		if row
-	]
+	rows = []
+	for row in csv.reader(lines[1:], delimiter=";", quoting=csv.QUOTE_NONE):
+		if len(row) == len(columns):
+			rows.append([row[position] for position in positions])
+		elif row:
+			# Too short or too long: only what identifies the row, which `parse_service` refuses.
+			rows.append([row[position] if position < len(row) else "" for position in positions[:4]])
+	return rows
 
 
 def get_state(rows: list[list[str]]) -> str:

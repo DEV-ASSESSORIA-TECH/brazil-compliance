@@ -58,12 +58,13 @@ Alguns municípios, entre eles São Paulo, Rio de Janeiro e Belo Horizonte, divi
 - São recusadas as linhas sem alíquota, com alíquota fora dos limites, com data inválida, com o fim antes do início, com código fora da [lista nacional](service-tables.md) ou com início repetido para o mesmo código.
 - Também são recusadas as dos [códigos do município](#codigos-do-municipio) com alíquota diferente da dos outros do mesmo serviço.
 - O registro da importação guarda o detalhe das 1.000 primeiras.
-- Se todas as linhas de um município forem recusadas, ele aparece à parte e mantém as alíquotas que tinha.
+- Uma linha recusada por ter alíquota diferente da de outros códigos ainda vale nos períodos em que eles concordam. Se um código tem 5% desde janeiro e o outro, 2% desde julho, as duas linhas são recusadas, mas os 5% são importados até junho.
+- Se nenhum período de um município puder ser importado, ele aparece à parte e mantém as alíquotas que tinha.
 - Os períodos encerrados também são importados, para faturas com data anterior.
 
 ### Importar de novo
 
-Uma nova importação substitui só as alíquotas importadas dos municípios escolhidos que têm linhas aceitas no arquivo. As manuais e as dos outros municípios ficam como estão.
+Uma nova importação substitui só as alíquotas importadas dos municípios escolhidos que têm algum período importado do arquivo, mesmo que outras linhas deles sejam recusadas. As manuais e as dos outros municípios ficam como estão.
 
 ### Arquivo
 
