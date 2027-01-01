@@ -33,6 +33,7 @@ A primeira empresa já nasce com CNPJ, dados fiscais e endereço, e outros apps 
 
 ### 🐛 Correções
 
+- **Simples Nacional em janeiro e fevereiro de 2027:** o app segue as tabelas, a RBT12 e o Fator R de 2026 nesses dois meses, como manda a Resolução CGSN 200/2026. As regras novas começam em março. [Ver as regras](simples-nacional-rules.md)
 - **Importação das alíquotas de ISS:** o app aceita o arquivo atual do portal da NFS-e, que ganhou colunas, e importa as alíquotas dos municípios que usam códigos próprios, como São Paulo e Rio de Janeiro. [Ver as regras](iss-rates.md#codigos-do-municipio)
 - **Serviço que vira mercadoria:** ao marcar **Manter estoque**, o item perde os códigos do serviço e não paga mais ISS. Os que já tinham mudado são corrigidos na atualização. [Ver os serviços](services.md)
 - **Avisos nos cadastros:** CPF ou CNPJ repetido ou diferente do tipo do cadastro, endereço sem UF ou com município desconhecido e empresa sem CRT. [Ver os cadastros](customers-suppliers.md)
@@ -50,6 +51,7 @@ A primeira empresa já nasce com CNPJ, dados fiscais e endereço, e outros apps 
 
 ### ⚠️ Ao atualizar
 
+- No Simples Nacional, a alíquota de janeiro e fevereiro de 2027 pode mudar nos relatórios e, no segundo mês de atividade, no ISS retido. Faturas já enviadas não mudam: confira as desses meses com o contador.
 - Rascunhos com serviços e mercadorias, com desconto sobre o total, ou com retenção e sem linhas de imposto podem mudar de valor na próxima gravação. Faturas já enviadas não mudam.
 - Uma fatura com ISS retido e sem alíquota não pode mais ser enviada: preencha a [receita](simples-nacional.md) ou digite a alíquota. As já enviadas não mudam.
 - Serviços do mesmo código com NBS ou classificação tributária diferente passam a ser calculados como notas separadas. Faturas já enviadas não mudam.

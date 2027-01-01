@@ -1,10 +1,10 @@
 {
-	"snapshot_version": "2026-12-22",
+	"snapshot_version": "2027-01-01",
 	"tables": [
 		{
 			"annex": "I",
 			"valid_from": "2018-01-01",
-			"valid_to": "2026-12-31",
+			"valid_to": "2027-02-28",
 			"max_iss_rate": 0,
 			"source": "Lei Complementar 123/2006, com a redação da Lei Complementar 155/2016",
 			"source_url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm",
@@ -19,7 +19,7 @@
 		},
 		{
 			"annex": "I",
-			"valid_from": "2027-01-01",
+			"valid_from": "2027-03-01",
 			"valid_to": "2028-12-31",
 			"max_iss_rate": 0,
 			"source": "Resolução CGSN 140/2018, com a redação da Resolução CGSN 196/2026",
@@ -116,7 +116,7 @@
 		{
 			"annex": "II",
 			"valid_from": "2018-01-01",
-			"valid_to": "2026-12-31",
+			"valid_to": "2027-02-28",
 			"max_iss_rate": 0,
 			"source": "Lei Complementar 123/2006, com a redação da Lei Complementar 155/2016",
 			"source_url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm",
@@ -131,7 +131,7 @@
 		},
 		{
 			"annex": "II",
-			"valid_from": "2027-01-01",
+			"valid_from": "2027-03-01",
 			"valid_to": "2028-12-31",
 			"max_iss_rate": 0,
 			"source": "Resolução CGSN 140/2018, com a redação da Resolução CGSN 196/2026",
@@ -228,7 +228,7 @@
 		{
 			"annex": "III",
 			"valid_from": "2018-01-01",
-			"valid_to": "2026-12-31",
+			"valid_to": "2027-02-28",
 			"max_iss_rate": 5,
 			"source": "Lei Complementar 123/2006, com a redação da Lei Complementar 155/2016",
 			"source_url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm",
@@ -243,7 +243,7 @@
 		},
 		{
 			"annex": "III",
-			"valid_from": "2027-01-01",
+			"valid_from": "2027-03-01",
 			"valid_to": "2028-12-31",
 			"max_iss_rate": 5,
 			"source": "Resolução CGSN 140/2018, com a redação da Resolução CGSN 196/2026",
@@ -340,7 +340,7 @@
 		{
 			"annex": "IV",
 			"valid_from": "2018-01-01",
-			"valid_to": "2026-12-31",
+			"valid_to": "2027-02-28",
 			"max_iss_rate": 5,
 			"source": "Lei Complementar 123/2006, com a redação da Lei Complementar 155/2016",
 			"source_url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm",
@@ -355,7 +355,7 @@
 		},
 		{
 			"annex": "IV",
-			"valid_from": "2027-01-01",
+			"valid_from": "2027-03-01",
 			"valid_to": "2028-12-31",
 			"max_iss_rate": 5,
 			"source": "Resolução CGSN 140/2018, com a redação da Resolução CGSN 196/2026",
@@ -452,7 +452,7 @@
 		{
 			"annex": "V",
 			"valid_from": "2018-01-01",
-			"valid_to": "2026-12-31",
+			"valid_to": "2027-02-28",
 			"max_iss_rate": 5,
 			"source": "Lei Complementar 123/2006, com a redação da Lei Complementar 155/2016",
 			"source_url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm",
@@ -467,7 +467,7 @@
 		},
 		{
 			"annex": "V",
-			"valid_from": "2027-01-01",
+			"valid_from": "2027-03-01",
 			"valid_to": "2028-12-31",
 			"max_iss_rate": 5,
 			"source": "Resolução CGSN 140/2018, com a redação da Resolução CGSN 199/2026",

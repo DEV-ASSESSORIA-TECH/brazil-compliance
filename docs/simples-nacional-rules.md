@@ -1,16 +1,15 @@
 # Regras do Simples Nacional
 
-O que o app aplica, conforme a Resolução CGSN 140/2018 com as alterações até a Resolução CGSN 199/2026. A redação que vale a partir de 01/01/2027 muda a RBT12 e as tabelas; o app usa a regra da data de cada mês. A aplicação a cada empresa é decisão do contador.
+O que o app aplica, conforme a Resolução CGSN 140/2018 com as alterações até a Resolução CGSN 200/2026. A redação que vale a partir de 01/03/2027 muda a RBT12 e as tabelas; o app usa a regra da data de cada mês. A aplicação a cada empresa é decisão do contador.
 
 <div class="admonition warning" markdown>
 <p class="admonition-title">Janeiro e fevereiro de 2027</p>
 
-A cobrança da CBS e das alíquotas do IBS de 2027 começa em 01/03/2027, por acordo homologado no STF e sujeito a referendo do Plenário. O PIS e a Cofins valem até 28/02/2027. Pelas resoluções do CGSN, as tabelas e a RBT12 de 2027 valem desde 01/01/2027, e é isso que o app aplica. Confira esses dois meses com o contador e com o PGDAS-D.
+A Resolução CGSN 200/2026 manteve as regras de 2026 até 28/02/2027, porque a cobrança da CBS e do IBS passou para 01/03/2027, por acordo homologado no STF e sujeito a referendo do Plenário. O app usa nesses dois meses as tabelas, a RBT12 e o Fator R de 2026. Três mudanças valem desde 01/01/2027:
 
-- **Da 1ª à 5ª faixa:** a alíquota e a parte do ISS são iguais nas tabelas de 2026 e de 2027; muda a divisão entre os tributos federais e o IBS.
-- **6ª faixa:** a alíquota nominal é 0,1 ponto menor na tabela de 2027.
-- **RBT12 e Fator R:** a mudança dos meses somados pode alterar a alíquota do mês.
-- **ISS retido:** muda só no segundo mês de atividade, em que a alíquota passa a ser 2%.
+- **Regime de caixa:** acabou. A receita conta no mês da fatura, mesmo que o cliente pague depois.
+- **Devolução de venda feita até 2026:** reduz o mês da venda.
+- **Sublimite:** é um só, de R$ 3.600.000,00.
 
 </div>
 
@@ -34,7 +33,7 @@ Frete ou outro valor cobrado do cliente numa linha de impostos não entra na rec
 
 </div>
 
-Todas as empresas da raiz de CNPJ precisam ter o real (BRL) como moeda. A receita segue o regime de competência. Empresas que optaram pelo regime de caixa podem digitar a receita de cada mês.
+Todas as empresas da raiz de CNPJ precisam ter o real (BRL) como moeda. A receita segue o regime de competência, o único desde 01/01/2027. Empresas que usavam o regime de caixa até 2026 podem digitar a receita de cada mês. Na de dezembro de 2026, some o que ainda não tinham recebido das vendas feitas até o dia 31; esse valor não conta de novo quando o cliente pagar.
 
 ## Permissões
 
@@ -49,14 +48,14 @@ Os relatórios somam todos os estabelecimentos da raiz de CNPJ: o usuário preci
 
 A RBT12 é a receita bruta acumulada em 12 meses e decide a faixa de um mês, com uma RBT12 para o mercado interno e outra para a exportação.
 
-| Mês                         | Receita somada                                                                                     |
-| --------------------------- | -------------------------------------------------------------------------------------------------- |
-| Até dezembro de 2026        | Os 12 meses anteriores. Para dezembro de 2026: de dezembro de 2025 a novembro de 2026              |
-| A partir de janeiro de 2027 | Os 12 meses anteriores ao mês anterior. Para março de 2027: de fevereiro de 2026 a janeiro de 2027 |
+| Mês                       | Receita somada                                                                                     |
+| ------------------------- | -------------------------------------------------------------------------------------------------- |
+| Até fevereiro de 2027     | Os 12 meses anteriores. Para janeiro de 2027: de janeiro a dezembro de 2026                        |
+| A partir de março de 2027 | Os 12 meses anteriores ao mês anterior. Para março de 2027: de fevereiro de 2026 a janeiro de 2027 |
 
 No início de atividade, a receita é proporcional a 12 meses:
 
-| Mês de atividade | Até 2026                        | A partir de 2027                       |
+| Mês de atividade | Até fevereiro de 2027           | A partir de março de 2027              |
 | ---------------- | ------------------------------- | -------------------------------------- |
 | 1º               | Receita do próprio mês × 12     | Primeira faixa                         |
 | 2º               | Média dos meses anteriores × 12 | Primeira faixa                         |
@@ -73,49 +72,50 @@ O início de atividade é a **Data de Fundação** (`date_of_establishment`) mai
 Exemplo, no Anexo III: com RBT12 de R$ 600.000,00, a faixa é a 3ª, com 13,5% e R$ 17.640,00 a deduzir, e a alíquota efetiva é 10,56%. A parte do ISS, de 32,5%, dá 3,43%.
 
 - **ISS máximo:** o ISS efetivo é limitado a 5% até 2028, 4,5% em 2029, 4% em 2030, 3,5% em 2031 e 3% em 2032. O excedente vai para os outros tributos, na proporção deles.
-- **6ª faixa:** ICMS, ISS e, a partir de 2027, IBS seguem a 5ª faixa, porque saem do Simples acima do sublimite.
+- **6ª faixa:** ICMS, ISS e, a partir de março de 2027, IBS seguem a 5ª faixa, porque saem do Simples acima do sublimite.
 
 ## Fator R
 
 É a folha dividida pela receita dos mesmos meses da RBT12, somando mercado interno e exportação. Com 28% ou mais, os serviços sujeitos a ele ficam no Anexo III; abaixo disso, no V.
 
-| Situação                                      | Fator R |
-| --------------------------------------------- | ------- |
-| Folha maior que zero e receita zero           | 28%     |
-| Folha zero                                    | 1%      |
-| Dois primeiros meses de atividade, desde 2027 | 28%     |
+| Situação                                               | Fator R |
+| ------------------------------------------------------ | ------- |
+| Folha maior que zero e receita zero                    | 28%     |
+| Folha zero                                             | 1%      |
+| Dois primeiros meses de atividade, desde março de 2027 | 28%     |
 
 ## ISS retido { #iss-retido }
 
-Na retenção pelo cliente, a alíquota informada é a parte do ISS na alíquota efetiva, calculada com os 12 meses anteriores ao mês anterior ao da prestação, também até 2026. No mês de início de atividade e, a partir de 2027, no seguinte, é 2%. Quem retém e os demais casos estão nas [regras do ISS](iss-rules.md#retencao-no-simples-nacional).
+Na retenção pelo cliente, a alíquota informada é a parte do ISS na alíquota efetiva, calculada com os 12 meses anteriores ao mês anterior ao da prestação, também até fevereiro de 2027. No mês de início de atividade e, a partir de março de 2027, no seguinte, é 2%. Quem retém e os demais casos estão nas [regras do ISS](iss-rules.md#retencao-no-simples-nacional).
 
 ## Sublimite e limite
 
 Valem para a receita de janeiro a dezembro, com um limite para o mercado interno e outro, igual, para a exportação.
 
-| Valor no ano               | O que acontece quando passa                              |
-| -------------------------- | -------------------------------------------------------- |
-| Sublimite: R$ 3.600.000,00 | O ISS, o ICMS e, a partir de 2027, o IBS saem do Simples |
-| Limite: R$ 4.800.000,00    | A empresa sai do Simples                                 |
+| Valor no ano               | O que acontece quando passa                                       |
+| -------------------------- | ----------------------------------------------------------------- |
+| Sublimite: R$ 3.600.000,00 | O ISS, o ICMS e, a partir de março de 2027, o IBS saem do Simples |
+| Limite: R$ 4.800.000,00    | A empresa sai do Simples                                          |
 
 Até 20% acima, o efeito começa em janeiro do ano seguinte; mais que isso, no mês seguinte. No ano de início de atividade, os valores são R$ 300.000,00 e R$ 400.000,00 por mês de atividade, e o excesso de mais de 20% vale desde o início.
 
 ## Vendas à administração pública
 
-A partir de 2027, o art. 25-A manda separar no PGDAS-D a receita de vendas à administração pública direta, autarquias e fundações públicas. Compras presenciais dispensadas de licitação não entram: o app não as identifica, então desconte-as da linha marcada.
+A partir de março de 2027, o art. 25-A manda separar no PGDAS-D a receita de vendas à administração pública direta, autarquias e fundações públicas. Compras presenciais dispensadas de licitação não entram: o app não as identifica, então desconte-as da linha marcada.
 
 ## Tabelas
 
-`BR Simples Nacional Table` tem, para cada anexo e vigência, as seis faixas com a alíquota nominal, a parcela a deduzir e a parte de cada tributo. São 35 tabelas: os cinco anexos em 2018–2026, 2027–2028, 2029, 2030, 2031, 2032 e 2033.
+`BR Simples Nacional Table` tem, para cada anexo e vigência, as seis faixas com a alíquota nominal, a parcela a deduzir e a parte de cada tributo. São 35 tabelas: os cinco anexos de 2018 a fevereiro de 2027, de março de 2027 a 2028, em 2029, 2030, 2031, 2032 e 2033.
 
 Elas são somente leitura. A instalação e todo `bench migrate` as igualam ao arquivo `brazil_compliance/data/simples_nacional_tables.json`. Uma mudança na lei exige uma versão nova do app; siga o [procedimento de atualização](provisioning.md#atualizar-o-app-e-as-tabelas).
 
 ## Fontes
 
 - [Resolução CGSN 140/2018](https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/92278)
-- [Resolução CGSN 190/2026](https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/152832), RBT12 e Fator R a partir de 2027
-- [Resolução CGSN 196/2026](https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/154694), tabelas a partir de 2027
-- [Resolução CGSN 199/2026](https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/155314), Anexo I a partir de 2029 e Anexo V a partir de 2027
+- [Resolução CGSN 190/2026](https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/152832), RBT12 e Fator R a partir de março de 2027
+- [Resolução CGSN 196/2026](https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/154694), tabelas a partir de março de 2027, fim do regime de caixa e devoluções
+- [Resolução CGSN 199/2026](https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/155314), Anexo I a partir de 2029 e Anexo V a partir de março de 2027
+- [Resolução CGSN 200/2026](https://www.in.gov.br/web/dou/-/resolucao-cgsn-n-200-de-28-de-dezembro-de-2026-753087811), regras de 2026 mantidas em janeiro e fevereiro de 2027
 - [Comunicado da Receita Federal e do CGIBS](https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/comunicado-conjunto-receita-federal-do-brasil-2013-rfb-e-comite-gestor-do-ibs-2013-cgibs), adiamento da CBS e do IBS para 01/03/2027
 - [Resolução CGSN 198/2026](https://www.in.gov.br/web/dou/-/resolucao-cgsn-n-198-de-16-de-novembro-de-2026-746245817), limite do MEI a partir de 2027
 - [Lei Complementar 123/2006](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm)

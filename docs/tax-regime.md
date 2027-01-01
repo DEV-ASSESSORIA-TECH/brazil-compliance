@@ -44,7 +44,7 @@ A empresa do Simples Nacional pode optar por pagar o IBS e a CBS fora do DAS, pe
 
 ## Início de atividade
 
-A data de início de atividade é o campo nativo **Data de Fundação** (`date_of_establishment`) da Company. Ela define a RBT12 e os limites do primeiro ano no [Simples Nacional](simples-nacional-rules.md#rbt12). No mês de início de atividade e, a partir de 2027, também no seguinte, a retenção de ISS no Simples Nacional usa a alíquota de 2%; veja [retenção no Simples Nacional](iss-rules.md#retencao-no-simples-nacional).
+A data de início de atividade é o campo nativo **Data de Fundação** (`date_of_establishment`) da Company. Ela define a RBT12 e os limites do primeiro ano no [Simples Nacional](simples-nacional-rules.md#rbt12). No mês de início de atividade e, a partir de março de 2027, também no seguinte, a retenção de ISS no Simples Nacional usa a alíquota de 2%; veja [retenção no Simples Nacional](iss-rules.md#retencao-no-simples-nacional).
 
 ## Detalhes técnicos
 
