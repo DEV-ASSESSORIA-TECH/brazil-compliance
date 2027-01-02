@@ -2,7 +2,7 @@
 
 O que muda para quem usa o app em cada versão. A lista técnica, gerada a partir dos commits, fica no [CHANGELOG.md](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/blob/main/CHANGELOG.md).
 
-## 0.17.0 - em preparação
+## 0.17.0 - 01/01/2027
 
 A primeira empresa já nasce com CNPJ, dados fiscais e endereço, e outros apps passam a validar CPF e CNPJ e a consultar CEP e CNPJ pela API pública em Python.
 
