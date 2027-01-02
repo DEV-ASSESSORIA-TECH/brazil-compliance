@@ -1,5 +1,70 @@
 # Changelog
 
+## [0.17.0](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/compare/v0.16.0...v0.17.0) (2027-01-01)
+
+
+### Features
+
+* **api:** expose tax ID, address and lookup functions to other apps ([b1083ff](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/b1083ff3223a3f0e7de768d9ab986ad9eb6e871f))
+* **api:** expose tax ID, address and lookup functions to other apps ([42095bd](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/42095bd79061e89aad412960548ac2fd4fb6e2f5))
+* **catalog:** show codes and descriptions once in the lists ([070bc2f](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/070bc2fcbd2b195f824e49b52db3701e09fe4e38))
+* **catalog:** show codes and descriptions once in the lists ([93e1139](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/93e11393139a13e841abf7f4b87587ff577fae63))
+* **company:** add a Brazilian chart of accounts by activity ([c1edaad](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/c1edaad5c53e83d669165a967c0bc15e941c2a1a))
+* **company:** add a Brazilian chart of accounts by activity ([f1869b8](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/f1869b8edee57faa337618cf79edbcc2d443baeb))
+* **company:** complete the setup of the first company and tidy its form ([ec773a8](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/ec773a8b41b93a37801bf5946677d40edf8f31ae))
+* **company:** fill in the phone and align the setup wizard fields ([cfdd1bd](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/cfdd1bd8e1c0709b2acc746bacd6e6f39a8a8859))
+* **company:** show each address in columns ([9363823](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/9363823ed6f40c2151c8b54df21ce714eb619b94))
+* **company:** show only the registration status in the setup wizard ([1485fd2](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/1485fd25e9206e8fe874249064531613ed4cc792))
+* find customers and suppliers by CPF or CNPJ without separators ([62970c6](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/62970c64390c0a1de97169c85d2dc36d78ef16fa))
+* find customers and suppliers by CPF or CNPJ without separators ([211b1a3](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/211b1a3e88b9e28448d2c4702fef305d7b59371c))
+* **form:** hide the sidebar and the comments in every screen ([e02af5a](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/e02af5ac87c73144ca6ea96429b17cd5a278e497))
+* **forms:** show the native tax withholding fields only when filled ([864986f](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/864986fbbde08925cb1d66a1bfabbca8f8182df7))
+* **invoice:** add the missing withholding rows and fill the party data ([db5cd6a](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/db5cd6a1ac05a8801f7cc78b9366454b44ad0b7b))
+* **invoice:** calculate the taxes of each NFS-e of an invoice ([14af3c0](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/14af3c0b90f214b342017f58497b5a24c129e9bf))
+* **invoice:** calculate the taxes of each NFS-e of an invoice ([16067e3](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/16067e39c28619fd201ab8a71f995edc4ee7d92a))
+* **invoice:** collapse the tax sections and hide the empty amounts ([8328ea2](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/8328ea269cabb2c0f8a750057842fe6ed48f48ae))
+* **manifests:** shorten the accounts tab of the company ([856db44](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/856db44f23d78de0b0152a315e18a816bb51dfd5))
+* **party:** organize the Customer and Supplier forms as the Company ([0a0f939](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/0a0f93968dc98dfb99875ae1936de1dd63ba01c8))
+* **setup:** ask for the CNPJ and address of the first company ([66fce28](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/66fce28f8fea22c4c58bad4e905e10504db8af9e))
+* simplify the party and invoice forms ([0dc6ec8](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/0dc6ec81f2596a908c97ea0abf64437fd38a650a))
+
+
+### Bug Fixes
+
+* address review of registrations and Simples Nacional alerts ([31de4fa](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/31de4fa38a0f3c24c968d014ff94c654f18766c2))
+* address review of the ISS rates import ([4280b6a](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/4280b6a7d51ca1b36457865b06b4865a3f715e84))
+* address review of the search by CPF or CNPJ ([c56cea9](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/c56cea900f1f450f24154cf29bad3d6cfef31291))
+* ask only for the months that the revenue report uses ([2c7fc1f](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/2c7fc1f8e1108e52b811551f430d7528371a0409))
+* **company:** address the review of the first company setup ([f4b2a12](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/f4b2a1265d4e755deafb52757135674d3064ae42))
+* **company:** keep the default accounts when activities change ([365ee0b](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/365ee0bf12bc46289051c1dcb30f1decdd6140ef))
+* **company:** recognize the accounts whatever their number and add missing ones ([beb9281](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/beb928134fbac64f65a4006fa18dbc7aa7374e62))
+* deduct the withheld ISS and require its rate ([781ed82](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/781ed820b19b743bf169ce977aa6bbd0657c76f3))
+* import the current ISS rates file and accept Enter in the search by tax ID ([268e5e0](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/268e5e0dfce9717322c0cdcb9f82ab03d95fe141))
+* import the current ISS rates file and accept Enter in the search by tax ID ([b336dfa](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/b336dfa6bcf3956aa284f54e7e17f9c993454715))
+* **invoice:** choose the added template by service and keep its ISS out of the DAS ([da6a4a5](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/da6a4a5504757a4ff0b21a4fe9f052242e78da68))
+* **invoice:** keep a typed ISS rate that is the one of the municipality ([50597a2](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/50597a28596b87e00c8a4172e60cbd710504f716))
+* **invoice:** keep the added ISS rows equal to the ISS of the draft ([471b407](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/471b407254c1e27df5cb6959f9796bf406c94895))
+* **invoice:** keep the choices and the amounts of each service ([4339b53](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/4339b53f216889bd3e973f92ee6d64d70942281c))
+* **invoice:** keep the taxes equal to the invoice in every save ([a394f3e](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/a394f3e8cfc9f890fd9e54e1b93f7f273fc96aeb))
+* **invoice:** keep typed taxes in copies and the original base in returns ([0d62063](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/0d62063286b193f7e1ef7038d9f4b479e5aa9955))
+* **invoice:** return the taxes in the accounts of the original invoice ([a18ca85](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/a18ca857f36a9c43cb53a2dde7d66acfd34a8108))
+* **invoice:** take the withheld ISS out of the total and require its rate ([55e1c3f](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/55e1c3f5537fd72a256c09ec16a3cdb0e008f183))
+* keep the invoice taxes equal to what the user changes ([1e5e09c](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/1e5e09cab899be2e6a8f0d92a945761fdd06531d))
+* keep the Simples Nacional rules of 2026 until February 2027 ([9e9b2dc](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/9e9b2dce7b706ed0033b67887f666d2fdc8816e6))
+* keep the Simples Nacional rules of 2026 until February 2027 ([6750f1a](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/6750f1a0513bbd3eafc1dd3a37512b1a692b5bdd))
+* **simples:** keep the year totals and the source without a complete RBT12 ([2895cb6](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/2895cb66521eb354d20422fd3b73030e42b77a26))
+* warn about inconsistent records and clarify Simples Nacional ([c67410a](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/c67410a182c62e8d3c0556b7189a5388ad186d2f))
+* warn about inconsistent records and clarify Simples Nacional ([7364470](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/736447044df7e67afd14a9ae5f74805293f6a8a8))
+
+
+### Documentation
+
+* **company:** format the chart of accounts tables ([8e41f1a](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/8e41f1a86a5ff8a6eb3e63e066680aa01976a997))
+* complete the reviewed roadmap items and remove unused screenshots ([7c7ebdd](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/7c7ebdd8af9251351dded236f18e368ff6dcb250))
+* explain how the taxes follow the invoice ([09710c6](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/09710c69e335d15174cf0d772456519409085550))
+* **roadmap:** add the accounting features and reorder the next versions ([788fe1c](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/788fe1c4ba1df5e6c560aad38e2e56d6c2775e61))
+* **roadmap:** add the accounting features and reorder the next versions ([effcf98](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/commit/effcf980c6bee7ecc79435bb140603e3a9295473))
+
 ## [0.16.0](https://github.com/DEV-ASSESSORIA-TECH/brazil-compliance/compare/v0.15.0...v0.16.0) (2026-12-28)
 
 
